@@ -203,15 +203,17 @@ Use it if section 3 check 3 shows that the portal needs the public `crm.` host, 
 
 ## Appendix A: union ask (only when a portal block uses `on_demand`, and for fallback C)
 
-One global `ask` URL. This stdlib service asks the existing endpoint first, then the new stack; `200` if either says 200.
+One global `ask` URL. Confirmed by OS Lead (30 Nov): the portal block uses `tls { on_demand }` and the existing ask (Caddy-internal `127.0.0.1:5555/check`) is a permissive regex that approves any one-label `*.crm.` host. So this stdlib service asks the existing endpoint **only for the exact portal host names**, and the new stack for everything else (no scanner certificates for random `*.crm.` names).
 
 ```python
 # /opt/growth-os-crm/tls-ask-union.py   (listens on 127.0.0.1:3120, loopback only)
 import os, urllib.request, urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-OLD = os.environ["OLD_ASK_URL"]                               # the current global ask URL
+OLD = os.environ.get("OLD_ASK_URL", "http://127.0.0.1:5555/check")   # the current global ask URL
 NEW = "http://127.0.0.1:3110/internal/tls-ask"
+PORTAL_HOSTS = {h.strip().lower() for h in os.environ.get(
+    "PORTAL_HOSTS", "portal.scalepoint-ventures.com,oldorff.portal.scalepoint-ventures.com").split(",") if h.strip()}
 
 def ok(url, domain):
     try:
@@ -223,11 +225,17 @@ def ok(url, domain):
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
         domain = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("domain", [""])[0]
-        allowed = bool(domain) and (ok(OLD, domain) or ok(NEW, domain))
+        d = domain.strip().lower().rstrip(".")
+        if not d:
+            allowed = False
+        elif d in PORTAL_HOSTS:
+            allowed = ok(OLD, d)          # portal: exactly the decision it gets today
+        else:
+            allowed = ok(NEW, d)          # crm. and *.crm.: only existing workspaces
         self.send_response(200 if allowed else 403); self.end_headers()
     def log_message(self, *a): pass
 
 HTTPServer(("127.0.0.1", 3120), H).serve_forever()
 ```
 
-**If the existing ask is a permissive pattern** (approves any `*.crm.` host), the union would also approve scanner hosts: then the old endpoint must only be asked for the **exact portal host names** (hard-code them in the script) and the new one for everything else. Test: portal host (200), `crm.` (200), an existing workspace (200), `nothing-1.crm.` (403). Run as a systemd unit; if it is down Caddy refuses new certificates (existing ones keep working): monitor it.
+Before GO, OS Lead confirms the exact portal FQDNs in the Caddyfile and sets `PORTAL_HOSTS` to that list. Test: portal host (200), `crm.` (200), an existing workspace (200), `nothing-1.crm.` (403). Run as a systemd unit; if it is down Caddy refuses new certificates (existing ones keep working): monitor it.
