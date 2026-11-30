@@ -30,18 +30,18 @@ describe('extractUserSessionTokenFromRequestCookie', () => {
 
   it('should read the plain cookie name when the deployment cannot set Secure', () => {
     expect(
-      extractOnHttpDeployment('foo=bar; twenty-session=sess_abc; other=1'),
+      extractOnHttpDeployment(`foo=bar; ${USER_SESSION_COOKIE_NAME}=sess_abc; other=1`),
     ).toBe('sess_abc');
   });
 
   it('should ignore the plain cookie name on a secure deployment', () => {
-    expect(extractOnHttpsDeployment('twenty-session=sess_tossed')).toBe(
+    expect(extractOnHttpsDeployment(`${USER_SESSION_COOKIE_NAME}=sess_tossed`)).toBe(
       undefined,
     );
   });
 
   it('should read the __Host- cookie name on a secure deployment', () => {
-    expect(extractOnHttpsDeployment('__Host-twenty-session=sess_abc')).toBe(
+    expect(extractOnHttpsDeployment(`${USER_SESSION_SECURE_COOKIE_NAME}=sess_abc`)).toBe(
       'sess_abc',
     );
   });
@@ -49,19 +49,19 @@ describe('extractUserSessionTokenFromRequestCookie', () => {
   it('should prefer the __Host- cookie name', () => {
     expect(
       extractOnHttpDeployment(
-        'twenty-session=sess_old; __Host-twenty-session=sess_new',
+        `${USER_SESSION_COOKIE_NAME}=sess_old; ${USER_SESSION_SECURE_COOKIE_NAME}=sess_new`,
       ),
     ).toBe('sess_new');
   });
 
   it('should ignore values without the session token prefix', () => {
-    expect(extractOnHttpDeployment('twenty-session=not-a-session-token')).toBe(
+    expect(extractOnHttpDeployment(`${USER_SESSION_COOKIE_NAME}=not-a-session-token`)).toBe(
       undefined,
     );
   });
 
   it('should ignore lookalike cookie names', () => {
-    expect(extractOnHttpDeployment('not-twenty-session=sess_abc')).toBe(
+    expect(extractOnHttpDeployment(`not-${USER_SESSION_COOKIE_NAME}=sess_abc`)).toBe(
       undefined,
     );
   });
