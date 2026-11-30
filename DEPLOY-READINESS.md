@@ -74,7 +74,7 @@ Reverse proxy: **do not point the existing `crm.` / `*.crm.` routes at the new s
 | Typecheck server + front (tsgo) | pass |
 | `vite build` front, `check-white-label`, `strip-enterprise --check`, `check-permission-hot-path` | pass |
 | Server build (nest/swc) | pass |
-| Unit tests (growth-os suite + subdomain validation) | **172/172** (growth-os 130 in 11 files + subdomain validation 42) |
+| Unit tests (growth-os suite, subdomain validation, user-session) | **189/189** (growth-os 134 in 11 files, subdomain validation 42, user-session 13) |
 | Stub E2E (billing against the local fake service; 61 steps: signup → account → trial → checkout modes → seats → portal → ordering → dunning without CRM mail → cancel → read-only → reactivation → expired trial → late purchase → no CRM welcome mail → **lost push caught by reconcile (once per 10 min) → workspace rename and verified owner-email change update the billing account**) | **61/61** |
 | Mock suite (entitlements, BCC, export; `BILLING_PROVIDER=mock`) | **47/47** |
 | Webhook answer codes (unit; see §7a) | 200/503/400/404/401 per case, incl. secret file missing and database down → 503 |
