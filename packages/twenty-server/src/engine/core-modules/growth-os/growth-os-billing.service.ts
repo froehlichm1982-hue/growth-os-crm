@@ -46,7 +46,7 @@ export const resolveBillingReturnUrl = (value?: string): string => {
     const url = new URL(value ?? '');
     const host = url.hostname;
     const own = host === APP_HOST || host.endsWith(`.${APP_HOST}`);
-    const loopback = ['localhost', '127.0.0.1'].includes(host);
+    const loopback = ['localhost', '127.0.0.1'].includes(host) || host.endsWith('.localhost');
 
     if ((url.protocol === 'https:' && own) || (url.protocol === 'http:' && loopback)) {
       return url.toString();
