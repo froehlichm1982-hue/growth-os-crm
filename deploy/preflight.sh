@@ -40,7 +40,14 @@ fi
 
 # domains
 [ "$(val IS_MULTIWORKSPACE_ENABLED "$ENV_FILE")" = "true" ] && ok "IS_MULTIWORKSPACE_ENABLED=true" || fail "IS_MULTIWORKSPACE_ENABLED must be true"
-case "$(val SERVER_URL "$ENV_FILE")" in https://crm.scalepoint-ventures.com) ok "SERVER_URL" ;; *) fail "SERVER_URL must be https://crm.scalepoint-ventures.com" ;; esac
+# host of the SaaS: go.crm. next to the old stack (CUTOVER-PLAN.md option C). app.crm. is the OLD stack'"'"'s login host
+# (its DEFAULT_SUBDOMAIN=app) and the bare crm. host carries the old stack'"'"'s OAuth callbacks and API (option A: confirmed risky).
+case "$(val SERVER_URL "$ENV_FILE")" in
+  https://app.crm.scalepoint-ventures.com) fail "SERVER_URL app.crm. is the old stack's login host; use https://go.crm.scalepoint-ventures.com" ;;
+  https://crm.scalepoint-ventures.com) warn "SERVER_URL is the bare crm. host: the old stack's OAuth callbacks and API live there (CUTOVER-PLAN.md option A, confirmed risky). Only if the old stack was moved off it"; ok "SERVER_URL (bare host, see warning)" ;;
+  https://go.crm.scalepoint-ventures.com) ok "SERVER_URL go.crm. (cutover option C)" ;;
+  *) fail "SERVER_URL must be https://go.crm.scalepoint-ventures.com (or the bare crm. host only per CUTOVER-PLAN.md)" ;;
+esac
 [ "$(val FRONTEND_URL "$ENV_FILE")" = "$(val SERVER_URL "$ENV_FILE")" ] && ok "FRONTEND_URL = SERVER_URL" || fail "FRONTEND_URL must equal SERVER_URL"
 [ -z "$(val DEFAULT_SUBDOMAIN "$ENV_FILE")" ] && ok "DEFAULT_SUBDOMAIN empty" || fail "DEFAULT_SUBDOMAIN must be empty"
 [ -n "$(val SOURCE_CODE_URL "$ENV_FILE")" ] && ! val SOURCE_CODE_URL "$ENV_FILE" | grep -q '<' && ok "SOURCE_CODE_URL set" || { [ "$GO" = 1 ] && fail "SOURCE_CODE_URL must be set at GO (AGPL section 13)" || warn "SOURCE_CODE_URL not set yet (required at GO)"; }

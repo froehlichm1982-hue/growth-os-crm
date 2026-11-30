@@ -45,3 +45,20 @@ describe('GET /internal/tls-ask?domain= (Caddy on_demand ask)', () => {
     await expect(controller.ask('acme.crm.scalepoint-ventures.com', req())).rejects.toMatchObject({ status: 404 });
   });
 });
+
+describe('tls-ask with FRONTEND_URL=https://go.crm.… (next to the old stack on crm.)', () => {
+  const saved = process.env.FRONTEND_URL;
+  const subdomainExists = jest.fn(async (s: string) => s === 'acme');
+  const controller = new GrowthOsTlsAskController({ subdomainExists } as unknown as GrowthOsEntitlementService);
+
+  beforeEach(() => { process.env.FRONTEND_URL = 'https://go.crm.scalepoint-ventures.com'; subdomainExists.mockClear(); });
+  afterAll(() => { if (saved === undefined) delete process.env.FRONTEND_URL; else process.env.FRONTEND_URL = saved; });
+
+  it('approves go.crm. and <workspace>.go.crm. only; never the old stack hosts (crm., app.crm., spv.crm.)', async () => {
+    await expect(controller.ask('go.crm.scalepoint-ventures.com', req())).resolves.toMatchObject({ ok: true });
+    await expect(controller.ask('acme.go.crm.scalepoint-ventures.com', req())).resolves.toMatchObject({ ok: true });
+    for (const d of ['crm.scalepoint-ventures.com', 'app.crm.scalepoint-ventures.com', 'spv.crm.scalepoint-ventures.com', 'nobody.go.crm.scalepoint-ventures.com']) {
+      await expect(controller.ask(d, req())).rejects.toMatchObject({ status: 404 });
+    }
+  });
+});

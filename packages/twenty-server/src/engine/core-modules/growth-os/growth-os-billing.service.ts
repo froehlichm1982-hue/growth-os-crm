@@ -23,12 +23,25 @@ export const INTERVAL_CONFLICT_MESSAGE_DE =
 
 const RECONCILE_WINDOW_MS = 10 * 60_000;
 
-const APP_HOST = 'crm.scalepoint-ventures.com';
-const DEFAULT_RETURN_URL = `https://${APP_HOST}/settings/billing`;
+const FALLBACK_APP_URL = 'https://crm.scalepoint-ventures.com';
 
-// Return targets are limited to the CRM host and its workspace subdomains
-// (crm.scalepoint-ventures.com, <workspace>.crm.scalepoint-ventures.com); the service checks it too.
+// The host this CRM runs on is FRONTEND_URL (the apex of the deployment: crm.… today, go.crm.… when it
+// shares the server with another stack, see CUTOVER-PLAN.md). Unset or invalid: the original default.
+const appUrl = (): URL => {
+  try {
+    return new URL(process.env.FRONTEND_URL ?? '');
+  } catch {
+    return new URL(FALLBACK_APP_URL);
+  }
+};
+
+// Return targets are limited to this CRM's host and its workspace subdomains
+// (<apex>, <workspace>.<apex>); the billing service checks it too (any host under scalepoint-ventures.com).
 export const resolveBillingReturnUrl = (value?: string): string => {
+  const app = appUrl();
+  const APP_HOST = app.hostname.toLowerCase();
+  const DEFAULT_RETURN_URL = `${app.origin}/settings/billing`;
+
   try {
     const url = new URL(value ?? '');
     const host = url.hostname;
