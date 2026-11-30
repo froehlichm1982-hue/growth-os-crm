@@ -1,301 +1,216 @@
-# CUTOVER-PLAN: how the new Growth OS CRM stack gets onto the server next to the existing CRM
+# CUTOVER-PLAN: how the new Growth OS CRM replaces the old CRM UI on the server, with the customer portal untouched
 
-Prepared 27 Nov 2026, revised 30 Nov 2026 with OS Lead's answers (Europe/Berlin). **Document only.** Nothing here was run, nothing was changed on any server. I have no server access; every command below is for OS Lead, and every "current" fact is what I was told, marked **(verify)** where OS Lead should look first.
+Revised 30 Nov 2026 (Europe/Berlin) after Markus' decision and OS Lead's read-only server facts. **Document only.** Nothing here was run, nothing was changed on any server. I have no server access: every command is for OS Lead, every "current" fact is as reported, marked **(verify)** where OS Lead must look first.
 
-## 0. Recommendation (3 lines)
+## 0. Decision and recommendation
 
-1. **Option C: the new SaaS gets its own host pattern, `go.crm.scalepoint-ventures.com` and `*.go.crm.scalepoint-ventures.com`. The old stack, its Caddy routes, certificates, cookies, OAuth callbacks and links stay exactly as they are.** It is the only option where no existing customer-facing route is edited, so it is the only one that fully honours "change nothing on the existing portal, do not touch existing workspaces".
-2. Option A (new SaaS on the pretty `*.crm.` wildcard, old workspaces pinned by host) is possible later, as a second, separate change, once a read-only inventory shows nothing of the old stack depends on the bare `crm.` host. Option B (migrating the old workspaces) is not recommended at all: highest risk, no benefit for customers.
-3. **Nothing starts before the CX33 resize.** The CX23 has about 1.24 GB free; the image build needs about 8 GB free and the running stack 4 to 6 GB (`server-sizing-and-cohosting.md`). Until the resize the release waits; this plan can be reviewed and the Caddy and DNS parts prepared in the meantime.
+**Markus (30 Nov):** the old CRM may be overwritten (nobody uses its UI). **Only the customer portal must keep working and stay untouched.**
 
-**Why `go.crm.` and not `app.crm.` (OS Lead, 30 Nov):** the old stack runs with `IS_MULTIWORKSPACE_ENABLED=true` and `DEFAULT_SUBDOMAIN=app`, so `app.crm.scalepoint-ventures.com` is the **old stack's login host** (today caught by `*.crm.` in Caddy). `app` is therefore off limits for the SaaS; C uses `go.crm.` + `*.go.crm.`.
+**RECOMMENDED: A2, "new CRM takes `crm.` + `*.crm.`, old stack keeps running headless for the portal".**
 
-**Answers from OS Lead, recorded as confirmed (30 Nov):**
+1. Caddy sends `crm.scalepoint-ventures.com` and `*.crm.scalepoint-ventures.com` to the new stack on `127.0.0.1:3110`. The old UI hosts (`crm.`, `app.crm.`, `spv.crm.`, `spv-qa.crm.`, `oldorff.crm.`) are retired from Caddy. The two portal Caddy blocks stay **byte-identical**.
+2. **The old stack is not stopped, changed or restarted.** No compose edit. Its server, worker and db keep running; the portal keeps `TWENTY_URL=http://server:3000` on `twenty_default`. The old server stays reachable on `127.0.0.1:3000` internally.
+3. The global Caddy `ask` points at the new `GET /internal/tls-ask`, which approves a certificate only for the apex and for a **workspace that exists**.
+4. Rollback is a Caddy revert (seconds), which restores the old UI hosts.
 
-| # | Question | Answer | Effect |
-|---|---|---|---|
-| Q1 | Does the billing service re-sign every webhook retry? | **Yes**, fresh `t=` each attempt | A bad or expired signature stays `401` (retried), no change. The 300 s tolerance is no problem for retries spanning 24 h |
-| Q2 | How does the old stack use the bare host? | `SERVER_URL=https://crm.scalepoint-ventures.com`, **no `AUTH_*CALLBACK` variables**: its OAuth callbacks and API use the **bare `crm.` host** | **Confirmed: option A is risky** (the apex moves to the SaaS and takes the old stack's callbacks and API calls with it). See section 4 |
-| Q3 | Is `503` for a missing secret file acceptable? | **Yes** | stays as built |
+**Fallback: C** (new CRM on `go.crm.` + `*.go.crm.`, section 6), if the portal check in section 3 finds that the portal depends on the `crm.` host. **Dropped: B** (migrating old workspaces; no longer needed, the old data stays where it is). **Superseded: the old option A** (pin the old hosts, SaaS takes the wildcard): it assumed the old UI hosts must keep working. Under the new decision they are retired instead, which is simpler (section 7).
 
-## 1. Facts, assumptions, what to verify first (read only)
+Note: "nobody uses the old UI" is Markus' statement, not something I could check. A2 stays reversible (Caddy revert) for exactly that reason.
+
+## 1. Facts
 
 | Fact | Source |
 |---|---|
-| Caddy serves `crm.scalepoint-ventures.com` and `*.crm.scalepoint-ventures.com` to the `/opt/spv-crm` twenty-server on `127.0.0.1:3000`; wildcard TLS is Caddy `on_demand` with an `ask` endpoint | OS Lead |
-| Existing workspaces: `spv`, `portal`, `oldorff`; they hold internal and customer data; `twenty-portal-1` holds `127.0.0.1:3100` | OS Lead |
-| Standing rule: change nothing on the existing portal for customers, do not touch existing workspaces | Markus |
-| The new stack: its own directory `/opt/growth-os-crm`, compose project `growth-os-crm`, loopback port **3110**, own DB, Redis and volumes (`deploy/`) | this release |
-| CX23: 1.24 GB RAM free. Build about 8 GB free, run 4 to 6 GB | sizing doc |
-| Cookies of the app are host-only (no `Domain=` attribute in the front's cookie storage), so a session on `spv.crm.…` is never sent to another host, and two stacks under one parent domain do not share sessions | code |
-| The old stack: `SERVER_URL=https://crm.scalepoint-ventures.com`, `IS_MULTIWORKSPACE_ENABLED=true`, `DEFAULT_SUBDOMAIN=app` (so `app.crm.` is its login host), no `AUTH_*CALLBACK` vars, OAuth callbacks and API on the bare `crm.` host | OS Lead, 30 Nov |
-| Extra subdomain names a customer may not take: Twenty's reserved list contains `app`, `admin`, `api`, `www`, `mail` but **not** `spv`, `portal`, `oldorff`, `go` or `in`. New: `GROWTH_OS_RESERVED_SUBDOMAINS` (deploy env) | code, this release |
+| Old stack: `/opt/spv-crm`, compose project `twenty`, network `twenty_default`, containers include `twenty-db-1`, a server on `127.0.0.1:3000`, a worker | OS Lead |
+| Old stack settings: `SERVER_URL=https://crm.scalepoint-ventures.com`, `IS_MULTIWORKSPACE_ENABLED=true`, `DEFAULT_SUBDOMAIN=app`, OAuth variables commented out | OS Lead |
+| Old workspaces: `spv`, `spv-qa`, `portal`, `oldorff`; the portal reads **oldorff** (MD Abroad, CompassPoint Assist) | OS Lead |
+| Portal: container `twenty-portal-1` on `127.0.0.1:3100`; **in the same compose project**, `depends_on` db + server; `TWENTY_URL=http://server:3000` with the API key "Growth OS Portal" of workspace oldorff; own login; no `crm.` host in its config; `PORTAL_IMAGE` in `/opt/spv-crm/.env`; `PORTAL_MAIL_FROM=crm@…` | OS Lead |
+| Databases: the CRM DB `default` and the portal DB `portal` live in the **same Postgres container** `twenty-db-1`. Redis and volumes are not shared | OS Lead |
+| Portal Caddy: its own blocks for `portal.` and `oldorff.portal.` (exact FQDNs: **verify**) | OS Lead |
+| **Stopping `/opt/spv-crm` or running `docker compose down` there takes the portal fully down.** Stopping anything in that stack needs Markus' explicit GO | OS Lead |
+| Other users of `crm.`: billing env `MODULE_CRM_WEBHOOK_URL`, `MODULE_CRM_WELCOME_URL`, `MODULE_CRM_RETURN_HOSTS`, `catalog.py:61` (`crm./welcome`); `growth-os-connect` `emails/gos/src/modules.mjs:7`; `ops/healthcheck.py` (`spv.crm`/`oldorff.crm` `healthz` + 5 containers); backup scripts against `twenty-db-1`; site and mail templates (`/settings/billing`, `/verify-email`, `/reset-password`, `/welcome`, `/magic`, logos). No n8n, no Twenty webhooks | OS Lead |
+| Server size: CX23 with 1.24 GB free. Build needs about 8 GB free, the running stack 4 to 6 GB | sizing doc |
+| New stack (this release): compose project `growth-os-crm`, network `growth-os-crm_net`, volumes `crm-db` `crm-redis` `crm-local-data` (project-prefixed), own `db`/`redis` containers, loopback port **3110**, no `container_name`, no external network | `deploy/` |
 
-Verify before choosing anything (all read only, OS Lead):
+## 2. What A2 changes and what it does not
+
+| | Before | After A2 |
+|---|---|---|
+| `crm.`, `*.crm.` (Caddy) | old server `127.0.0.1:3000` | **new stack `127.0.0.1:3110`** |
+| `app.crm.`, `spv.crm.`, `spv-qa.crm.`, `oldorff.crm.` | old UI (via `*.crm.`, maybe explicit blocks) | **retired**: they fall into `*.crm.` and reach the new stack, which answers "workspace not found" (no new certificate is issued for them, section 4) |
+| Portal blocks (`portal.`, `oldorff.portal.`) | to `127.0.0.1:3100` | **identical, byte for byte** |
+| Old server, worker, db, portal containers, compose project `twenty`, `/opt/spv-crm` | running | **running, untouched** (not even restarted) |
+| Global `on_demand_tls { ask … }` | existing endpoint | `http://127.0.0.1:3110/internal/tls-ask` (or the union ask, section 4) |
+| Billing service | `MODULE_CRM_*` point at `crm.` | already the right host; they start to work (pushes reach the new stack) |
+
+The portal never talks to `crm.`: it reaches the old server through the compose network. That is why retiring the public old UI hosts does not touch it. **Two things could still tie the portal to the public `crm.` host and are the first checks (section 3):** file/image URLs that the old server builds from its `SERVER_URL`, and the on-demand certificates of the portal hosts.
+
+## 3. Pre-cutover checklist (OS Lead, all read only unless stated; nothing starts before the CX33 resize)
+
+1. **CX33 resize done**, `free -m` shows at least 6 GB available **with the old stack and the portal running**. **Build the image off-peak and watch memory**, or build elsewhere and `docker save | docker load`: an out-of-memory kill during the build must not hit the portal. Never run `docker system prune` / `docker image prune` on that host while the portal runs.
+2. **Caddy facts:** `caddy adapt --config /etc/caddy/Caddyfile --pretty > /root/cutover/caddy-before.json` and the exact FQDNs and `tls` lines of the two portal blocks:
+   - Is `on_demand` set in any portal block? (see section 4, decision rule)
+   - Is a portal host matched by the `*.crm.` block (i.e. is it a one-label host under `crm.`)? If a portal host were served by the wildcard block, A2 would send it to the new stack: it must be an explicit block (the plan assumes it is).
+3. **Does the portal use the public `crm.` host?** `docker inspect twenty-portal-1 --format '{{range .Config.Env}}{{println .}}{{end}}' | sed 's/=.*/=<set>/'` (names only) and, **in the portal's own config and code**, `grep -rn "crm.scalepoint" <portal source or image config>`. Then, in the portal UI as a test user: open a company/person of **oldorff** that has an **avatar, logo, attachment or file** and make sure it displays. If the old server builds those URLs from `SERVER_URL=https://crm.scalepoint-ventures.com` and the portal hands them to the browser, they will point at the new stack after the cutover. If anything like that shows up: **stop, use fallback C** (the old stack must not be changed to fix it).
+4. **Baseline of the portal** (section 3a below) and a short manual script: log in to the portal, open the oldorff data (MD Abroad, CompassPoint Assist), note a few record counts.
+5. **Backups:** `cp -a /etc/caddy/Caddyfile /root/cutover/Caddyfile.before`; Caddy storage (`/var/lib/caddy`) as tar; `/opt/spv-crm/.env` and compose files copied (read, not edited); `pg_dumpall` of `twenty-db-1` (read only: both `default` and `portal`); the existing backup scripts keep running unchanged.
+6. **New stack up internally on `127.0.0.1:3110`**, no public route yet: `deploy/preflight.sh` (0 FAIL, including the new checks that it cannot clash with the old stack), `./deploy.sh --apply`, then locally: `curl -s 127.0.0.1:3110/healthz`, `curl -s -o /dev/null -w '%{http_code}\n' '127.0.0.1:3110/internal/tls-ask?domain=crm.scalepoint-ventures.com'` (200), `…domain=spv.crm.scalepoint-ventures.com` (404), `…domain=nothing.crm.scalepoint-ventures.com` (404). `docker ps` shows the old stack's containers with unchanged uptime.
+7. **Prepared, not applied:** the Caddyfile edit (section 5) validated with `caddy validate`; the healthcheck change (section 4); the backup addition for the new DB; the billing env values (section 4).
+8. **Markus' explicit GO** for the Caddy switch. (A2 stops nothing; the GO is for the customer-facing change of `crm.`. Stopping anything in `/opt/spv-crm` is **not** part of A2 and would need its own GO.)
+
+### 3a. Portal baseline (before and after)
 
 ```bash
-# 1. The real Caddyfile and the global ask line
-sudo caddy adapt --config /etc/caddy/Caddyfile --pretty | less        # or: cat /etc/caddy/Caddyfile
-# 2. Which hosts really reach the old stack in the last 30 days (apex? custom domains? api calls?)
-sudo jq -r '.request.host' /var/log/caddy/*.log 2>/dev/null | sort | uniq -c | sort -rn | head -30
-# 3. Old stack settings that carry the apex host into links or callbacks (names only, do not paste values)
-grep -E '^(SERVER_URL|FRONTEND_URL|AUTH_.*CALLBACK|IS_MULTIWORKSPACE_ENABLED|DEFAULT_SUBDOMAIN)=' /opt/spv-crm/.env | sed 's/=.*/=<set>/'
-# 4. Which workspaces and domains exist (names only)
-docker exec <old-db-container> psql -U <user> -d <db> -Atc 'select subdomain, "customDomain" from core.workspace where "deletedAt" is null'
-# 5. Free memory and disk now
-free -m; df -h /opt
+cd /opt/growth-os-crm/deploy      # script from this release; read-only, GET requests only
+./portal-baseline.sh record  /root/cutover/portal-baseline.txt <portal-host> <oldorff-portal-host>
+# after the Caddy reload:
+./portal-baseline.sh compare /root/cutover/portal-baseline.txt <portal-host> <oldorff-portal-host>
 ```
 
-Decide with the answers: if (2) shows traffic on the bare `crm.` host from the portal or from integrations, or (3) shows Google/Microsoft callback URLs on the bare host, option A is off the table for now.
+It stores status, redirect, **certificate fingerprint and end date** and a body hash per host. Status, redirect or certificate different = FAIL (stop and revert). A body-hash difference alone is a WARN (a login page may carry a nonce).
 
-## 2. What is common to all options
+## 4. A2 details
 
-**Backups before anything changes (OS Lead):**
+### TLS: the ask endpoint and on-demand certificates
 
-```bash
-install -d -m 700 /root/cutover-$(date +%F) && cd /root/cutover-$(date +%F)
-cp -a /etc/caddy/Caddyfile Caddyfile.before                       # the rollback file
-cp -a /var/lib/caddy/.local/share/caddy caddy-storage.tgz.d 2>/dev/null || tar czf caddy-storage.tgz /var/lib/caddy   # certificates and ACME account
-docker exec <old-db-container> pg_dumpall -U <user> | gzip > old-crm-pgdumpall.sql.gz   # read only
-tar czf old-crm-files.tgz -C /opt/spv-crm .   # env files, compose, local storage volume path is listed in the compose file
-```
+Facts about Caddy that decide this:
+- `ask` is consulted only when Caddy is about to obtain a **new** on-demand certificate for a name. Certificates already in Caddy's storage are served without asking.
+- Hosts in an **explicit site block without `on_demand`** get managed certificates (obtained at load and renewed in the background) and never use `ask`.
+- There is one global `ask`.
 
-**Baseline of what customers see today (take now, compare after every change):**
+What that means here:
+- **New `crm.` hosts:** the new `tls-ask` approves the apex and `<workspace>.crm.` only for a workspace that exists in the **new** database. A scanner asking for `anything.crm.` gets no certificate (today's behaviour hands them one). Verified in code and live on the local build; OS Lead verifies on the server (section 8).
+- **Retired old UI hosts** (`app.`, `spv.`, `spv-qa.`, `oldorff.` under `crm.`): they do not need a certificate any more. Existing certificates in storage may still be served until they expire; a visit lands on the new stack's "workspace not found". New certificates for them are refused (no such workspace in the new DB), which is intended.
+- **Portal hosts: OS Lead must verify whether their blocks use `tls { on_demand }`.**
+  - **No `on_demand` (an ordinary named block):** the portal certificates are managed by Caddy and do not depend on `ask` at all. Changing the global `ask` is harmless for them. Confirm the certificate end dates before and after (the baseline does).
+  - **With `on_demand`:** their certificates (new issue, and a renewal if Caddy re-asks) now go through the new `ask`, which would refuse them (not workspaces). **Then do not repoint `ask` plainly: use the union ask (appendix A)**, which asks the existing endpoint first and the new one second, so the portal hosts keep their current approval. The portal blocks themselves are still not edited.
+  - **If the portal hosts are a wildcard pattern** (for example `*.portal.`) with `on_demand`: same rule, union ask, and the existing ask endpoint must keep running (it does: the old server keeps running).
+- The union ask is a small new moving part: use it only if the portal blocks need it. Without `on_demand` in the portal blocks, point `ask` straight at `http://127.0.0.1:3110/internal/tls-ask`.
 
-```bash
-for H in crm.scalepoint-ventures.com app.crm.scalepoint-ventures.com spv.crm.scalepoint-ventures.com portal.crm.scalepoint-ventures.com oldorff.crm.scalepoint-ventures.com; do
-  echo "== $H"
-  curl -s -o /dev/null -w 'status=%{http_code}\n' https://$H/healthz
-  curl -s https://$H/ | sha256sum
-  echo | openssl s_client -connect $H:443 -servername $H 2>/dev/null | openssl x509 -noout -fingerprint -sha256 -enddate
-done | tee baseline-before.txt
-```
+### Reserved subdomains
 
-**The new stack itself (identical for every option; this release):** `DEPLOY-READINESS.md` §5, steps 6 to 10 (`preflight.sh`, `deploy.sh --apply`), listening on `127.0.0.1:3110` only, `SEND_EMAILS=false` until GO. Starting it changes nothing on the existing hosts.
+`GROWTH_OS_RESERVED_SUBDOMAINS=app,go,in,old,legacy,oldorff,portal,spv,spv-qa` is the default in `deploy/env.production.example` and `deploy/preflight.sh` **fails** if `app`, `spv`, `spv-qa`, `oldorff` or `portal` is missing. Nothing routes to those names any more, but no customer may take them (they would otherwise appear to belong to the old data, and `portal` could clash with the portal's naming). `app`, `www`, `api`, `admin`, `mail` are also in Twenty's built-in list; `go` keeps the fallback host free; `in` is the inbound-mail host of the BCC inbox.
 
-**Billing service (all options; checked against `growth-os/billing-service`, read only):**
-- **Return URLs: no change needed.** The service accepts a return URL whose host is in `MODULE_CRM_RETURN_HOSTS` **or** under `scalepoint-ventures.com` (`host == h or host.endswith("." + h)`, https). `go.crm.scalepoint-ventures.com` and `x.go.crm.scalepoint-ventures.com` are under `scalepoint-ventures.com`, so they pass without touching the list (today's value `crm.scalepoint-ventures.com` is irrelevant for them). Optional hygiene: set `MODULE_CRM_RETURN_HOSTS=crm.scalepoint-ventures.com,go.crm.scalepoint-ventures.com`.
-- **Needed (OS Lead): `MODULE_CRM_WEBHOOK_URL=https://go.crm.scalepoint-ventures.com/webhooks/growth-os-billing`.** Today's `.env.example` value points to `crm.…`, which is the old stack: pushes would hit the old server. Registered once, switched at the cutover (until then the new stack gets no pushes; its own accounts are created through the API).
-- **Needed (OS Lead): `MODULE_CRM_WELCOME_URL=https://go.crm.scalepoint-ventures.com/welcome`** (`app/catalog.py` also has a default `https://crm.…/welcome`). It is the checkout success target and the button in the `trial_started` mail; left on `crm.` it sends new SaaS users to the old stack's login.
-- **CRM side (changed in this release, with tests):** the CRM's own return-URL allowlist was hard-coded to `crm.scalepoint-ventures.com`. It now follows `FRONTEND_URL` (apex and its workspace subdomains; fallback to the old default when unset). With `FRONTEND_URL=https://go.crm.…` a return to `crm.` or `spv.crm.` is refused and replaced by `https://go.crm.…/settings/billing`; before the fix every checkout/portal return would have been rewritten to the old stack's host.
-- Website and other links to the CRM entry (`site/login/login-config.json`, `site/www/login/crm`, `growthos/crm`) still point to `crm.scalepoint-ventures.com`: for the SaaS entry they must point to `go.crm.` (a content change, after GO).
+### Old stack: headless, unchanged
 
-**The ask endpoint (item 5 of the release brief).** Twenty has no Caddy ask endpoint of its own (searched the server code: none). This release adds one: `GET /internal/tls-ask?domain=<host>`, answering `200` only for the host named in `FRONTEND_URL` and for `<subdomain>.<that host>` of an existing, not deleted workspace; `404` for everything else, `503` if the database is not ready. It refuses requests that carry `X-Forwarded-For`/`X-Forwarded-Host`, so the public site cannot be used to probe it; the Caddy snippet below also blocks `/internal/*` publicly. Caddy has **one global `ask` URL**, which matters for the options below.
+- No compose edit, no restart, no image change. `docker ps` before and after: same containers, same uptime.
+- `PORTAL_MAIL_FROM=crm@…` is the portal's own sender setting; it is independent of the CRM host. (The new CRM sends from `noreply@`; the Resend domain is shared, no conflict.)
+- The old server's own `SERVER_URL` still says `https://crm.scalepoint-ventures.com`; that only matters for URLs it generates (section 3, check 3).
+- The old cron jobs, worker and db keep running as today. Port 3000 stays the old server's; the new stack must never bind 3000 (preflight fails if `CRM_HTTP_PORT` is 3000 or 3100).
 
-**Reserved names:** `GROWTH_OS_RESERVED_SUBDOMAINS` in the new stack's `crm.env`. **Option A:** `app,go,in,spv,portal,oldorff` (`app` is the old stack's `DEFAULT_SUBDOMAIN` and login host; it is also in Twenty's built-in list, listed again on purpose; `in` is the inbound-mail host of the BCC inbox). **Option C:** empty is fine: the SaaS lives under `*.go.crm.` where no old name can collide.
+### Never clash with the old stack (checked by `deploy/preflight.sh`)
 
-**Caddy snippet for the new stack, standalone form** (names and port as in this release; the three options differ only in the host names and in where it is placed):
+| | Old stack | New stack |
+|---|---|---|
+| compose project | `twenty` | `growth-os-crm` (preflight fails otherwise, also if `COMPOSE_PROJECT_NAME` is set to something else) |
+| loopback port | 3000 (server), 3100 (portal) | **3110** |
+| network | `twenty_default` | `growth-os-crm_net` (no external network, no `network_mode`) |
+| volumes | the old project's | `growth-os-crm_crm-db`, `_crm-redis`, `_crm-local-data` |
+| database container | `twenty-db-1` | `growth-os-crm-db-1` (own Postgres 16, DB `crm`) |
+| containers | `twenty-*` | `growth-os-crm-*` (no `container_name`) |
+| directory | `/opt/spv-crm` | `/opt/growth-os-crm` (no reference to the old directory) |
 
-```caddyfile
-# new stack: loopback port 3110, tls-ask on the same port, never public
-<NEW-APEX>, *.<NEW-APEX> {
-	tls {
-		on_demand
-	}
-	encode zstd gzip
-	@internal path /internal/*
-	respond @internal 404
-	reverse_proxy 127.0.0.1:3110
-}
-# global options block (only one per Caddyfile): see the options below for the ask line
-# {
-#	on_demand_tls {
-#		ask http://127.0.0.1:3110/internal/tls-ask
-#	}
-# }
-```
+### Backups
 
-`reverse_proxy` already sets `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host`, and passes the `Host` header and websockets.
+- Old backups (scripts against `twenty-db-1`): **unchanged**, keep running; they still cover `default` and `portal`.
+- New DB: `deploy/backup.sh` (pg_dump of `growth-os-crm-db-1`, 14-day rotation, cron line inside) added by OS Lead as an **additional** cron entry; do not edit the old scripts. Take one manual dump right after the GO.
 
-## 3. Option C: new SaaS on `go.crm.` (recommended)
+### Healthcheck (`ops/healthcheck.py`, OS Lead's file, not in this repo)
 
-**What:** the SaaS lives at `https://go.crm.scalepoint-ventures.com` (entry, signup) and `https://<workspace>.go.crm.scalepoint-ventures.com`. `FRONTEND_URL=SERVER_URL=https://go.crm.scalepoint-ventures.com`, `DEFAULT_SUBDOMAIN` empty. The existing `crm.` and `*.crm.` blocks are not edited.
+- Remove the retired UI checks `spv.crm` and `oldorff.crm` `/healthz` (they now reach the new stack and would test the wrong thing, or fail on "workspace not found").
+- Replace by the internal old-stack check: `http://127.0.0.1:3000/healthz` (the portal depends on it), plus the portal's own check (its `127.0.0.1:3100` and the two portal hosts).
+- Keep the 5-container check for the old stack; add the new stack: `http://127.0.0.1:3110/healthz`, `https://crm.scalepoint-ventures.com/healthz`, and the four `growth-os-crm-*` containers (server, worker, db, redis).
 
-**Does the old `*.crm.` block swallow `go.crm.` and `*.go.crm.`? (read this before the reload)**
-- `go.crm.scalepoint-ventures.com` is **one label** under `crm.`, so the old `*.crm.` wildcard **does match it** (exactly as it matches `app.crm.`, which is why `app` failed). An explicit block for `go.crm.` is mandatory. Caddy sorts site blocks by specificity, an exact host beats a wildcard, so with the new block present `go.crm.` goes to 3110. Without it (a typo, a failed reload) `go.crm.` silently lands on the old stack's login.
-- `x.go.crm.scalepoint-ventures.com` has **two labels** under `crm.`; a wildcard `*.crm.` covers only one label, so it does not match. It needs its own `*.go.crm.` entry and its own DNS record (`*.crm` DNS does not cover it either).
-- Order in the file does not decide; specificity does. **Verify, do not assume:** `caddy adapt --config /etc/caddy/Caddyfile --pretty | grep -n -B2 -A6 'go.crm'` shows the `go.crm.` host matcher route **before** the `*.crm.` one; and with the reload done: `curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' --resolve go.crm.scalepoint-ventures.com:443:127.0.0.1 https://go.crm.scalepoint-ventures.com/healthz` plus `curl -s https://go.crm.scalepoint-ventures.com/client-config | grep -o '"frontDomain[^,]*'` (or any value that differs between stacks) must show the **new** stack, while `https://app.crm.…` still shows the old one.
-- The old stack's own `DEFAULT_SUBDOMAIN=app` is irrelevant to the new hosts: the old server only sees requests Caddy sends it.
+### Integrations and links
 
-**Pros**
-- No edit to any existing route, certificate, cookie, callback URL, email link or the portal. Old stack processes are not restarted.
-- Rollback is two removed site blocks and a reload; DNS records can stay.
-- No data migration, no downtime, no version coupling to the old stack.
-- Can run in parallel for weeks while the SaaS is tested (human test CRM-01 to CRM-71).
+| Where | What | A2 |
+|---|---|---|
+| growth-os-billing env | `MODULE_CRM_WEBHOOK_URL=https://crm.scalepoint-ventures.com/webhooks/growth-os-billing`, `MODULE_CRM_WELCOME_URL=https://crm.scalepoint-ventures.com/welcome` | the values already in `.env.example`; **verify** they are set that way on the server; pushes sent before the cutover hit the old server (no such route) and were retried/dead, so after the cutover **replay or re-save** anything the service needs delivered |
+| growth-os-billing `MODULE_CRM_RETURN_HOSTS` | `crm.scalepoint-ventures.com` | no change (the service also accepts anything under `scalepoint-ventures.com`) |
+| growth-os-billing `app/catalog.py:61` | `https://crm.scalepoint-ventures.com/welcome` | already matches |
+| growth-os-connect `emails/gos/src/modules.mjs:7` | the CRM host in its mail modules | `crm.` stays correct; **verify** it only builds links to paths that exist (below) |
+| Site and mails | `/settings/billing`, `/verify-email`, `/reset-password/<token>`, `/welcome`, logos `/images/growth-os/logo-light.png` etc., email header images | **exist in the new app** (checked: `AppPath` has `/verify-email`, `/reset-password/:token`, `/welcome`, `/settings/*`; the logos and `email-header-crm-*@2x.png` are in the front's `images/growth-os/`); `deploy/smoke.sh` now curls them |
+| `/magic` | appears only in the design-system mail mock (`design-system/email/modules/crm/magic.*`), no route in the app, no live mail uses it | nothing to do; if a real magic-link mail is ever added it needs its own route |
+| `/verify`, `/reset` | design mocks too; the real paths are `/verify` (login token) and `/reset-password/:token` | nothing to do |
 
-**Cons**
-- Longer public URLs (`acme.go.crm.scalepoint-ventures.com`), printed in all customer mails and in the product.
-- New DNS records: `go.crm` and `*.go.crm` (the `*.crm` wildcard does not cover `x.go.crm`).
-- Marketing/website links to the CRM signup must point to `go.crm.`, and the billing service needs two env values changed (webhook URL, welcome URL; section 2).
-- The global Caddy `ask` must be able to approve both stacks' hosts (below).
-
-**Risks and mitigations**
-
-| Risk | Mitigation |
-|---|---|
-| One global `ask`: pointing it at the new stack makes Caddy refuse new certificates on the old pattern (e.g. a future old workspace) and, if renewals of on-demand certificates re-ask, could block them | Do **not** repoint it. Use the union ask (appendix A): it asks the existing endpoint first, then the new stack. Existing behaviour for old hosts is unchanged, new hosts are approved by the new stack. If OS Lead prefers: pin the three old hosts as explicit site blocks and point `ask` at the new stack (that is an edit of the old routes, hence not the default) |
-| Certificates for `go.crm` and `*.go.crm` hosts | Caddy issues per host on first visit via `on_demand` (HTTP-01/TLS-ALPN, port 80/443 open). Let's Encrypt limits are per registered domain: 50 new certificates per week, 5 duplicates. A launch of a few workspaces is far below; a bulk signup campaign is not (then a DNS-01 wildcard certificate for `*.go.crm` is the fix) |
-| Billing service still pointing at `crm.` | Return hosts need no change (anything under `scalepoint-ventures.com` is accepted); **webhook URL and welcome URL must change** (section 2) |
-| `go.crm.` falls through to the old `*.crm.` block (missing block, failed reload) | `caddy validate` before every reload; the verification below checks both stacks answer on their own hosts; the `go.crm.` block is added in the same reload as everything else for C |
-| A customer or the website still links to `crm.` for signup | Inventory of links; optional redirect of a specific signup path later (not a route change for existing hosts) |
-| Memory | The release waits for the CX33. Add `mem_limit` values in `deploy/docker-compose.yml` if shared with the portal |
-
-**Exact steps (OS Lead)**
-1. Section 1 verification, section 2 backups and baseline.
-2. CX33 resize done; `free -m` shows 6 GB or more free.
-3. DNS (Markus or OS Lead): `go.crm` and `*.go.crm` A/AAAA to the server, low TTL. `dig +short go.crm.scalepoint-ventures.com`, `dig +short x.go.crm.scalepoint-ventures.com`.
-4. New stack up on `127.0.0.1:3110` (`DEPLOY-READINESS.md` §5 steps 6 to 10). In `crm.env`: `SERVER_URL`, `FRONTEND_URL` = `https://go.crm.scalepoint-ventures.com`. Check locally: `curl -s localhost:3110/healthz`, `curl -s -o /dev/null -w '%{http_code}\n' 'localhost:3110/internal/tls-ask?domain=go.crm.scalepoint-ventures.com'` (200).
-5. Ask union (appendix A) running on `127.0.0.1:3120`, tested with curl: the old login host `app.crm.…` (same answer as the existing ask gives today), `go.crm.…` (200), an unknown `nothing-1.go.crm.…` (not 200).
-6. Caddy: edit, `caddy validate`, `caddy reload` (graceful, no dropped connections) with the diff below.
-7. Billing service (OS Lead): `MODULE_CRM_WEBHOOK_URL=https://go.crm.scalepoint-ventures.com/webhooks/growth-os-billing` and `MODULE_CRM_WELCOME_URL=https://go.crm.scalepoint-ventures.com/welcome`; the return-host list needs no change (optional: add `go.crm.scalepoint-ventures.com`). `./deploy.sh` smoke: `./smoke.sh https://go.crm.scalepoint-ventures.com https://billing.scalepoint-ventures.com <an existing workspace subdomain>`.
-8. Run the verification below, then GO as in `DEPLOY-READINESS.md` §5 steps 13 to 16.
-
-**Caddy config diff**
+## 5. Caddy: exact change (A2)
 
 ```diff
  {
  	on_demand_tls {
 -		ask <EXISTING-ASK-URL>
-+		ask http://127.0.0.1:3120/ask        # union: existing ask first, then the new stack (appendix A)
++		ask http://127.0.0.1:3110/internal/tls-ask      # or http://127.0.0.1:3120/ask (union, appendix A) if a portal block uses on_demand
  	}
  }
 
- crm.scalepoint-ventures.com, *.crm.scalepoint-ventures.com {
- 	...unchanged, still reverse_proxy 127.0.0.1:3000...
- }
-+
-+go.crm.scalepoint-ventures.com, *.go.crm.scalepoint-ventures.com {
-+	tls {
-+		on_demand
-+	}
-+	encode zstd gzip
-+	@internal path /internal/*
-+	respond @internal 404
-+	reverse_proxy 127.0.0.1:3110
-+}
-```
-
-The only change that touches the old pattern's behaviour is the `ask` line, and the union answers exactly as before for it. (If the existing config has no global `ask` because OS Lead uses a local `permission`/other mechanism, adapt: the point is that old hosts keep their decision and `*.go.crm` hosts get the new stack's.)
-
-**Rollback**
-1. `cp /root/cutover-<date>/Caddyfile.before /etc/caddy/Caddyfile && caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy`. This restores the old routing and the old `ask` byte for byte.
-2. `./deploy.sh --rollback` in `/opt/growth-os-crm` (stops server and worker of that project only; volumes kept).
-3. Billing service: set `MODULE_CRM_WEBHOOK_URL` and `MODULE_CRM_WELCOME_URL` back to their previous values (or leave them: with the new stack down the pushes fail with connection errors and are retried, nothing is lost).
-4. Nothing to undo for the old stack: it was not touched.
-
-**Backups:** section 2 (Caddyfile, Caddy storage, old DB dump, old files); for the new stack `deploy/backup.sh` (pg_dump with 14-day rotation).
-
-**Verification**
-- `diff <(bash baseline-script) baseline-before.txt` for the bare host and `app`, `spv`, `portal`, `oldorff`: status 200, same page hash, **same certificate fingerprint and end date** as before the Caddy reload. Any difference stops the cutover and triggers the rollback.
-- Log in through the old login host `https://app.crm.scalepoint-ventures.com` and in one old workspace (OS Lead's own account), open the portal workspace read only; an OAuth/API call on the bare `crm.` host still answers as before: unchanged.
-- **Both stacks answer on their own hosts:** `curl -s https://go.crm.…/client-config` and `https://app.crm.…/client-config` differ (new vs old stack), and `https://go.crm.…/` does **not** show the old login (it would if the `*.crm.` block caught it).
-- `curl -sI https://go.crm.scalepoint-ventures.com/healthz` 200 with a valid certificate; an unknown host `https://nothing-$RANDOM.go.crm.scalepoint-ventures.com` gets **no** certificate (TLS error), proving the ask works; `https://go.crm.scalepoint-ventures.com/internal/tls-ask?domain=go.crm.scalepoint-ventures.com` is **not** 200.
-- `./smoke.sh` 0 FAIL; then the human test.
-
-## 4. Option A: new SaaS takes `crm.` and `*.crm.`; old workspaces pinned by host
-
-**What:** the old stack is reached only through explicit host blocks `app.crm.…` (**its login host, `DEFAULT_SUBDOMAIN=app`**), `spv.crm.…`, `portal.crm.…`, `oldorff.crm.…` (and any other host from the inventory) that point to `127.0.0.1:3000`; the existing apex and wildcard block moves to `127.0.0.1:3110`. Pretty URLs for the SaaS; no data migration.
-
-**Pros:** short URLs, no new DNS, `FRONTEND_URL` stays `https://crm.scalepoint-ventures.com` as in `DEPLOY-READINESS.md`; the old workspaces keep their addresses.
-
-**Cons and risks (this is why it is not first)**
-- **Confirmed risky (OS Lead, 30 Nov):** the old stack has `SERVER_URL=https://crm.scalepoint-ventures.com` and no `AUTH_*CALLBACK` variables, so its **OAuth callbacks and API calls use the bare `crm.` host**. Under A the bare host belongs to the SaaS, so those calls reach the wrong server. This is no longer a maybe; A stays off the table until the old stack is changed (a change to the old stack, which the rule forbids).
-- **The bare host changes owner.** Everything that used `https://crm.scalepoint-ventures.com/...` for the old stack now reaches the SaaS: bookmarks, API calls with keys, **Google/Microsoft OAuth callbacks** if the old stack's `SERVER_URL` is the apex (section 1, check 3), webhook callers, email links built from the apex. Any of these silently breaks for the portal or internal workspaces.
-- The old workspaces' certificates are today issued on demand. They must stay valid through the change: pinned blocks reuse stored certificates (check the fingerprint), but a reissue is a change customers could notice.
-- A customer of the SaaS taking `app`, `spv`, `portal` or `oldorff` would reach the old stack: `GROWTH_OS_RESERVED_SUBDOMAINS=app,go,in,spv,portal,oldorff` (`app` is also built into Twenty's list; `go` and `in` are reserved so the later choice of hosts stays open) and a check at GO.
-- The pinned list **must include `app.crm.`**: it is the old stack's login host and today reaches it through `*.crm.`; forgetting it sends every old user's login to the SaaS.
-- One global `ask` again (union or repoint).
-- Edits the live route of the portal. Even when done carefully, it is an edit of what customers use.
-
-**Exact steps:** as C steps 1, 2, 4, 7, 8, without new DNS, plus: the host inventory (section 1) is complete; pinned blocks added and reloaded **first** (old behaviour unchanged, baseline compared), only then the apex/wildcard block is switched to 3110 in a second, separate reload.
-
-**Caddy config diff**
-
-```diff
- {
- 	on_demand_tls {
--		ask <EXISTING-ASK-URL>
-+		ask http://127.0.0.1:3120/ask        # union, appendix A (or http://127.0.0.1:3110/internal/tls-ask if the three hosts below are pinned)
- 	}
- }
-
-+# step 1 (reload 1): the old stack, pinned by host, same upstream as today
-+app.crm.scalepoint-ventures.com, spv.crm.scalepoint-ventures.com, portal.crm.scalepoint-ventures.com, oldorff.crm.scalepoint-ventures.com {
-+	tls {
-+		on_demand
-+	}
-+	reverse_proxy 127.0.0.1:3000
-+}
-+
-+# step 2 (reload 2): the SaaS takes apex and wildcard
+-# any explicit blocks for spv.crm. / spv-qa.crm. / oldorff.crm. / app.crm. : REMOVE them (the retired hosts then fall into the wildcard below)
  crm.scalepoint-ventures.com, *.crm.scalepoint-ventures.com {
  	tls {
  		on_demand
  	}
++	encode zstd gzip
 +	@internal path /internal/*
 +	respond @internal 404
 -	reverse_proxy 127.0.0.1:3000
 +	reverse_proxy 127.0.0.1:3110
  }
+
+ # portal blocks (portal. and oldorff.portal.): NOT TOUCHED, byte-identical
 ```
 
-**Rollback:** restore `Caddyfile.before` and reload (about 1 second); `./deploy.sh --rollback`. Because step 1 and step 2 are separate reloads, a problem found after step 2 is undone by reverting just step 2.
+Order of work: edit, `caddy validate --config /etc/caddy/Caddyfile`, then **prove the portal blocks are unchanged**: extract both blocks from `Caddyfile.before` and the new file and `diff` them (must print nothing), and `caddy adapt` before/after and compare the portal routes. Then `systemctl reload caddy` (graceful: a failing reload keeps the old configuration running). `@internal` keeps the ask endpoint off the public site; the endpoint also refuses requests that carry `X-Forwarded-*`.
 
-**Backups:** as section 2. **Verification:** as C, plus: each old host compared with the baseline after reload 1 **and** after reload 2; the apex answers the SaaS (`/healthz`, signup page); a test signup for each of the names `app`, `portal` is refused ("reserved"); read the old stack's access log for 24 hours after for 4xx/5xx on the apex host.
+## 6. Fallback C: new CRM on `go.crm.` + `*.go.crm.`
 
-## 5. Option B: migrate the old workspaces into the new stack
+Use it if section 3 check 3 shows that the portal needs the public `crm.` host, or if Markus changes his mind about the old UI. Everything in A2 stays, except:
+- `SERVER_URL` and `FRONTEND_URL` = `https://go.crm.scalepoint-ventures.com` (preflight accepts it; the return-URL allowlist follows `FRONTEND_URL`, unit-tested). **Never `app.crm.`**: it is the old stack's login host (`DEFAULT_SUBDOMAIN=app`), and preflight fails on it.
+- DNS: `go.crm` and `*.go.crm` (the `*.crm` wildcard does not cover `x.go.crm`).
+- Caddy: an **additional** block `go.crm.scalepoint-ventures.com, *.go.crm.scalepoint-ventures.com` → `127.0.0.1:3110`, the old `crm.`/`*.crm.` block stays exactly as it is. `*.crm.` matches `go.crm.` (one label), so the explicit block is mandatory; Caddy prefers the exact host over the wildcard, verify with `caddy adapt` and a curl that `go.crm.` and `app.crm.` answer from different stacks. `x.go.crm.` has two labels and is not matched by `*.crm.`.
+- `ask`: the union ask (appendix A) is **required**, because the old `crm.` hosts stay on the old `ask`.
+- Billing env: `MODULE_CRM_WEBHOOK_URL` and `MODULE_CRM_WELCOME_URL` to `go.crm.`; return hosts need no change; site and mail links to `go.crm.`.
+- Rollback: remove the block, reload.
 
-**What:** move `spv`, `portal`, `oldorff` (core rows and workspace schemas, files) into the new stack, then retire the old stack's routes.
+## 7. Why the old option A is superseded and B dropped
 
-**Pros:** one stack, one set of operations, short URLs, one place for updates.
+- **Old A** (keep the old UI hosts alive by pinning them, the SaaS takes the wildcard) was written when the old UI had to keep working. It needed pinned blocks for `app.`, `spv.`, `oldorff.` etc., a union ask, and carried the risk that the old stack's OAuth callbacks and API on the bare host (confirmed by OS Lead: `SERVER_URL=https://crm.…`, no `AUTH_*CALLBACK`) would reach the new stack. With the UI retired by decision, and OAuth variables commented out, pinning is pointless. What remains of that risk is the portal's file URLs (section 3, check 3).
+- **B** (moving the old workspaces into the new stack) is not needed: the old data stays where it is, serving the portal.
 
-**Cons and risks (high)**
-- Twenty has no supported workspace export/import. The practical way is `pg_dump` of the three `workspace_*` schemas plus the matching rows in `core` (workspace, user, userWorkspace, dataSource, appToken, featureFlag, roles and so on), into the new database. Foreign keys, ids, enum types and the metadata cache must line up. This is hand work with no vendor support.
-- **Version compatibility:** the old stack's Twenty version is older than this fork (ds-v2 plus billing); migrations only go forward. The workspace migrations (`upgrade` commands) must run on the imported schemas; a failure leaves a half-migrated customer workspace.
-- Files and attachments live in the old stack's storage volume, path-keyed by workspace; they must be copied and the references stay valid only if the storage layout matches.
-- Users and sessions: password hashes move with `core.user`, but tokens are signed with the old `APP_SECRET`; users are logged out unless the secret is reused (and reusing it ties the two stacks together). Two-factor, API keys and connected accounts (Gmail/Calendar tokens, encrypted with `ENCRYPTION_KEY`) need the same key.
-- **Billing side effect:** the new stack creates a billing account and a 14-day Growth trial for every workspace it does not know (`ensureAccountSoon`), sends `trial_started` to its owner, and read-only follows a lapsed trial. Customers and internal staff would receive a trial mail and later a read-only workspace unless each migrated workspace gets a billing account with a permanent plan first. That changes what customers see.
-- Downtime: writes must stop during the dump and import; the length depends on database size and files (unknown, **verify** with `\l+`).
-- Violates the standing rule in spirit: the customer portal's data and URLs are moved.
+## 8. Post-cutover verification (OS Lead, right after the reload; portal first)
 
-**Exact steps (if ever chosen):** (1) full backups (section 2) and a restore rehearsal on a copy; (2) pre-create billing accounts with a non-expiring plan for the three workspaces in the billing service; (3) announce a window; stop writes on the old stack (maintenance page via Caddy for the three hosts only); (4) dump core rows + schemas, copy storage; (5) import into the new DB, run workspace upgrade commands, rebuild metadata cache; (6) point the three hosts at 3110 (Caddy diff as A, reload 2); (7) verify logins, a record count per object against the dump, attachments open, calendar/mail sync reconnects; (8) keep the old stack stopped but untouched for 30 days.
+1. `./portal-baseline.sh compare …`: **0 FAIL** for both portal hosts (status, redirect, certificate fingerprint and end date identical).
+2. Portal login works with a test user; oldorff data loads (MD Abroad, CompassPoint Assist), counts match the note from section 3; an avatar/attachment shows.
+3. `docker ps`: old containers present with their **old uptime** (nothing restarted); `curl -s 127.0.0.1:3000/healthz` still 200.
+4. New CRM: `curl -sI https://crm.scalepoint-ventures.com/healthz` 200 with a valid certificate; the sign-up page opens; **create a test signup on `crm.`** (the first real workspace on `<slug>.crm.`; it gets its certificate on the first visit).
+5. **Unknown host gets no certificate:** `curl -sv https://nothing-$RANDOM.crm.scalepoint-ventures.com/ 2>&1 | grep -i "certificate\|handshake"` fails the TLS handshake (no certificate), and the same for `https://spv.crm.…` if it had no stored certificate. `https://crm.scalepoint-ventures.com/internal/tls-ask?domain=crm.scalepoint-ventures.com` is **not** 200 (404).
+6. `./smoke.sh https://crm.scalepoint-ventures.com https://billing.scalepoint-ventures.com <the test workspace slug>`: 0 FAIL (paths, logos, webhook 401, no-cert check).
+7. Billing: the service's delivery log shows 200 for a new push to `…/webhooks/growth-os-billing`; trial mail link goes to `crm./welcome` and opens the new login.
+8. Healthcheck run with the new URLs: green. Backup: the new DB dump exists.
+9. Human test `human-tests/crm.md` (CRM-01 to CRM-72), including CRM-71/72 (old CRM hosts retired, portal unaffected).
 
-**Caddy config diff:** the same as option A, reload 2, plus a temporary `respond 503` block for the three old hosts during the window.
+**Rollback (any step failing, especially anything in 1 to 3):** `cp /root/cutover/Caddyfile.before /etc/caddy/Caddyfile && caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy`. The old UI hosts, the old `ask` and the old routing are back exactly as before; the portal blocks never changed. Then `./deploy.sh --rollback` for the new stack if wanted (stops only project `growth-os-crm`; volumes kept). If real customers have already signed up in the new CRM, a rollback takes their access away until the cutover is repeated: tell them first, or switch to fallback C instead of reverting.
 
-**Rollback:** possible only until the first write in the new stack: revert the Caddy diff, restart the old stack (which was only stopped). After users write into the new copy, a rollback loses those writes or needs a manual back-merge. **Backups:** section 2 plus a dump of the new DB after import. **Verification:** per-object record counts old vs new, attachment spot checks, login of each tester role, 24 hours of logs.
+## 9. Risks to the portal (honest list)
 
-## 6. Comparison
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| Portal hosts use `on_demand` and the new `ask` refuses them | unknown (OS Lead verifies) | union ask; the baseline compares the certificate end dates; certificates do not expire the minute the config changes, so there is time to revert |
+| The old server builds file/image URLs from `SERVER_URL=https://crm.…` and the portal passes them to the browser | unknown | section 3 check 3 with a real record that has an avatar/attachment; fallback C if yes (the old stack must not be changed) |
+| Out-of-memory or disk pressure on the CX23/CX33 during the image build or the new Postgres, killing portal containers | real on the CX23, small on a resized CX33 | wait for the CX33; build off-peak; memory limits; watch `free -m`; no prune |
+| A bad Caddy edit | low | `caddy validate`, graceful reload (keeps the old config on failure), byte-compare of the portal blocks, baseline, one-command rollback |
+| Someone runs `docker compose down` in `/opt/spv-crm` "to clean up the old CRM" | a human risk | nothing in this plan does it; stopping it takes the portal down and needs Markus' GO; the new stack's scripts only ever use `-p growth-os-crm` |
+| Compose project/port/network clash | removed by design | `preflight.sh` checks name, port, network, no implicit `.env` |
+| The old UI was used after all | Markus says no | Caddy revert restores it; certificates for the old hosts stay in storage |
 
-| | A: wildcard moves, old pinned | B: migrate | C: `go.crm.` (recommended) |
-|---|---|---|---|
-| Edits the old stack's live routes | yes (apex and wildcard block, three new pinned blocks) | yes (moves them) | **no** (only the global `ask` line, behaviour unchanged by the union) |
-| Existing workspaces touched | no data, but apex-dependent flows may break | **yes, all data** | **no** |
-| Customer-visible change | possible (bare host) | yes (migration, billing trial) | none |
-| Downtime for existing | none planned, risk of surprise | a window | none |
-| New DNS | none | none | `go.crm`, `*.go.crm` |
-| Public URL of the SaaS | `acme.crm.…` | `acme.crm.…` | `acme.go.crm.…` |
-| Rollback | Caddy revert, seconds | partial, loses new writes after first write | Caddy revert, seconds, old stack never involved |
-| Effort | medium (inventory, two reloads) | very high | low |
-| Fits "untouched" rule | partly | no | **yes** |
+## Appendix A: union ask (only when a portal block uses `on_demand`, and for fallback C)
 
-**Decision path:** choose C now. After the SaaS is live and the section 1 inventory shows the bare host is unused by the old stack's users and integrations, A can follow as a deliberate second change, with the pinned blocks first. B only if Markus decides the old data must move, with a separate plan and a rehearsal.
-
-## 7. Memory and timing
-
-- The CX23 has 1.24 GB free. The image build needs about 8 GB free; the running SaaS stack (server, worker, Postgres, Redis) needs 4 to 6 GB reserved. **The release waits for the CX33 resize.** Do not try to build on the CX23 (the build would be killed, or it would starve the portal).
-- After the resize: confirm `free -m` (at least 6 GB available while the old stack runs), then build; limit with `mem_limit` in the compose file if the host is shared; build once, then `deploy.sh --apply`.
-- Prepare in the waiting time: DNS records (C), the billing return hosts and webhook URL, the Caddy diff in a branch of the Caddyfile (not applied), the ask union script, the baseline file.
-
-## Appendix A: union ask for Caddy (new moving part, only for C, and A when the old hosts are not pinned)
-
-Caddy takes one `ask` URL. This small stdlib service asks the existing endpoint first and then the new stack, and answers 200 if either says 200. It changes nothing for old hosts: they get the existing endpoint's answer.
+One global `ask` URL. This stdlib service asks the existing endpoint first, then the new stack; `200` if either says 200.
 
 ```python
-# /opt/growth-os-crm/tls-ask-union.py   run: python3 tls-ask-union.py   (listens on 127.0.0.1:3120, loopback only)
+# /opt/growth-os-crm/tls-ask-union.py   (listens on 127.0.0.1:3120, loopback only)
 import os, urllib.request, urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-OLD = os.environ["OLD_ASK_URL"]                               # the current global ask URL, e.g. http://127.0.0.1:3000/<existing path>
+OLD = os.environ["OLD_ASK_URL"]                               # the current global ask URL
 NEW = "http://127.0.0.1:3110/internal/tls-ask"
 
 def ok(url, domain):
@@ -315,4 +230,4 @@ class H(BaseHTTPRequestHandler):
 HTTPServer(("127.0.0.1", 3120), H).serve_forever()
 ```
 
-Run it as a systemd unit (`Restart=always`). If it is down, Caddy refuses new certificates (existing ones keep working); add it to the monitoring. Test: old host `curl -s -o /dev/null -w '%{http_code}' 'localhost:3120/ask?domain=app.crm.scalepoint-ventures.com'` (200 only if the existing endpoint approves it today), new host `…?domain=go.crm.scalepoint-ventures.com` (200), unknown `…?domain=nothing-1.go.crm.scalepoint-ventures.com` (403). **If the existing ask is a permissive pattern (approves any host under `crm.`), the union approves unknown `*.go.crm.` hosts too:** the last curl and the verification step "unknown host gets no certificate" catch that; then ask the new stack first and the old one only for hosts that do not end in `.go.crm.scalepoint-ventures.com`.
+**If the existing ask is a permissive pattern** (approves any `*.crm.` host), the union would also approve scanner hosts: then the old endpoint must only be asked for the **exact portal host names** (hard-code them in the script) and the new one for everything else. Test: portal host (200), `crm.` (200), an existing workspace (200), `nothing-1.crm.` (403). Run as a systemd unit; if it is down Caddy refuses new certificates (existing ones keep working): monitor it.

@@ -40,14 +40,18 @@ fi
 
 # domains
 [ "$(val IS_MULTIWORKSPACE_ENABLED "$ENV_FILE")" = "true" ] && ok "IS_MULTIWORKSPACE_ENABLED=true" || fail "IS_MULTIWORKSPACE_ENABLED must be true"
-# host of the SaaS: go.crm. next to the old stack (CUTOVER-PLAN.md option C). app.crm. is the OLD stack'"'"'s login host
-# (its DEFAULT_SUBDOMAIN=app) and the bare crm. host carries the old stack'"'"'s OAuth callbacks and API (option A: confirmed risky).
+# host of the SaaS. A2 (CUTOVER-PLAN.md): the bare crm. host. Fallback C: go.crm. app.crm. is the OLD stack's login host
+# (its DEFAULT_SUBDOMAIN=app): never use it.
 case "$(val SERVER_URL "$ENV_FILE")" in
-  https://app.crm.scalepoint-ventures.com) fail "SERVER_URL app.crm. is the old stack's login host; use https://go.crm.scalepoint-ventures.com" ;;
-  https://crm.scalepoint-ventures.com) warn "SERVER_URL is the bare crm. host: the old stack's OAuth callbacks and API live there (CUTOVER-PLAN.md option A, confirmed risky). Only if the old stack was moved off it"; ok "SERVER_URL (bare host, see warning)" ;;
-  https://go.crm.scalepoint-ventures.com) ok "SERVER_URL go.crm. (cutover option C)" ;;
-  *) fail "SERVER_URL must be https://go.crm.scalepoint-ventures.com (or the bare crm. host only per CUTOVER-PLAN.md)" ;;
+  https://app.crm.scalepoint-ventures.com) fail "SERVER_URL app.crm. is the old stack's login host; use https://crm.scalepoint-ventures.com (A2) or https://go.crm.scalepoint-ventures.com (fallback C)" ;;
+  https://crm.scalepoint-ventures.com) ok "SERVER_URL crm. (cutover option A2)" ;;
+  https://go.crm.scalepoint-ventures.com) ok "SERVER_URL go.crm. (cutover fallback C)" ;;
+  *) fail "SERVER_URL must be https://crm.scalepoint-ventures.com (A2) or https://go.crm.scalepoint-ventures.com (fallback C)" ;;
 esac
+# names of the old stack must stay reserved: nothing routes to them after the cutover, but no customer may reuse them
+RES=",$(val GROWTH_OS_RESERVED_SUBDOMAINS "$ENV_FILE"),"; missing=""
+for n in app spv spv-qa oldorff portal; do case "$RES" in *",$n,"*) ;; *) missing="$missing $n" ;; esac; done
+[ -z "$missing" ] && ok "reserved subdomains cover the old stack's names" || fail "GROWTH_OS_RESERVED_SUBDOMAINS is missing:$missing"
 [ "$(val FRONTEND_URL "$ENV_FILE")" = "$(val SERVER_URL "$ENV_FILE")" ] && ok "FRONTEND_URL = SERVER_URL" || fail "FRONTEND_URL must equal SERVER_URL"
 [ -z "$(val DEFAULT_SUBDOMAIN "$ENV_FILE")" ] && ok "DEFAULT_SUBDOMAIN empty" || fail "DEFAULT_SUBDOMAIN must be empty"
 [ -n "$(val SOURCE_CODE_URL "$ENV_FILE")" ] && ! val SOURCE_CODE_URL "$ENV_FILE" | grep -q '<' && ok "SOURCE_CODE_URL set" || { [ "$GO" = 1 ] && fail "SOURCE_CODE_URL must be set at GO (AGPL section 13)" || warn "SOURCE_CODE_URL not set yet (required at GO)"; }
@@ -80,6 +84,13 @@ if command -v ss >/dev/null 2>&1; then
     docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^growth-os-crm-server' && ok "port $PORT is used by this stack" || fail "port $PORT is already in use by something else"
   else ok "port $PORT is free"; fi
 fi
+# never clash with the old stack (compose project "twenty", port 3000, network twenty_default) or the portal (port 3100)
+COMPOSE_BODY="$(grep -v '^[[:space:]]*#' docker-compose.yml)"
+echo "$COMPOSE_BODY" | grep -qE '^name: growth-os-crm$' && ok "compose project name is growth-os-crm (not twenty)" || fail "compose project name must be growth-os-crm"
+[ -z "${COMPOSE_PROJECT_NAME:-}" ] || [ "$COMPOSE_PROJECT_NAME" = "growth-os-crm" ] && ok "COMPOSE_PROJECT_NAME unset or growth-os-crm" || fail "COMPOSE_PROJECT_NAME is set to $COMPOSE_PROJECT_NAME in this shell"
+case "$PORT" in 3000|3100) fail "CRM_HTTP_PORT $PORT is used by the old stack / the portal" ;; *) ok "CRM_HTTP_PORT $PORT is not 3000 (old server) or 3100 (portal)" ;; esac
+echo "$COMPOSE_BODY" | grep -qE 'container_name:|external: *true|twenty_default|network_mode' && fail "compose uses container_name / external network / twenty_default / network_mode" || ok "own containers and own network (growth-os-crm_net), nothing external"
+[ -e .env ] && fail "deploy/.env exists: compose would read it implicitly; use crm.env and crm.secrets.env only" || ok "no implicit deploy/.env"
 cat docker-compose.yml "$ENV_FILE" | grep -v '^[[:space:]]*#' | grep -q "/opt/spv-crm" && fail "the stack must not reference /opt/spv-crm" || ok "no reference to /opt/spv-crm"
 
 echo "preflight: $fails FAIL"

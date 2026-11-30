@@ -17,8 +17,8 @@ MODULE_CRM_WEBHOOK_SECRET_FILE=/path/to/crm-module-secret   # the 600 file hande
 The CRM sends **no billing mail** (the service sends payment-failed, reminders, cancellation, invoice, receipt), so no mail
 setting is needed for these cases. `SEND_EMAILS` only matters for the CRM's own auth mails.
 
-Service side: the CRM return hosts allow the SaaS host and its workspaces (`go.crm.scalepoint-ventures.com` and `*.go.crm.scalepoint-ventures.com`; the service accepts anything under `scalepoint-ventures.com`); the CRM webhook is registered
-**once** at `https://go.crm.scalepoint-ventures.com/webhooks/growth-os-billing` (all workspaces).
+Service side: the CRM return hosts allow the SaaS host and its workspaces (`crm.scalepoint-ventures.com` and `*.crm.scalepoint-ventures.com`; the service accepts anything under `scalepoint-ventures.com`, so the fallback host `go.crm.` needs no change either); the CRM webhook is registered
+**once** at `https://crm.scalepoint-ventures.com/webhooks/growth-os-billing` (all workspaces).
 Use a test workspace. `W` = its id (Settings → or `select id from core.workspace`), `ACC` = its account id.
 Helper: `sig() { t=$(date +%s); printf 't=%s,v1=%s' "$t" "$(printf '%s.%s' "$t" "$1" | openssl dgst -sha256 -hmac "$SECRET" -hex | sed 's/^.* //')"; }`
 
@@ -41,10 +41,10 @@ Helper: `sig() { t=$(date +%s); printf 't=%s,v1=%s' "$t" "$(printf '%s.%s' "$t" 
 | T14 Undo | Click "Keep my plan" | Service's undo page; confirm → push `cancelAtPeriodEnd:false` |
 | T15 Period end | Cancel again, advance the test clock past the period end | Push `canceled` (Starter limits, still writable 7 days), then `readOnly:true` after 7 days |
 | T16 Failure handling | Temporarily set a wrong secret in the CRM, click "Upgrade" | "Billing is unavailable right now…" (service answers 401); signup still works; fix the secret → account is created lazily on the next click |
-| T17 Return URL | In the browser console call the GraphQL mutation `growthOsBillingSessionUrl(kind:"checkout", plan:"growth", returnUrl:"https://evil.example")` | URL still works; the service log shows `success_url` = `<workspace host>/settings/billing?checkout=success` and `cancel_url` on `go.crm.scalepoint-ventures.com` / `*.crm.scalepoint-ventures.com` only (the evil host never reaches the service) |
+| T17 Return URL | In the browser console call the GraphQL mutation `growthOsBillingSessionUrl(kind:"checkout", plan:"growth", returnUrl:"https://evil.example")` | URL still works; the service log shows `success_url` = `<workspace host>/settings/billing?checkout=success` and `cancel_url` on `crm.scalepoint-ventures.com` / `*.crm.scalepoint-ventures.com` only (the evil host never reaches the service) |
 | T18 Mock fallback | Unset `BILLING_PROVIDER` (or `mock`) and restart | Demo behaves as before: static links, `scripts/growth-os-billing-mock.ts` pushes work |
 | T19 Secret file | Remove `MODULE_CRM_WEBHOOK_SECRET` from the CRM env, keep `MODULE_CRM_WEBHOOK_SECRET_FILE`, restart. Then point the file at a missing path and restart | With the file: T2, T7 and T9 work. With a missing/empty file: the webhook answers **503** with `Retry-After` (not ready, so the service retries; never 400/404, which are dead at once) and signup still works (no env fallback). Once the file is back (within ~30 s) the retried push is applied. The server log shows a warning only if the file mode is looser than 600; never the secret |
-| T20 One webhook URL, two workspaces | Create a second test workspace (other subdomain). Pay for Growth in the first, let a payment fail in the second | Both pushes arrive at `https://go.crm.scalepoint-ventures.com/webhooks/growth-os-billing`; the first shows active, the second past_due, each only on its own workspace |
+| T20 One webhook URL, two workspaces | Create a second test workspace (other subdomain). Pay for Growth in the first, let a payment fail in the second | Both pushes arrive at `https://crm.scalepoint-ventures.com/webhooks/growth-os-billing`; the first shows active, the second past_due, each only on its own workspace |
 | T21 Accounts are idempotent | Repeat `curl -X POST $BILLING/v1/accounts -H "X-Growth-OS-Signature: $(sig "$B")" -d "$B"` with `B='{"product":"crm","external_user_id":"<W>","trial":true}'` | **200** (the first call was 201), same `account_id`, `trial_ends_at` unchanged (no restart), email/name unchanged when not sent. In the CRM: the account row is unchanged and a workspace whose row was deleted (`delete from core."growthOsBillingAccount" where "workspaceId"='W'`) gets it back on the next checkout click (the 200 counts as success), trial dates as the service has them |
 | T22 Checkout modes | No `mode` is in the request (billing log). (a) Trial workspace without subscription: Upgrade | answer `mode=checkout`, hosted payment page |
 | T22b | (b) Workspace with a subscription: pick another plan or seat count | `mode=confirm`, `url` is the service's plan-change confirm page; the CRM redirects there; after confirming, the push updates the plan |
@@ -65,4 +65,13 @@ Helper: `sig() { t=$(date +%s); printf 't=%s,v1=%s' "$t" "$(printf '%s.%s' "$t" 
 | M2 | Wait or advance the clock 3 and 6 days | The service sends the day-3 and day-6 reminders, one each. The CRM sends nothing and runs no background job |
 | M3 | Repeat T13 (cancel) | The service sends the cancellation mail once; the CRM sends none |
 | M4 | Pay an invoice / renewal | The service sends the invoice and receipt mails; the CRM sends none |
-| M5 | Check sender and links in the service mails | Links only `go.crm.scalepoint-ventures.com` (welcome URL), the workspace host or the service host; no payment-provider URL |
+| M5 | Check sender and links in the service mails | Links only `crm.scalepoint-ventures.com` (welcome URL), the workspace host or the service host; no payment-provider URL |
+
+## Portal unaffected (cutover A2; OS Lead, once, right after the Caddy switch)
+
+| # | Steps | Expected |
+|---|---|---|
+| P1 | `deploy/portal-baseline.sh compare <file> <portal hosts>` against the baseline recorded before | 0 FAIL: status, redirect, certificate fingerprint and end date identical |
+| P2 | Log in to the customer portal; open the oldorff data (MD Abroad, CompassPoint Assist); open a record with an avatar or attachment | login works, data loads, file displays; counts as noted before |
+| P3 | `docker ps` | the old stack's containers (server, worker, db, portal) have their old uptime: nothing restarted; `curl 127.0.0.1:3000/healthz` is 200 |
+| P4 | `curl -sv https://nothing-$RANDOM.crm.scalepoint-ventures.com/` | TLS handshake fails (no certificate for an unknown name) |

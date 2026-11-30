@@ -32,7 +32,7 @@ services:
       - crm-local-data:/app/packages/twenty-server/.local-storage
     ports:
       # loopback only: the reverse proxy on the host terminates TLS for
-      # the SaaS hosts (go.crm.scalepoint-ventures.com and *.go.crm.scalepoint-ventures.com, CUTOVER-PLAN.md) and forwards here
+      # crm.scalepoint-ventures.com and *.crm.scalepoint-ventures.com (CUTOVER-PLAN.md option A2) and forwards here
       - "127.0.0.1:${CRM_HTTP_PORT:-3110}:3000"
     depends_on:
       db: { condition: service_healthy }
