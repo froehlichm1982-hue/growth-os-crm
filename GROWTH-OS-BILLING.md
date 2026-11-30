@@ -84,7 +84,7 @@ created lazily on the first checkout/portal request (`ensureAccount`).
 * **Manage billing** – only the signed link `GET {billing}/portal?a=<account_id>&m=crm&exp=<now+7d>&sig=<hex>` with `sig = HMAC_SHA256(secret, "portal.crm.<account_id>.<exp>")` (`portal-link.md`; test vector in the unit tests). Built on the server per request; never stored.
 * **Cancel** – two steps in the CRM (what happens + reason, then confirm), then `POST /v1/portal-sessions {flow:"cancel", reason}` opens the service's confirmation page. Nothing changes until the service pushes `cancelAtPeriodEnd:true`. "Keep my plan" uses the same call (the service returns its undo page).
 * **Payment method** – `POST /v1/portal-sessions {flow:"payment_method"}`.
-* Return URLs are limited to `crm.scalepoint-ventures.com` and its workspace subdomains `<workspace>.crm.scalepoint-ventures.com` (loopback only for the local stub); anything else is replaced by `https://crm.scalepoint-ventures.com/settings/billing`. Every checkout call passes `success_url=<workspace host>/settings/billing?checkout=success` (the v1 field name; the legacy `/crm/sessions` calls it `successUrl`) and a `cancel_url` on the same host.
+* Return URLs are limited to the host in `FRONTEND_URL` (default `crm.scalepoint-ventures.com`; `go.crm.scalepoint-ventures.com` when the SaaS runs next to the old stack, see `CUTOVER-PLAN.md`) and its workspace subdomains `<workspace>.<that host>` (loopback only for the local stub); anything else is replaced by `https://crm.scalepoint-ventures.com/settings/billing`. Every checkout call passes `success_url=<workspace host>/settings/billing?checkout=success` (the v1 field name; the legacy `/crm/sessions` calls it `successUrl`) and a `cancel_url` on the same host.
 * All requests: `X-Growth-OS-Signature: t=<unix>,v1=HMAC_SHA256(secret, "<t>.<raw body>")` (a GET signs the empty body), 8 s timeout. If the service fails, checkout/cancel show "Billing is unavailable right now" (no static fallback in `growth-os` mode).
 * The UI never names the payment provider.
 
@@ -116,7 +116,7 @@ Signature: `X-Growth-OS-Signature: t=<unix>,v1=<hex>` **or** `X-GOS-Timestamp` +
 }
 ```
 
-**One URL for all workspaces.** The service registers the webhook once, at `https://crm.scalepoint-ventures.com/webhooks/growth-os-billing`. The handler routes each event by `data.workspaceId` (the id the account was created with) and never by the request host, so it works behind any host; a unit test covers two workspaces, mixed hosts and a stale version for one of them.
+**One URL for all workspaces.** The service registers the webhook once, at `<FRONTEND_URL>/webhooks/growth-os-billing` (`https://go.crm.scalepoint-ventures.com/…` under cutover option C). The handler routes each event by `data.workspaceId` (the id the account was created with) and never by the request host, so it works behind any host; a unit test covers two workspaces, mixed hosts and a stale version for one of them.
 
 **Answer codes** (the billing outbox retries non-2xx with backoff 30 s, 2 m, 10 m, 30 m, 1 h, 3 h, 6 h, 12 h, 24 h, 9 attempts, then marks the push dead; **400 and 404 are dead at once**, so they are only used for permanent problems):
 

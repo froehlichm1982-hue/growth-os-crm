@@ -40,17 +40,17 @@ Two files in `deploy/` (copy the examples, never commit the filled ones): `crm.e
 | `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`, `EMAIL_REPLY_TO` | `noreply@scalepoint-ventures.com`, `ScalePoint Growth OS CRM`, `support@scalepoint-ventures.com` | |
 | `IS_EMAIL_VERIFICATION_REQUIRED` | `true` | |
 | `EMAIL_VERIFICATION_TOKEN_EXPIRES_IN` | `30m` | verify link lifetime (reset stays 60 min) |
-| `SERVER_URL`, `FRONTEND_URL` | `https://crm.scalepoint-ventures.com` | |
-| `IS_MULTIWORKSPACE_ENABLED` | `true` | one workspace per customer on `<slug>.crm.scalepoint-ventures.com` |
+| `SERVER_URL`, `FRONTEND_URL` | `https://go.crm.scalepoint-ventures.com` (option C; **not** `app.crm.` = the old stack's login host, **not** the bare `crm.` while the old stack runs) | the CRM builds workspace URLs, mail links, return URLs and the TLS ask from this host |
+| `IS_MULTIWORKSPACE_ENABLED` | `true` | one workspace per customer on `<slug>.go.crm.scalepoint-ventures.com` |
 | `DEFAULT_SUBDOMAIN` | empty | the bare domain is the entry |
 | `IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS`, `MAX_WORKSPACES`, `SIGN_IN_PREFILLED`, `IS_BILLING_ENABLED` | `false`, `0`, `false`, `false` | self-service signup, no cap, upstream billing off |
 | `SOURCE_CODE_URL` | the public repository URL | AGPL-3.0 section 13 source offer; required at GO (`./preflight.sh --go` warns/fails) |
 | `HELP_URL` | `https://scalepoint-ventures.com/growthos/crm/faq` | |
 | `APP_SECRET`, `ENCRYPTION_KEY`, `CRM_DB_PASSWORD` | generated (`openssl rand -base64 32`), in `crm.secrets.env` | |
-| `GROWTH_OS_RESERVED_SUBDOMAINS` | empty; `spv,portal,oldorff` for cutover option A | names no customer may take as a workspace subdomain (another stack routed by host) |
+| `GROWTH_OS_RESERVED_SUBDOMAINS` | empty for option C; `app,go,in,spv,portal,oldorff` for option A | names no customer may take as a workspace subdomain (another stack routed by host) |
 | `CRM_HTTP_PORT` | `3110` | loopback port of the server; the reverse proxy forwards to `127.0.0.1:3110` |
 
-The webhook is registered **once** in the billing service at `https://crm.scalepoint-ventures.com/webhooks/growth-os-billing`; events are routed by workspace id, never by host.
+The webhook is registered **once** in the billing service at `https://go.crm.scalepoint-ventures.com/webhooks/growth-os-billing` (`MODULE_CRM_WEBHOOK_URL`; also `MODULE_CRM_WELCOME_URL=https://go.crm.scalepoint-ventures.com/welcome`; return hosts need no change, the service accepts anything under `scalepoint-ventures.com`); events are routed by workspace id, never by host.
 
 ## 3. The stack (`deploy/`)
 
@@ -65,7 +65,7 @@ The webhook is registered **once** in the billing service at `https://crm.scalep
 
 Needs on the server: Docker with the compose v2 plugin (it is not installed on the box I worked on, so the compose file was only read, not started), about 8 GB free during the image build, a reverse proxy.
 
-Reverse proxy: **do not point the existing `crm.` / `*.crm.` routes at the new stack without reading `CUTOVER-PLAN.md`.** Today Caddy serves those hosts to the existing stack (`/opt/spv-crm`, `127.0.0.1:3000`, workspaces `spv`, `portal`, `oldorff`). The plan compares three ways; **recommended: option C, the new SaaS on `app.crm.scalepoint-ventures.com` and `*.app.crm.scalepoint-ventures.com`**, with the existing routes untouched (set `SERVER_URL` and `FRONTEND_URL` to `https://app.crm.scalepoint-ventures.com`, new DNS `app.crm` and `*.app.crm`). Wildcard TLS is Caddy `on_demand` with an `ask` endpoint (no wildcard certificate): the new stack answers `GET /internal/tls-ask?domain=<host>` on `127.0.0.1:3110` (200 only for the host in `FRONTEND_URL` and `<subdomain>.<that host>` of an existing workspace; refuses anything with `X-Forwarded-*`). Caddy has one global `ask`; the plan has the Caddy snippet, the config diff per option and a small union ask. Block `/internal/*` on the public site. Forward `Host`, `X-Forwarded-*`, websockets on, http→https.
+Reverse proxy: **do not point the existing `crm.` / `*.crm.` routes at the new stack without reading `CUTOVER-PLAN.md`.** Today Caddy serves those hosts to the existing stack (`/opt/spv-crm`, `127.0.0.1:3000`, workspaces `spv`, `portal`, `oldorff`). Confirmed by OS Lead (30 Nov): the old stack has `DEFAULT_SUBDOMAIN=app` (so `app.crm.` is its login host and `go.crm.` is used, because `*.crm.` also matches `go.crm.` and needs an explicit, more specific block) and `SERVER_URL=https://crm.scalepoint-ventures.com` with OAuth callbacks and API on the bare host (so option A is risky). The plan compares three ways; **recommended: option C, the new SaaS on `go.crm.scalepoint-ventures.com` and `*.go.crm.scalepoint-ventures.com`**, with the existing routes untouched (set `SERVER_URL` and `FRONTEND_URL` to `https://go.crm.scalepoint-ventures.com`, new DNS `go.crm` and `*.go.crm`). Wildcard TLS is Caddy `on_demand` with an `ask` endpoint (no wildcard certificate): the new stack answers `GET /internal/tls-ask?domain=<host>` on `127.0.0.1:3110` (200 only for the host in `FRONTEND_URL` and `<subdomain>.<that host>` of an existing workspace; refuses anything with `X-Forwarded-*`). Caddy has one global `ask`; the plan has the Caddy snippet, the config diff per option and a small union ask. Block `/internal/*` on the public site. Forward `Host`, `X-Forwarded-*`, websockets on, http→https.
 
 ## 4. Tested on the release candidate
 
@@ -80,7 +80,7 @@ Reverse proxy: **do not point the existing `crm.` / `*.crm.` routes at the new s
 | Webhook answer codes (unit; see §7a) | 200/503/400/404/401 per case, incl. secret file missing and database down → 503 |
 | tls-ask endpoint | unit (4 cases) and live against the local build: apex 200, existing workspace 200, unknown 404, foreign host 404, `X-Forwarded-For` 404 |
 | Real billing service (T1-T29 in `TEST-CASES-billing.md`) | **not run** (after the Stripe step) |
-| Human test script | `human-tests/crm.md` (CRM-01 to CRM-70), for Markus after GO |
+| Human test script | `human-tests/crm.md` (CRM-01 to CRM-71), for Markus after GO |
 
 ## 5. GO day: order, owners, commands
 
@@ -90,18 +90,18 @@ Before GO nothing sends mail (`SEND_EMAILS=false`), so signup cannot be verified
 |---|---|---|---|
 | -1 | **Resources:** the server is a CX23 with 1.24 GB free; the image build needs about 8 GB free and the running stack 4 to 6 GB. **The release waits for the CX33 resize** | OS Lead | `free -m` |
 | 0 | **Merge** PR #1, then PR #2, then the billing PR (or the RC as one PR); see §7 | Markus approves, OS Lead merges (nobody has pushed anything yet) | |
-| 1 | DNS for the chosen host pattern (`CUTOVER-PLAN.md`; recommended C: `app.crm` and `*.app.crm` A/AAAA → the server; low TTL a day before). **The existing `crm` / `*.crm` records and routes stay as they are** | Markus (registrar) or OS Lead | `dig +short app.crm.scalepoint-ventures.com` and `dig +short x.app.crm.scalepoint-ventures.com` |
-| 2 | TLS: Caddy `on_demand` with the ask endpoint (union ask, `CUTOVER-PLAN.md` appendix A); no wildcard certificate needed | OS Lead | `curl 'localhost:3110/internal/tls-ask?domain=app.crm.scalepoint-ventures.com'` → 200 |
+| 1 | DNS for the chosen host pattern (`CUTOVER-PLAN.md`; recommended C: `go.crm` and `*.go.crm` A/AAAA → the server; low TTL a day before). **The existing `crm` / `*.crm` records and routes stay as they are** | Markus (registrar) or OS Lead | `dig +short go.crm.scalepoint-ventures.com` and `dig +short x.go.crm.scalepoint-ventures.com` |
+| 2 | TLS: Caddy `on_demand` with the ask endpoint (union ask, `CUTOVER-PLAN.md` appendix A); no wildcard certificate needed | OS Lead | `curl 'localhost:3110/internal/tls-ask?domain=go.crm.scalepoint-ventures.com'` → 200 |
 | 3 | Resend: domain `scalepoint-ventures.com` verified (SPF, DKIM, DMARC), API key created | Markus | key goes to OS Lead over the vault, not chat |
 | 4 | Public source repository exists; URL for `SOURCE_CODE_URL` | Markus | AGPL section 13 |
-| 5 | Billing service ready: `crm` product with lookup keys `crm_{starter,growth,scale}_{m,y}`, webhook registered once, return hosts `crm.scalepoint-ventures.com` and `*.crm.scalepoint-ventures.com`, the `trial_started`, payment-failed, reminder, cancellation, invoice and receipt mails on, Stripe step done | OS Lead (Stripe step: Markus) | `curl https://billing.scalepoint-ventures.com/healthz` |
+| 5 | Billing service ready: `crm` product with lookup keys `crm_{starter,growth,scale}_{m,y}`, webhook registered once at `https://go.crm.scalepoint-ventures.com/webhooks/growth-os-billing`, `MODULE_CRM_WELCOME_URL` on `go.crm.`, return hosts need no change (anything under `scalepoint-ventures.com` is accepted), the `trial_started`, payment-failed, reminder, cancellation, invoice and receipt mails on, Stripe step done | OS Lead (Stripe step: Markus) | `curl https://billing.scalepoint-ventures.com/healthz` |
 | 6 | Create `/opt/growth-os-crm/` (own directory), clone the release at the RC head, `cd deploy` | OS Lead | not under `/opt/spv-crm` |
 | 7 | Secret file: the CRM module secret into `/opt/growth-os-crm/secrets/module_crm_webhook_secret` | OS Lead | `chmod 600`, `chown 1000:1000` |
 | 8 | `cp env.production.example crm.env`, `cp secrets.env.example crm.secrets.env` (`chmod 600`), fill in; set `MODULE_CRM_WEBHOOK_SECRET_HOST_FILE` | OS Lead | |
 | 9 | `./preflight.sh` | OS Lead | must print `0 FAIL` |
 | 10 | `./deploy.sh` (dry run), read it, then `./deploy.sh --apply` | OS Lead | image build, migrations and cron registration happen on first start |
 | 11 | Caddy: the new site block → `127.0.0.1:3110` (diff in `CUTOVER-PLAN.md`), after the backups and the baseline of the existing hosts; compare after reload | OS Lead | `caddy validate` then `caddy reload` |
-| 12 | `./smoke.sh https://app.crm.scalepoint-ventures.com https://billing.scalepoint-ventures.com <existing-workspace-subdomain>` | OS Lead | must print `0 FAIL` |
+| 12 | `./smoke.sh https://go.crm.scalepoint-ventures.com https://billing.scalepoint-ventures.com <existing-workspace-subdomain>` | OS Lead | must print `0 FAIL` |
 | 13 | **GO** | **Markus** | |
 | 14 | `./deploy.sh --go-live` (SEND_EMAILS=true, GO pre-flight, recreate, smoke) | OS Lead | the pre-GO env is kept as `crm.env.pre-go.<time>` |
 | 15 | Journey test `human-tests/crm.md` with the test-clock helper | Markus + OS Lead | |
@@ -134,7 +134,7 @@ Nothing leaves the box without Markus' OK. When he agrees:
 | 400 | not JSON or permanently invalid payload (dead at once) |
 | 404 | the workspace id is valid but the workspace does not exist (dead at once) |
 
-Behaviour changes against the first version: a missing or unreadable secret file now answers 503 (was 401), a storage error answers 503 (was a generic 500), an unused event type is acknowledged with 200. Open question for OS Lead: the 401 for a bad signature relies on the service re-signing each retry (the timestamp tolerance is 300 s, the retries span 24 h); if the service replays the first signature, a late retry would be 401 forever. The text asked for 400 on bad signatures, but 400 is dead at once, so a clock or secret mix-up would lose pushes; I kept 401 (retried). Tell me if you want 400.
+Behaviour changes against the first version: a missing or unreadable secret file now answers 503 (was 401), a storage error answers 503 (was a generic 500), an unused event type is acknowledged with 200. Confirmed by OS Lead (30 Nov): the service re-signs every retry with a fresh `t=`, so 401 for a bad signature stays (retried; 400 would be dead at once and lose pushes on a clock or secret mix-up). 503 for a missing secret file is accepted.
 
 Reconcile and contact sync (built): the plan page re-reads `GET /v1/entitlements` when the stored state is older than 10 minutes (at most once per workspace per 10 minutes); an owner email or name or workspace name change calls `POST /v1/accounts` again (idempotent). Details: `GROWTH-OS-BILLING.md`.
 
@@ -154,7 +154,7 @@ Journey: signup → email verification → workspace → trial → welcome mail 
 | Onboarding | no operator action anywhere: no approval step, no manual plan step; sample data is optional |
 | Telemetry | **was on by default** (`TELEMETRY_ENABLED = true` calls the upstream host); default changed to false, pre-flight requires an explicit `false` |
 | Workspace cleaner (suspended workspaces, with its own mails) | cannot trigger: workspaces only become suspended through the upstream billing webhook, which is off |
-| Subdomains / DNS / TLS | only tested on `localhost` (plus the tls-ask endpoint live on the local build): needs the DNS, Caddy `on_demand` + ask and the host pattern chosen in `CUTOVER-PLAN.md`, then `smoke.sh` |
+| Subdomains / DNS / TLS | return-URL allowlist now follows `FRONTEND_URL` (unit-tested for `go.crm.`); only tested on `localhost` (plus the tls-ask endpoint live on the local build): needs the DNS, Caddy `on_demand` + ask and the host pattern chosen in `CUTOVER-PLAN.md`, then `smoke.sh` |
 | Unused leftovers | the `billing-*.email.tsx` templates in `twenty-emails` are not referenced by the server any more (only by a rendering test); harmless, can be deleted later |
 
 ## 9. Heads (fill after the last commit)
@@ -166,7 +166,7 @@ RC head: see `git rev-parse release-candidate-1` · the cloud agent pushed `57f0
 **Needs Markus**
 - GO (step 13) and the Stripe step (billing service live mode).
 - Resend: verify the sending domain and create the key.
-- DNS records (if he controls the registrar) for the chosen pattern (recommended: `app.crm` and `*.app.crm`).
+- DNS records (if he controls the registrar) for the chosen pattern (recommended: `go.crm` and `*.go.crm`).
 - The decision on `CUTOVER-PLAN.md` (recommended: option C).
 - The public source repository URL (`SOURCE_CODE_URL`, AGPL).
 - OK to push (§7), to merge PR #1, #2 and the billing PR, and to run the human test.
