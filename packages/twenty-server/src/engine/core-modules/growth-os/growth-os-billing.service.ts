@@ -26,13 +26,19 @@ const RECONCILE_WINDOW_MS = 10 * 60_000;
 const FALLBACK_APP_URL = 'https://crm.scalepoint-ventures.com';
 
 // The host this CRM runs on is FRONTEND_URL (the apex of the deployment: crm.… today, go.crm.… when it
-// shares the server with another stack, see CUTOVER-PLAN.md). Unset or invalid: the original default.
+// shares the server with another stack, see CUTOVER-PLAN.md). Unset, invalid or not https (local stack): the original default.
 const appUrl = (): URL => {
   try {
-    return new URL(process.env.FRONTEND_URL ?? '');
+    const url = new URL(process.env.FRONTEND_URL ?? '');
+
+    // A local stack (http://localhost:3000) keeps the original default: the billing service only
+    // accepts https return hosts (plus 127.0.0.1/localhost when it is not live).
+    if (url.protocol === 'https:') return url;
   } catch {
-    return new URL(FALLBACK_APP_URL);
+    // fall through
   }
+
+  return new URL(FALLBACK_APP_URL);
 };
 
 // Return targets are limited to this CRM's host and its workspace subdomains
@@ -46,7 +52,7 @@ export const resolveBillingReturnUrl = (value?: string): string => {
     const url = new URL(value ?? '');
     const host = url.hostname;
     const own = host === APP_HOST || host.endsWith(`.${APP_HOST}`);
-    const loopback = ['localhost', '127.0.0.1'].includes(host) || host.endsWith('.localhost');
+    const loopback = ['localhost', '127.0.0.1'].includes(host);
 
     if ((url.protocol === 'https:' && own) || (url.protocol === 'http:' && loopback)) {
       return url.toString();
