@@ -74,13 +74,13 @@ Reverse proxy (**recommended A2**, `CUTOVER-PLAN.md`): Markus decided the old CR
 | Typecheck server + front (tsgo) | pass |
 | `vite build` front, `check-white-label`, `strip-enterprise --check`, `check-permission-hot-path` | pass |
 | Server build (nest/swc) | pass |
-| Unit tests (growth-os suite, subdomain validation, user-session) | **189/189** (growth-os 134 in 11 files, subdomain validation 42, user-session 13) |
+| Unit tests (growth-os suite, subdomain validation, user-session) | **190/190** (growth-os 135 in 11 files, subdomain validation 42, user-session 13) |
 | Stub E2E (billing against the local fake service; 61 steps: signup → account → trial → checkout modes → seats → portal → ordering → dunning without CRM mail → cancel → read-only → reactivation → expired trial → late purchase → no CRM welcome mail → **lost push caught by reconcile (once per 10 min) → workspace rename and verified owner-email change update the billing account**) | **61/61** |
 | Mock suite (entitlements, BCC, export; `BILLING_PROVIDER=mock`) | **47/47** |
 | Webhook answer codes (unit; see §7a) | 200/503/400/404/401 per case, incl. secret file missing and database down → 503 |
 | tls-ask endpoint | unit (4 cases) and live against the local build: apex 200, existing workspace 200, unknown 404, foreign host 404, `X-Forwarded-For` 404 |
 | Real billing service (T1-T29 in `TEST-CASES-billing.md`) | **not run** (after the Stripe step) |
-| Human test script | `human-tests/crm.md` (CRM-01 to CRM-71), for Markus after GO |
+| Human test script | `human-tests/crm.md` (CRM-01 to CRM-72), for Markus after GO |
 
 ## 5. GO day: order, owners, commands
 
@@ -107,7 +107,7 @@ Before GO nothing sends mail (`SEND_EMAILS=false`), so signup cannot be verified
 | 15 | `./smoke.sh https://crm.scalepoint-ventures.com https://billing.scalepoint-ventures.com <test-workspace-slug>` after a first test signup | OS Lead | must print `0 FAIL` |
 | 16 | `./deploy.sh --go-live` (SEND_EMAILS=true, GO pre-flight, recreate, smoke) | OS Lead (after Markus' GO) | the pre-GO env is kept as `crm.env.pre-go.<time>` |
 | 17 | Healthcheck switched to the new URLs; `./backup.sh` once, then the cron line (old backup scripts unchanged) | OS Lead | |
-| 18 | Journey test `human-tests/crm.md` with the test-clock helper (incl. CRM-71/72: old hosts retired, portal unaffected) | Markus + OS Lead | |
+| 18 | Journey test `human-tests/crm.md` with the test-clock helper (incl. CRM-71/72: portal unaffected, old hosts retired) | Markus + OS Lead | |
 
 ## 6. Rollback
 
@@ -161,7 +161,7 @@ Journey: signup → email verification → workspace → trial → welcome mail 
 
 ## 9. Heads (fill after the last commit)
 
-RC head: see `git rev-parse release-candidate-1` · the cloud agent pushed `57f00261c87` (draft PR); everything after it is new local commits (port 3110, webhook answer codes, reconcile, contact sync, tls-ask, reserved subdomains, cutover plan) · billing-v1: `936eb98a9da` · ds-v2-pr1: `bd727e77a7d` · ds-v2: `0dc72e1720b`.
+RC head: see `git rev-parse release-candidate-1` · the cloud agent pushed `57f00261c87` (draft PR); everything after it is new local commits (port 3110, webhook answer codes, reconcile, contact sync, tls-ask, reserved subdomains, cutover plan A2 + portal baseline) · billing-v1: `936eb98a9da` · ds-v2-pr1: `bd727e77a7d` · ds-v2: `0dc72e1720b`.
 
 ## 10. Still missing
 

@@ -62,3 +62,20 @@ describe('tls-ask with FRONTEND_URL=https://go.crm.… (next to the old stack on
     }
   });
 });
+
+describe('tls-ask under cutover A2 (FRONTEND_URL=https://crm.…, the old stack\'s names are not workspaces of the new database)', () => {
+  const saved = process.env.FRONTEND_URL;
+  const subdomainExists = jest.fn(async (s: string) => s === 'acme');
+  const controller = new GrowthOsTlsAskController({ subdomainExists } as unknown as GrowthOsEntitlementService);
+
+  beforeEach(() => { process.env.FRONTEND_URL = 'https://crm.scalepoint-ventures.com'; subdomainExists.mockClear(); });
+  afterAll(() => { if (saved === undefined) delete process.env.FRONTEND_URL; else process.env.FRONTEND_URL = saved; });
+
+  it('approves the apex and an existing workspace; retired old hosts and scanner names get no certificate', async () => {
+    await expect(controller.ask('crm.scalepoint-ventures.com', req())).resolves.toMatchObject({ ok: true });
+    await expect(controller.ask('acme.crm.scalepoint-ventures.com', req())).resolves.toMatchObject({ ok: true });
+    for (const d of ['app.crm.scalepoint-ventures.com', 'spv.crm.scalepoint-ventures.com', 'spv-qa.crm.scalepoint-ventures.com', 'oldorff.crm.scalepoint-ventures.com', 'random123.crm.scalepoint-ventures.com', 'portal.scalepoint-ventures.com', 'oldorff.portal.scalepoint-ventures.com']) {
+      await expect(controller.ask(d, req())).rejects.toMatchObject({ status: 404 });
+    }
+  });
+});
