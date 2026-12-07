@@ -2779,6 +2779,11 @@ msgstr "API-Werte"
 msgid "APIs & Webhooks"
 msgstr "APIs & Webhooks"
 
+#. js-lingui-id: CLj0vB
+#: src/utils/title-utils.ts
+msgid "APIs & Webhooks - Settings"
+msgstr "APIs & Webhooks - Einstellungen"
+
 #. js-lingui-id: 0UMxlw
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
 msgid "Apostrophe and dot"
