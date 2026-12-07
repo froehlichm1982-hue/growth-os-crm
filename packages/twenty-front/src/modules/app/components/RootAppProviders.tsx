@@ -18,10 +18,15 @@ import { PageFavicon } from '@/ui/utilities/page-favicon/components/PageFavicon'
 import { PageTitle } from '@/ui/utilities/page-title/components/PageTitle';
 import { WorkspaceProviderEffect } from '@/workspace/components/WorkspaceProviderEffect';
 import { getPageTitleFromPath } from '~/utils/title-utils';
+import { useIsAiEnabled } from '~/growth-os/ai/useIsAiEnabled';
+import { useLingui } from '@lingui/react';
 
 export const RootAppProviders = () => {
   const { pathname } = useLocation();
-  const pageTitle = getPageTitleFromPath(pathname);
+  // Growth OS: re-render the tab title on a language switch, and without MCP while AI is off.
+  useLingui();
+  const isAiEnabled = useIsAiEnabled();
+  const pageTitle = getPageTitleFromPath(pathname, { isAiEnabled });
 
   return (
     <SharedAppProviders>

@@ -25,7 +25,11 @@ const getPathnameOrPrefix = (pathname: string) => {
   return pathname;
 };
 
-export const getPageTitleFromPath = (pathname: string): string => {
+// Growth OS: without AI (GROWTH_OS_AI_ENABLED off) the APIs page has no MCP and is titled "APIs & Webhooks".
+export const getPageTitleFromPath = (
+  pathname: string,
+  { isAiEnabled = false }: { isAiEnabled?: boolean } = {},
+): string => {
   const pathnameOrPrefix = getPathnameOrPrefix(pathname);
   switch (pathnameOrPrefix) {
     case AppPath.Verify:
@@ -51,7 +55,9 @@ export const getPageTitleFromPath = (pathname: string): string => {
     case SettingsPathPrefixes.Objects:
       return t`Data model - Settings`;
     case SettingsPathPrefixes.ApiWebhooks:
-      return t`MCP & APIs - Settings`;
+      return isAiEnabled
+        ? t`MCP & APIs - Settings`
+        : t`APIs & Webhooks - Settings`;
     case SettingsPathPrefixes.LogicFunctions:
       return t`Functions - Settings`;
     case SettingsPathPrefixes.Integration:

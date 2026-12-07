@@ -52,7 +52,23 @@ describe('title-utils', () => {
     expect(getPageTitleFromPath('/settings/general')).toBe(
       'General - Settings',
     );
-    expect(getPageTitleFromPath('/')).toBe('Twenty');
-    expect(getPageTitleFromPath('/random')).toBe('Twenty');
+    expect(getPageTitleFromPath('/')).toBe('Growth OS CRM');
+    expect(getPageTitleFromPath('/random')).toBe('Growth OS CRM');
+  });
+});
+
+describe('Growth OS: APIs page title follows GROWTH_OS_AI_ENABLED', () => {
+  it('reads "APIs & Webhooks" without AI (default) and "MCP & APIs" with AI', () => {
+    expect(getPageTitleFromPath('/settings/mcp-apis')).toBe(
+      'APIs & Webhooks - Settings',
+    );
+    expect(
+      getPageTitleFromPath('/settings/mcp-apis/apis/new', {
+        isAiEnabled: false,
+      }),
+    ).toBe('APIs & Webhooks - Settings');
+    expect(
+      getPageTitleFromPath('/settings/mcp-apis', { isAiEnabled: true }),
+    ).toBe('MCP & APIs - Settings');
   });
 });
