@@ -117,23 +117,26 @@ export const SettingsApiWebhooks = () => {
       ]}
     >
       <SettingsPageContainer>
-        <Section>
-          <SettingsDiscoveryHeroCard
-            lightSrc={isMcpTab ? McpCoverLight : PlaygroundCoverLight}
-            darkSrc={isMcpTab ? McpCoverDark : PlaygroundCoverDark}
-            instanceIdPrefix={SETTINGS_API_HERO_INSTANCE_ID_PREFIX}
-            tabs={[
-              {
-                id: 'api_webhook_walkthrough',
-                title: t`Walkthrough`,
-                Icon: IconSparkle2,
-                vimeoId: '1217967646',
-                hasSound: true,
-              },
-            ]}
-            playButtonAriaLabel={t`Watch API demo`}
-          />
-        </Section>
+        {/* Growth OS: the upstream walkthrough hero (video card) only with AI; without it the page starts with the API section. */}
+        {isAiEnabled && (
+          <Section>
+            <SettingsDiscoveryHeroCard
+              lightSrc={isMcpTab ? McpCoverLight : PlaygroundCoverLight}
+              darkSrc={isMcpTab ? McpCoverDark : PlaygroundCoverDark}
+              instanceIdPrefix={SETTINGS_API_HERO_INSTANCE_ID_PREFIX}
+              tabs={[
+                {
+                  id: 'api_webhook_walkthrough',
+                  title: t`Walkthrough`,
+                  Icon: IconSparkle2,
+                  vimeoId: '1217967646',
+                  hasSound: true,
+                },
+              ]}
+              playButtonAriaLabel={t`Watch API demo`}
+            />
+          </Section>
+        )}
 
         {activeTab === SETTINGS_API_WEBHOOKS_TABS.TABS_IDS.API && (
           <StyledTabContent>
