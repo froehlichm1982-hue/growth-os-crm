@@ -24,13 +24,21 @@ export const GROWTH_OS_PLAN_LABELS = {
   scale: 'Scale',
 } as const;
 
+// Billing dates are shown in Europe/Berlin (like the billing service mails and the server's
+// trialDaysLeft), so a browser in another zone never shows a different day than the count.
+export const GROWTH_OS_DISPLAY_TIME_ZONE = 'Europe/Berlin';
+
 export const formatGrowthOsDate = (iso: string | null) =>
   iso
-    ? new Date(iso).toLocaleDateString(i18n.locale?.startsWith('de') ? 'de-DE' : 'en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      })
+    ? new Date(iso).toLocaleDateString(
+        i18n.locale?.startsWith('de') ? 'de-DE' : 'en-GB',
+        {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          timeZone: GROWTH_OS_DISPLAY_TIME_ZONE,
+        },
+      )
     : '';
 
 export const getGrowthOsStatusLine = (plan: GrowthOsPlanData) => {

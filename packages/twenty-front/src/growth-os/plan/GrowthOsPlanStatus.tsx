@@ -35,7 +35,11 @@ export const GrowthOsPlanStatus = () => {
         : t`${seatsUsed} seats in use`;
 
   return (
-    <div className="growth-os-plan" data-tone={tone} data-testid="growth-os-plan-status">
+    <div
+      className="growth-os-plan"
+      data-tone={tone}
+      data-testid="growth-os-plan-status"
+    >
       <b>{getGrowthOsStatusLine(plan)}</b>
       {seatShare !== null && (
         <div
@@ -54,7 +58,9 @@ export const GrowthOsPlanStatus = () => {
         to={getSettingsPath(SettingsPath.Billing)}
         className="growth-os-plan-btn"
       >
-        {(plan.status === 'active' || plan.hasSubscription) && !plan.isReadOnly ? t`Manage plan` : t`Choose plan`}
+        {(plan.status === 'active' || plan.hasSubscription) && !plan.isReadOnly
+          ? t`Manage plan`
+          : t`Choose plan`}
       </Link>
     </div>
   );

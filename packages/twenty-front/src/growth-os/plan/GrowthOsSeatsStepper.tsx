@@ -98,7 +98,11 @@ const StyledRow = styled.div`
 const GosIconMinus = createGosIcon('minus', 'GosIconMinus');
 const GosIconPlus = createGosIcon('plus', 'GosIconPlus');
 
-const MAX_SEATS: Record<string, number | null> = { starter: 3, growth: 25, scale: null };
+const MAX_SEATS: Record<string, number | null> = {
+  starter: 3,
+  growth: 25,
+  scale: null,
+};
 
 export const GrowthOsSeatsStepper = ({
   plan,
@@ -113,11 +117,17 @@ export const GrowthOsSeatsStepper = ({
   const [seats, setSeats] = useState(billed);
   const max = MAX_SEATS[plan.plan] ?? null;
   const entry = GROWTH_OS_PRICING.plans.find((p) => p.plan === plan.plan);
-  const unit = plan.interval === 'year' && entry ? entry.priceYearlyEur / 12 : (entry?.priceMonthlyEur ?? 0);
-  const money = new Intl.NumberFormat(document.documentElement.lang || undefined, {
-    style: 'currency',
-    currency: 'EUR',
-  });
+  const unit =
+    plan.interval === 'year' && entry
+      ? entry.priceYearlyEur / 12
+      : (entry?.priceMonthlyEur ?? 0);
+  const money = new Intl.NumberFormat(
+    document.documentElement.lang || undefined,
+    {
+      style: 'currency',
+      currency: 'EUR',
+    },
+  );
   const total = money.format(seats * unit);
   const usedSeats = plan.seatsUsed;
 

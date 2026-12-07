@@ -64,10 +64,18 @@ const StyledPlanName = styled.div`
 
 const StyledBadge = styled.span<{ tone: 'ok' | 'warn' | 'danger' }>`
   background: ${({ tone }) =>
-    tone === 'ok' ? 'var(--gos-success-soft)' : tone === 'warn' ? 'var(--gos-warning-soft)' : 'var(--gos-danger-soft)'};
+    tone === 'ok'
+      ? 'var(--gos-success-soft)'
+      : tone === 'warn'
+        ? 'var(--gos-warning-soft)'
+        : 'var(--gos-danger-soft)'};
   border-radius: 999px;
   color: ${({ tone }) =>
-    tone === 'ok' ? 'var(--gos-success-ink)' : tone === 'warn' ? 'var(--gos-warning-ink)' : 'var(--gos-danger-ink)'};
+    tone === 'ok'
+      ? 'var(--gos-success-ink)'
+      : tone === 'warn'
+        ? 'var(--gos-warning-ink)'
+        : 'var(--gos-danger-ink)'};
   font-size: ${themeCssVariables.font.size.sm};
   font-weight: ${themeCssVariables.font.weight.medium};
   padding: 2px 10px;
@@ -94,7 +102,11 @@ const StyledMeter = styled.div`
 
 const StyledNote = styled.div<{ tone?: 'info' | 'warn' | 'danger' }>`
   background: ${({ tone }) =>
-    tone === 'danger' ? 'var(--gos-danger-soft)' : tone === 'info' ? 'var(--gos-info-soft)' : 'var(--gos-warning-soft)'};
+    tone === 'danger'
+      ? 'var(--gos-danger-soft)'
+      : tone === 'info'
+        ? 'var(--gos-info-soft)'
+        : 'var(--gos-warning-soft)'};
   border-radius: 6px;
   color: ${themeCssVariables.font.color.primary};
   font-size: ${themeCssVariables.font.size.md};
@@ -337,7 +349,10 @@ export const GrowthOsPlanPage = () => {
                 </StyledNote>
               )}
               {plan.isTrial && plan.hasSubscription && (
-                <StyledNote tone="info" data-testid="growth-os-trial-subscribed">
+                <StyledNote
+                  tone="info"
+                  data-testid="growth-os-trial-subscribed"
+                >
                   {t`Your ${GROWTH_OS_PLAN_LABELS[plan.plan]} plan is set up. Your free trial continues until ${formatGrowthOsDate(plan.trialEndsAt)}, then billing starts.`}
                 </StyledNote>
               )}
@@ -346,11 +361,13 @@ export const GrowthOsPlanPage = () => {
                   {t`You are trying every Growth feature free until ${formatGrowthOsDate(plan.trialEndsAt)}. No card needed. Pick a plan before then to keep email sync, workflows and more than 3 users.`}
                 </StyledNote>
               )}
-              {!plan.isTrial && plan.effectivePlan !== plan.plan && !plan.isReadOnly && (
-                <StyledNote>
-                  {t`Paid features are paused and nothing has been deleted. Your workspace uses Starter limits until ${formatGrowthOsDate(plan.graceEndsAt)}, then becomes read-only (view and export only).`}
-                </StyledNote>
-              )}
+              {!plan.isTrial &&
+                plan.effectivePlan !== plan.plan &&
+                !plan.isReadOnly && (
+                  <StyledNote>
+                    {t`Paid features are paused and nothing has been deleted. Your workspace uses Starter limits until ${formatGrowthOsDate(plan.graceEndsAt)}, then becomes read-only (view and export only).`}
+                  </StyledNote>
+                )}
               {plan.status === 'past_due' && !plan.isReadOnly && (
                 <StyledNote>
                   {t`The last payment failed. Update your payment method by ${formatGrowthOsDate(plan.graceEndsAt)} to avoid read-only mode.`}
@@ -365,14 +382,21 @@ export const GrowthOsPlanPage = () => {
                 <StyledMeter>
                   <strong>
                     {plan.seatsUsed}
-                    {plan.seatsAllowed === null ? '' : ` / ${plan.seatsAllowed}`}
+                    {plan.seatsAllowed === null
+                      ? ''
+                      : ` / ${plan.seatsAllowed}`}
                   </strong>
-                  {t`Users`}{plan.pendingInvitations > 0 ? ` ${t`(+${plan.pendingInvitations} invited)`}` : ''}
+                  {t`Users`}
+                  {plan.pendingInvitations > 0
+                    ? ` ${t`(+${plan.pendingInvitations} invited)`}`
+                    : ''}
                 </StyledMeter>
                 <StyledMeter>
                   <strong>
                     {plan.pipelines}
-                    {plan.maxPipelines === null ? '' : ` / ${plan.maxPipelines}`}
+                    {plan.maxPipelines === null
+                      ? ''
+                      : ` / ${plan.maxPipelines}`}
                   </strong>
                   {t`Pipelines`}
                 </StyledMeter>
@@ -421,17 +445,19 @@ export const GrowthOsPlanPage = () => {
                   onOpenPortal={() => openSession('portal')}
                 />
               )}
-              {plan.status === 'active' && !plan.isTrial && !plan.cancelAtPeriodEnd && (
-                <button
-                  type="button"
-                  className="growth-os-linklike"
-                  style={{ alignSelf: 'flex-start', minHeight: 44 }}
-                  onClick={() => setIsCancelOpen(true)}
-                  data-testid="growth-os-cancel-plan"
-                >
-                  {t`Cancel plan`}
-                </button>
-              )}
+              {plan.status === 'active' &&
+                !plan.isTrial &&
+                !plan.cancelAtPeriodEnd && (
+                  <button
+                    type="button"
+                    className="growth-os-linklike"
+                    style={{ alignSelf: 'flex-start', minHeight: 44 }}
+                    onClick={() => setIsCancelOpen(true)}
+                    data-testid="growth-os-cancel-plan"
+                  >
+                    {t`Cancel plan`}
+                  </button>
+                )}
               {isCancelOpen && (
                 <GrowthOsCancelPlanModal
                   plan={plan}
@@ -476,7 +502,9 @@ export const GrowthOsPlanPage = () => {
             {GROWTH_OS_PRICING.plans.map((entry) => {
               const isCurrent = isPaying && plan?.plan === entry.plan;
               const isUpgrade =
-                !plan || !isPaying || PLAN_RANK[entry.plan] > PLAN_RANK[plan.plan];
+                !plan ||
+                !isPaying ||
+                PLAN_RANK[entry.plan] > PLAN_RANK[plan.plan];
               const monthly =
                 interval === 'year'
                   ? entry.priceYearlyEur / 12
@@ -493,7 +521,9 @@ export const GrowthOsPlanPage = () => {
                   )}
                   <H2Title
                     title={entry.label}
-                    description={i18n._(GROWTH_OS_PLAN_COPY[entry.plan].tagline)}
+                    description={i18n._(
+                      GROWTH_OS_PLAN_COPY[entry.plan].tagline,
+                    )}
                   />
                   <StyledPrice>
                     €{Number.isInteger(monthly) ? monthly : monthly.toFixed(2)}
@@ -506,12 +536,15 @@ export const GrowthOsPlanPage = () => {
                     </span>
                   </StyledPrice>
                   <StyledList>
-                    {GROWTH_OS_PLAN_COPY[entry.plan].highlights.map((highlight) => (
-                      <li key={highlight.id}>{i18n._(highlight)}</li>
-                    ))}
+                    {GROWTH_OS_PLAN_COPY[entry.plan].highlights.map(
+                      (highlight) => (
+                        <li key={highlight.id}>{i18n._(highlight)}</li>
+                      ),
+                    )}
                     {isAiListed &&
-                      plan?.catalog.plans.find((catalogPlan) => catalogPlan.plan === entry.plan)
-                        ?.features.ai === true && (
+                      plan?.catalog.plans.find(
+                        (catalogPlan) => catalogPlan.plan === entry.plan,
+                      )?.features.ai === true && (
                         <li key="ai">{i18n._(GROWTH_OS_PLAN_AI_HIGHLIGHT)}</li>
                       )}
                   </StyledList>

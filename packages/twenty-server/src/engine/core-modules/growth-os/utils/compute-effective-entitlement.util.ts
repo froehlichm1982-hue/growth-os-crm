@@ -12,6 +12,30 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Growth OS shows billing dates in Europe/Berlin, like the billing service mails. The days left
+// count calendar days in that zone, so "until 21 Dec" and "14 days left" always agree (a trial
+// started 7 Dec 20:15 ends 21 Dec 20:15: 14 days on 7 Dec, 13 on 8 Dec, 1 on its last day).
+export const GROWTH_OS_DISPLAY_TIME_ZONE = 'Europe/Berlin';
+
+const berlinDayNumber = (date: Date) => {
+  const [year, month, day] = new Intl.DateTimeFormat('en-CA', {
+    timeZone: GROWTH_OS_DISPLAY_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+    .format(date)
+    .split('-')
+    .map(Number);
+
+  return Math.round(Date.UTC(year, month - 1, day) / DAY_MS);
+};
+
+export const growthOsTrialDaysLeft = (trialEndsAt: Date, now: Date) =>
+  now.getTime() >= trialEndsAt.getTime()
+    ? 0
+    : Math.max(1, berlinDayNumber(trialEndsAt) - berlinDayNumber(now));
+
 // Row as stored in core."growthOsPlanEntitlement" (null = never billed).
 export type GrowthOsStoredEntitlement = {
   workspaceId: string;
@@ -67,7 +91,9 @@ const addDays = (date: Date, days: number) =>
   new Date(date.getTime() + days * DAY_MS);
 
 const isDefinedDate = (value: Date | string | null | undefined) =>
-  value !== null && value !== undefined && !Number.isNaN(new Date(value).getTime());
+  value !== null &&
+  value !== undefined &&
+  !Number.isNaN(new Date(value).getTime());
 
 const isDefinedNumber = (value: number | null | undefined): value is number =>
   typeof value === 'number';
@@ -212,7 +238,7 @@ export const computeEffectiveEntitlement = ({
     trialEndsAt,
     trialDaysLeft:
       status === 'trialing' && trialEndsAt
-        ? Math.max(0, Math.ceil((trialEndsAt.getTime() - now.getTime()) / DAY_MS))
+        ? growthOsTrialDaysLeft(trialEndsAt, now)
         : null,
     graceEndsAt,
     isReadOnly,

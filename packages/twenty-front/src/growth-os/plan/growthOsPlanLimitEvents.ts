@@ -5,7 +5,9 @@
 export const GROWTH_OS_PLAN_LIMIT_EVENT = 'growth-os-plan-limit';
 export const GROWTH_OS_PLAN_LIMIT_DEDUPE_KEY = 'growth-os-plan-limit';
 
-export const isGrowthOsPlanLimitMessage = (message: unknown): message is string =>
+export const isGrowthOsPlanLimitMessage = (
+  message: unknown,
+): message is string =>
   typeof message === 'string' && message.includes('Plan & Billing');
 
 export const emitGrowthOsPlanLimit = (message: string) => {

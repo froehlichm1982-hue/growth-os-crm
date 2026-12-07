@@ -29,7 +29,8 @@ export const GrowthOsPlanLimitEffect = () => {
 
     window.addEventListener(GROWTH_OS_PLAN_LIMIT_EVENT, handler);
 
-    return () => window.removeEventListener(GROWTH_OS_PLAN_LIMIT_EVENT, handler);
+    return () =>
+      window.removeEventListener(GROWTH_OS_PLAN_LIMIT_EVENT, handler);
   }, [enqueueWarningSnackBar]);
 
   return null;
