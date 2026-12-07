@@ -10,6 +10,7 @@ import {
 } from '@/app/components/SettingsRoutes';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
+import { GrowthOsAiRoute } from '~/growth-os/ai/GrowthOsAiRoute';
 
 const WorkflowCoreIndexPage = lazy(() =>
   import('~/pages/object-core/WorkflowCoreIndexPage').then((module) => ({
@@ -122,9 +123,11 @@ export const createWorkspaceRouteObjects = ({
     {
       path: AppPath.AiChat,
       element: (
-        <LazyRoute>
-          <AiChatPage />
-        </LazyRoute>
+        <GrowthOsAiRoute>
+          <LazyRoute>
+            <AiChatPage />
+          </LazyRoute>
+        </GrowthOsAiRoute>
       ),
     },
     {

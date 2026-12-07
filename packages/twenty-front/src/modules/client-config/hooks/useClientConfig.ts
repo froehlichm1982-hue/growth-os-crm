@@ -27,6 +27,7 @@ import { maintenanceModeState } from '@/client-config/states/maintenanceModeStat
 import { isMicrosoftCalendarEnabledState } from '@/client-config/states/isMicrosoftCalendarEnabledState';
 import { isMicrosoftMessagingEnabledState } from '@/client-config/states/isMicrosoftMessagingEnabledState';
 import { isMultiWorkspaceEnabledState } from '@/client-config/states/isMultiWorkspaceEnabledState';
+import { isAiEnabledState } from '@/client-config/states/isAiEnabledState';
 import { isOnboardingAiChatEnabledState } from '@/client-config/states/isOnboardingAiChatEnabledState';
 import { labPublicFeatureFlagsState } from '@/client-config/states/labPublicFeatureFlagsState';
 import { sentryConfigState } from '@/client-config/states/sentryConfigState';
@@ -143,6 +144,8 @@ export const useClientConfig = (): UseClientConfigResult => {
     isOnboardingAiChatEnabledState,
   );
 
+  const setIsAiEnabled = useSetAtomState(isAiEnabledState);
+
   const setMaintenanceMode = useSetAtomState(maintenanceModeState);
 
   const setEnterpriseInstanceType = useSetAtomState(
@@ -243,6 +246,7 @@ export const useClientConfig = (): UseClientConfigResult => {
       setIsOnboardingAiChatEnabled(
         clientConfig?.isOnboardingAiChatEnabled ?? false,
       );
+      setIsAiEnabled(clientConfig?.isAiEnabled === true);
       setMaintenanceMode(clientConfig?.maintenance ?? null);
       setEnterpriseInstanceType(
         clientConfig?.enterpriseInstanceType ??
@@ -288,6 +292,7 @@ export const useClientConfig = (): UseClientConfigResult => {
     setIsCloudflareIntegrationEnabled,
     setIsDDLLocked,
     setIsOnboardingAiChatEnabled,
+    setIsAiEnabled,
     setLabPublicFeatureFlags,
     setMaintenanceMode,
     setEnterpriseInstanceType,

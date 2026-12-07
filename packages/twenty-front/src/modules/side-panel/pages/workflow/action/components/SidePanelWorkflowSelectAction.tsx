@@ -14,6 +14,7 @@ import { HUMAN_INPUT_ACTIONS } from '@/workflow/workflow-steps/workflow-actions/
 import { RECORD_ACTIONS } from '@/workflow/workflow-steps/workflow-actions/constants/RecordActions';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
+import { useIsAiEnabled } from '~/growth-os/ai/useIsAiEnabled';
 
 export type WorkflowActionSelection = {
   type: WorkflowActionType;
@@ -26,6 +27,8 @@ export const SidePanelWorkflowSelectAction = ({
   onActionSelected: (selection: WorkflowActionSelection) => void;
 }) => {
   const { t } = useLingui();
+  // Growth OS: no AI step while GROWTH_OS_AI_ENABLED is off.
+  const isAiEnabled = useIsAiEnabled();
 
   const logicFunctions = useAtomStateValue(logicFunctionsSelector);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
@@ -60,13 +63,17 @@ export const SidePanelWorkflowSelectAction = ({
         onClick={handleActionClick}
       />
 
-      <SidePanelWorkflowSelectStepTitle>
-        {t`AI`}
-      </SidePanelWorkflowSelectStepTitle>
-      <WorkflowActionMenuItems
-        actions={AI_ACTIONS}
-        onClick={handleActionClick}
-      />
+      {isAiEnabled && (
+        <>
+          <SidePanelWorkflowSelectStepTitle>
+            {t`AI`}
+          </SidePanelWorkflowSelectStepTitle>
+          <WorkflowActionMenuItems
+            actions={AI_ACTIONS}
+            onClick={handleActionClick}
+          />
+        </>
+      )}
 
       <SidePanelWorkflowSelectStepTitle>
         {t`Flow`}

@@ -28,6 +28,7 @@ import { Section } from 'twenty-ui/layout';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme-constants';
 import { H2Title } from 'twenty-ui/typography';
 import { SETTINGS_API_WEBHOOKS_TABS } from '~/pages/settings/api-webhooks/constants/SettingsApiWebhooksTabs';
+import { useIsAiEnabled } from '~/growth-os/ai/useIsAiEnabled';
 
 type TabKey =
   (typeof SETTINGS_API_WEBHOOKS_TABS.TABS_IDS)[keyof typeof SETTINGS_API_WEBHOOKS_TABS.TABS_IDS];
@@ -60,13 +61,19 @@ const StyledTableContainer = styled.div<{ isMobile?: boolean }>`
 export const SettingsApiWebhooks = () => {
   const isMobile = useIsMobile();
   const { t } = useLingui();
+  // Growth OS: MCP (AI assistants) is part of AI and hidden while GROWTH_OS_AI_ENABLED is off.
+  const isAiEnabled = useIsAiEnabled();
 
   const tabs = [
-    {
-      id: SETTINGS_API_WEBHOOKS_TABS.TABS_IDS.MCP,
-      title: t`MCP`,
-      Icon: IconSparkles,
-    },
+    ...(isAiEnabled
+      ? [
+          {
+            id: SETTINGS_API_WEBHOOKS_TABS.TABS_IDS.MCP,
+            title: t`MCP`,
+            Icon: IconSparkles,
+          },
+        ]
+      : []),
     {
       id: SETTINGS_API_WEBHOOKS_TABS.TABS_IDS.API,
       title: t`API`,
@@ -83,13 +90,18 @@ export const SettingsApiWebhooks = () => {
     (useSettingsActiveTabId(
       SETTINGS_API_WEBHOOKS_TABS.COMPONENT_INSTANCE_ID,
       tabs.map((tab) => tab.id),
-    ) as TabKey) ?? SETTINGS_API_WEBHOOKS_TABS.TABS_IDS.MCP;
+    ) as TabKey) ??
+    (isAiEnabled
+      ? SETTINGS_API_WEBHOOKS_TABS.TABS_IDS.MCP
+      : SETTINGS_API_WEBHOOKS_TABS.TABS_IDS.API);
 
-  const isMcpTab = activeTab === SETTINGS_API_WEBHOOKS_TABS.TABS_IDS.MCP;
+  const isMcpTab =
+    isAiEnabled && activeTab === SETTINGS_API_WEBHOOKS_TABS.TABS_IDS.MCP;
+  const pageTitle = isAiEnabled ? t`MCP & APIs` : t`APIs & Webhooks`;
 
   return (
     <SettingsPageLayout
-      title={t`MCP & APIs`}
+      title={pageTitle}
       secondaryBar={
         <SettingsTabBar
           tabs={tabs}
@@ -101,7 +113,7 @@ export const SettingsApiWebhooks = () => {
           children: t`Workspace`,
           href: getSettingsPath(SettingsPath.General),
         },
-        { children: t`MCP & APIs` },
+        { children: pageTitle },
       ]}
     >
       <SettingsPageContainer>
@@ -154,7 +166,7 @@ export const SettingsApiWebhooks = () => {
           </StyledTabContent>
         )}
 
-        {activeTab === SETTINGS_API_WEBHOOKS_TABS.TABS_IDS.MCP && (
+        {isMcpTab && (
           <StyledTabContent>
             <SettingsMcpSetup />
           </StyledTabContent>

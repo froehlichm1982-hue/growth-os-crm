@@ -16,9 +16,11 @@ import { H2Title } from 'twenty-ui/typography';
 import { Button } from 'twenty-ui/input';
 import { Section } from 'twenty-ui/layout';
 import { SETTINGS_AI_TABS } from '~/pages/settings/ai/constants/SettingsAiTabs';
+import { useIsAiEnabled } from '~/growth-os/ai/useIsAiEnabled';
 
 export const SettingsUsageAnalyticsSection = () => {
   const isClickHouseConfigured = useAtomStateValue(isClickHouseConfiguredState);
+  const isAiEnabled = useIsAiEnabled();
 
   const { analytics, isInitialLoading } = useUsageAnalyticsData({
     skip: !isClickHouseConfigured,
@@ -96,18 +98,21 @@ export const SettingsUsageAnalyticsSection = () => {
         }
         showAvatar
       />
-      <Section>
-        <Link
-          to={`${getSettingsPath(SettingsPath.AI)}#${SETTINGS_AI_TABS.TABS_IDS.USAGE}`}
-          style={{ textDecoration: 'none' }}
-        >
-          <Button
-            Icon={IconSparkles}
-            title={t`View AI usage breakdown`}
-            variant="secondary"
-          />
-        </Link>
-      </Section>
+      {/* Growth OS: no AI link while GROWTH_OS_AI_ENABLED is off. */}
+      {isAiEnabled && (
+        <Section>
+          <Link
+            to={`${getSettingsPath(SettingsPath.AI)}#${SETTINGS_AI_TABS.TABS_IDS.USAGE}`}
+            style={{ textDecoration: 'none' }}
+          >
+            <Button
+              Icon={IconSparkles}
+              title={t`View AI usage breakdown`}
+              variant="secondary"
+            />
+          </Link>
+        </Section>
+      )}
     </>
   );
 };

@@ -10,6 +10,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { Callout } from 'twenty-ui/feedback';
 import { IconInfoCircle } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme-constants';
+import { useIsAiEnabled } from '~/growth-os/ai/useIsAiEnabled';
 
 const StyledEmptyState = styled.div`
   background-color: ${themeCssVariables.background.secondary};
@@ -39,6 +40,7 @@ export const SettingsLogicFunctionTriggersTab = ({
   applicationName?: string;
 }) => {
   const { t } = useLingui();
+  const isAiEnabled = useIsAiEnabled();
 
   const hasAnyTrigger =
     isDefined(formValues.httpRouteTriggerSettings) ||
@@ -81,11 +83,14 @@ export const SettingsLogicFunctionTriggersTab = ({
         onChange={onChange('databaseEventTriggerSettings')}
         readonly={readonly}
       />
-      <SettingsLogicFunctionToolTriggerSection
-        value={formValues.toolTriggerSettings}
-        onChange={onChange('toolTriggerSettings')}
-        readonly={readonly}
-      />
+      {/* Growth OS: AI tools only with GROWTH_OS_AI_ENABLED=true. */}
+      {isAiEnabled && (
+        <SettingsLogicFunctionToolTriggerSection
+          value={formValues.toolTriggerSettings}
+          onChange={onChange('toolTriggerSettings')}
+          readonly={readonly}
+        />
+      )}
       <SettingsLogicFunctionWorkflowActionTriggerSection
         value={formValues.workflowActionTriggerSettings}
         onChange={onChange('workflowActionTriggerSettings')}

@@ -9,9 +9,13 @@ import { SidePanelPages } from 'twenty-shared/types';
 import { IconSparkles } from 'twenty-ui/icon';
 import { v4 } from 'uuid';
 import { isCurrentPathAiChatPage } from '~/utils/isCurrentPathAiChatPage';
+import { useIsAiEnabled } from '~/growth-os/ai/useIsAiEnabled';
 
 export const useOpenAskAiPageInSidePanel = () => {
   const { navigateSidePanelMenu } = useSidePanelMenu();
+  // Growth OS: Ask AI never opens while GROWTH_OS_AI_ENABLED is off (also the '@' hotkey
+  // and the workspace setup chat, which upstream do not check).
+  const isAiEnabled = useIsAiEnabled();
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
   const setHasAgentChatBeenOpened = useSetAtomState(
     hasAgentChatBeenOpenedState,
@@ -23,7 +27,7 @@ export const useOpenAskAiPageInSidePanel = () => {
     }: {
       resetNavigationStack?: boolean;
     } = {}) => {
-      if (isCurrentPathAiChatPage()) {
+      if (!isAiEnabled || isCurrentPathAiChatPage()) {
         return;
       }
 
@@ -42,7 +46,12 @@ export const useOpenAskAiPageInSidePanel = () => {
         resetNavigationStack: shouldReset,
       });
     },
-    [navigateSidePanelMenu, isSidePanelOpened, setHasAgentChatBeenOpened],
+    [
+      isAiEnabled,
+      navigateSidePanelMenu,
+      isSidePanelOpened,
+      setHasAgentChatBeenOpened,
+    ],
   );
 
   return {

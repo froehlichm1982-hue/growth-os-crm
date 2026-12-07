@@ -36,6 +36,7 @@ import {
   IconUsers,
 } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
+import { useIsAiEnabled } from '~/growth-os/ai/useIsAiEnabled';
 
 export type SettingsNavigationSection = {
   label: string;
@@ -70,6 +71,7 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
     isNonEmptyString(supportChat.supportFrontChatId);
 
   const permissionMap = usePermissionFlagMap();
+  const isAiEnabled = useIsAiEnabled();
   const isEmailGroupFeatureEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_EMAIL_GROUP_ENABLED,
   );
@@ -141,13 +143,14 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
         {
           // Growth OS CRM: plan & billing page is always available (billing
           // itself runs in growth-os-billing, not in this app).
-          label: 'Plan & Billing',
+          label: t`Plan & Billing`,
           path: SettingsPath.Billing,
           Icon: IconCreditCard,
           isHidden: !permissionMap[PermissionFlagType.WORKSPACE],
         },
         {
-          label: t`MCP & APIs`,
+          // Growth OS: MCP belongs to AI; without AI the page is about APIs and webhooks only.
+          label: isAiEnabled ? t`MCP & APIs` : t`APIs & Webhooks`,
           path: SettingsPath.ApiWebhooks,
           Icon: IconPlug,
           isHidden: !permissionMap[PermissionFlagType.API_KEYS_AND_WEBHOOKS],

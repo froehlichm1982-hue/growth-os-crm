@@ -2,9 +2,12 @@ import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceSta
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { buildRecordFromKeysWithSameValue } from '~/utils/array/buildRecordFromKeysWithSameValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { filterGrowthOsAiPermissionFlags } from '~/growth-os/ai/growthOsAiGate';
+import { useIsAiEnabled } from '~/growth-os/ai/useIsAiEnabled';
 
 export const usePermissionFlagMap = (): Record<PermissionFlagType, boolean> => {
   const currentUserWorkspace = useAtomStateValue(currentUserWorkspaceState);
+  const isAiEnabled = useIsAiEnabled();
 
   const currentUserWorkspaceSettingsPermissions =
     currentUserWorkspace?.permissionFlags;
@@ -18,7 +21,10 @@ export const usePermissionFlagMap = (): Record<PermissionFlagType, boolean> => {
     return initialPermissions;
   }
 
-  return currentUserWorkspaceSettingsPermissions.reduce((acc, permission) => {
+  return filterGrowthOsAiPermissionFlags(
+    currentUserWorkspaceSettingsPermissions,
+    isAiEnabled,
+  ).reduce((acc, permission) => {
     acc[permission] = true;
     return acc;
   }, initialPermissions);

@@ -43,6 +43,8 @@ export type ClientConfig = {
   isClickHouseConfigured: boolean;
   isWorkspaceSchemaDDLLocked: boolean;
   isOnboardingAiChatEnabled: boolean;
+  // Growth OS: GROWTH_OS_AI_ENABLED on the server; false = no AI anywhere in the UI.
+  isAiEnabled?: boolean;
   onboarding: OnboardingConfig | null;
   publicFeatureFlags: Array<PublicFeatureFlag>;
   sentry: Sentry;

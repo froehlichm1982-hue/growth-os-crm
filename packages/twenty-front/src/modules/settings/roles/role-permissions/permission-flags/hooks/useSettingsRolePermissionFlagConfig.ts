@@ -17,6 +17,8 @@ import {
   IconUsers,
 } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
+import { isGrowthOsAiPermissionFlag } from '~/growth-os/ai/growthOsAiGate';
+import { useIsAiEnabled } from '~/growth-os/ai/useIsAiEnabled';
 
 type UseSettingsRolePermissionFlagConfigParams = {
   assignmentCapabilities?: {
@@ -36,6 +38,7 @@ export const useSettingsRolePermissionFlagConfig = ({
   } = assignmentCapabilities ?? {};
 
   const hasAssignmentCapabilities = assignmentCapabilities !== undefined;
+  const isAiEnabled = useIsAiEnabled();
 
   return useMemo(() => {
     const allPermissions: SettingsRolePermissionsSettingPermission[] = [
@@ -168,6 +171,11 @@ export const useSettingsRolePermissionFlagConfig = ({
       canBeAssignedToUsers && !canBeAssignedToAgents && !canBeAssignedToApiKeys;
 
     return allPermissions.filter((permission) => {
+      // Growth OS: no AI permission toggles while GROWTH_OS_AI_ENABLED is off.
+      if (!isAiEnabled && isGrowthOsAiPermissionFlag(permission.key)) {
+        return false;
+      }
+
       if (hasAssignmentCapabilities) {
         if (canBeAssignedOnlyToAgents && !permission.isRelevantForAgents) {
           return false;
@@ -185,6 +193,7 @@ export const useSettingsRolePermissionFlagConfig = ({
       return true;
     });
   }, [
+    isAiEnabled,
     hasAssignmentCapabilities,
     canBeAssignedToAgents,
     canBeAssignedToUsers,
