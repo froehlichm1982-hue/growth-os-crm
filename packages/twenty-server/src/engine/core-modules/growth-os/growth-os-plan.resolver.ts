@@ -10,6 +10,7 @@ import { GrowthOsBillingService } from 'src/engine/core-modules/growth-os/growth
 import { GrowthOsEntitlementService } from 'src/engine/core-modules/growth-os/growth-os-entitlement.service';
 import { GrowthOsSampleDataService } from 'src/engine/core-modules/growth-os/growth-os-sample-data.service';
 import {
+  GROWTH_OS_COMING_SOON_FEATURES,
   GROWTH_OS_FEATURE_LABELS,
   GROWTH_OS_FEATURES,
   GROWTH_OS_GRACE_DAYS,
@@ -31,6 +32,7 @@ export const buildGrowthOsCatalog = () => ({
   trialDays: GROWTH_OS_TRIAL_DAYS,
   graceDays: GROWTH_OS_GRACE_DAYS,
   featureLabels: GROWTH_OS_FEATURE_LABELS,
+  comingSoonFeatures: [...GROWTH_OS_COMING_SOON_FEATURES],
   plans: GROWTH_OS_PLANS_ORDER.map((plan) => {
     const definition = GROWTH_OS_PLAN_DEFINITIONS[plan];
 

@@ -2143,11 +2143,6 @@ msgstr "Ausführung des KI-Agenten"
 msgid "AI agents"
 msgstr "KI-Agenten"
 
-#. js-lingui-id: iIKWS9
-#: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "AI assistant (monthly allowance)"
-msgstr "KI-Assistent (monatliches Kontingent)"
-
 #. js-lingui-id: n2fhCy
 #: src/pages/settings/ai/components/SettingsAiModelsTab.tsx
 msgid "AI chat"
@@ -2172,6 +2167,11 @@ msgstr "KI-Verbrauch in allen Arbeitsbereichen."
 #: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
 msgid "AI consumption over time."
 msgstr "KI-Verbrauch im Zeitverlauf."
+
+#. js-lingui-id: zrMzJy
+#: src/growth-os/plan/growthOsPlanCopy.ts
+msgid "AI features – coming soon"
+msgstr "KI-Funktionen – bald verfügbar"
 
 #. js-lingui-id: jwOWhc
 #: src/modules/ai/components/RoutingDebugDisplay.tsx
@@ -21857,10 +21857,10 @@ msgstr "Unbegrenzte Pipelines, API & Webhooks"
 msgid "Unlimited users"
 msgstr "Unbegrenzte Nutzer"
 
-#. js-lingui-id: k7Mdv5
+#. js-lingui-id: AVFKL1
 #: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "Unlimited users, AI and higher API limits."
-msgstr "Unbegrenzte Nutzer, KI und höhere API-Limits."
+msgid "Unlimited users and higher API limits."
+msgstr "Unbegrenzte Nutzer und höhere API-Limits."
 
 #. js-lingui-id: WDcQq9
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx

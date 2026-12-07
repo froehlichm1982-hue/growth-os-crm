@@ -211,11 +211,11 @@ export const GROWTH_OS_PRICING = {
       label: 'Scale',
       priceMonthlyEur: 39,
       priceYearlyEur: 390,
-      tagline: 'Unlimited users, AI and higher API limits.',
+      tagline: 'Unlimited users and higher API limits.',
       highlights: [
         'Unlimited users',
         'Everything in Growth',
-        'AI assistant (monthly allowance)',
+        'AI features – coming soon',
         'Higher API rate limits',
       ],
     },

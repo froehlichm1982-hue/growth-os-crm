@@ -25,11 +25,11 @@ export const GROWTH_OS_PLAN_COPY: Record<
     ],
   },
   scale: {
-    tagline: msg`Unlimited users, AI and higher API limits.`,
+    tagline: msg`Unlimited users and higher API limits.`,
     highlights: [
       msg`Unlimited users`,
       msg`Everything in Growth`,
-      msg`AI assistant (monthly allowance)`,
+      msg`AI features – coming soon`,
       msg`Higher API rate limits`,
     ],
   },

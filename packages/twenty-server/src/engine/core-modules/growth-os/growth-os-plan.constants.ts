@@ -114,13 +114,24 @@ export const GROWTH_OS_PLAN_DEFINITIONS: Record<
   },
 };
 
+// Features that are listed on a plan but NOT available yet. They are shown as "coming soon"
+// everywhere plans or features are listed, can never be used, and have no checkout or upgrade
+// path: the entitlement stays on the plan (Scale) for when the feature ships.
+export const GROWTH_OS_COMING_SOON_FEATURES: readonly GrowthOsFeature[] = ['ai'];
+
+export const isGrowthOsFeatureComingSoon = (feature: GrowthOsFeature) =>
+  GROWTH_OS_COMING_SOON_FEATURES.includes(feature);
+
+export const GROWTH_OS_AI_COMING_SOON_MESSAGE =
+  'AI features are coming soon. They are not available yet.';
+
 export const GROWTH_OS_FEATURE_LABELS: Record<GrowthOsFeature, string> = {
   emailCalendarSync: 'Email & calendar sync',
   workflows: 'Workflows',
   customObjects: 'Custom objects',
   customRoles: 'Custom roles',
   api: 'API & webhooks',
-  ai: 'AI',
+  ai: 'AI features (coming soon)',
 };
 
 // Lowest plan that unlocks a feature (used in upgrade prompts).

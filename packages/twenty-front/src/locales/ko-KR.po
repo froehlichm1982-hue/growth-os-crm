@@ -2143,11 +2143,6 @@ msgstr "AI 에이전트 실행"
 msgid "AI agents"
 msgstr "AI 에이전트"
 
-#. js-lingui-id: iIKWS9
-#: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "AI assistant (monthly allowance)"
-msgstr ""
-
 #. js-lingui-id: n2fhCy
 #: src/pages/settings/ai/components/SettingsAiModelsTab.tsx
 msgid "AI chat"
@@ -2172,6 +2167,11 @@ msgstr "모든 워크스페이스에 걸친 AI 사용량."
 #: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
 msgid "AI consumption over time."
 msgstr "시간 경과에 따른 AI 사용량."
+
+#. js-lingui-id: zrMzJy
+#: src/growth-os/plan/growthOsPlanCopy.ts
+msgid "AI features – coming soon"
+msgstr ""
 
 #. js-lingui-id: jwOWhc
 #: src/modules/ai/components/RoutingDebugDisplay.tsx
@@ -21857,9 +21857,9 @@ msgstr ""
 msgid "Unlimited users"
 msgstr ""
 
-#. js-lingui-id: k7Mdv5
+#. js-lingui-id: AVFKL1
 #: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "Unlimited users, AI and higher API limits."
+msgid "Unlimited users and higher API limits."
 msgstr ""
 
 #. js-lingui-id: WDcQq9

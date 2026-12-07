@@ -26,7 +26,7 @@ Prices/copy are single-sourced in `packages/twenty-shared/src/i18n/growth-os-whi
 | Workflows (activate + run) | – | ✓ | ✓ |
 | Custom roles | – | ✓ | ✓ |
 | API keys, REST/GraphQL API, webhooks | – | ✓ (100 req/min) | ✓ (300 req/min) |
-| AI assistant | – | – | ✓ (500 requests / month default) |
+| AI features | – | – | **coming soon** (reserved for Scale; not available yet) |
 
 * New workspaces get a **14-day Growth trial, no card** (counted from workspace
   creation unless billing sends `trialEndsAt`).
@@ -35,7 +35,11 @@ Prices/copy are single-sourced in `packages/twenty-shared/src/i18n/growth-os-whi
   `min(plan max, purchased seats)`.
 * API rate limit = per workspace token bucket on API-key traffic, on top of
   the upstream limit (100 req / 60 s per key).
-* AI cap = per workspace per calendar month (`GROWTH_OS_AI_MONTHLY_CAP`, or
+* **AI is "coming soon" (decided Dec 2026).** Plan cards, the plan catalog and the docs say "AI features – coming soon"
+  (DE: "KI-Funktionen – bald verfügbar"). There is no checkout, upgrade button or upgrade hint for AI, and no plan can
+  use it yet: every AI request answers `GROWTH_OS_PLAN_LIMIT` (limit `aiComingSoon`, "AI features are coming soon…") on
+  all plans, including Scale. Scale itself stays buyable (€39). The entitlement and the cap below are kept for the launch.
+* AI cap (for the launch) = per workspace per calendar month (`GROWTH_OS_AI_MONTHLY_CAP`, or
   `aiMonthlyCap` in the event).
 
 ## Providers: `BILLING_PROVIDER=mock | growth-os` (v1)
@@ -61,7 +65,7 @@ The webhook endpoint is the same in both modes.
 | `MODULE_CRM_WEBHOOK_SECRET` (aliases `GROWTH_OS_BILLING_WEBHOOK_SECRET`, `GROWTH_OS_BILLING_SECRET`) | – | The same secret as an env value, used only when no `*_FILE` is set. One secret signs API calls (both ways), pushes and `/portal` links. Never in git, never logged |
 | `GROWTH_OS_CHECKOUT_URL` / `GROWTH_OS_PORTAL_URL` | pricing page / mailto | `mock` fallbacks |
 | `GROWTH_OS_UNPAID_ACCESS` | `read_only` | `read_only` or `starter` after cancel/unpaid grace (local clock fallback only) |
-| `GROWTH_OS_AI_MONTHLY_CAP` | `500` | Default AI requests / workspace / month on Scale |
+| `GROWTH_OS_AI_MONTHLY_CAP` | `500` | Default AI requests / workspace / month on Scale (unused while AI is coming soon) |
 | `GROWTH_OS_ENTITLEMENTS_DISABLED` | `false` | `true` disables all gates |
 | `SEND_EMAILS` | `false` | Gates every send in the mail driver (true only against the local catcher here) |
 

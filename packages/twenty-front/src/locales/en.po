@@ -2138,11 +2138,6 @@ msgstr "AI agent run"
 msgid "AI agents"
 msgstr "AI agents"
 
-#. js-lingui-id: iIKWS9
-#: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "AI assistant (monthly allowance)"
-msgstr "AI assistant (monthly allowance)"
-
 #. js-lingui-id: n2fhCy
 #: src/pages/settings/ai/components/SettingsAiModelsTab.tsx
 msgid "AI chat"
@@ -2167,6 +2162,11 @@ msgstr "AI consumption across all workspaces."
 #: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
 msgid "AI consumption over time."
 msgstr "AI consumption over time."
+
+#. js-lingui-id: zrMzJy
+#: src/growth-os/plan/growthOsPlanCopy.ts
+msgid "AI features – coming soon"
+msgstr "AI features – coming soon"
 
 #. js-lingui-id: jwOWhc
 #: src/modules/ai/components/RoutingDebugDisplay.tsx
@@ -21854,10 +21854,10 @@ msgstr "Unlimited pipelines, API & webhooks"
 msgid "Unlimited users"
 msgstr "Unlimited users"
 
-#. js-lingui-id: k7Mdv5
+#. js-lingui-id: AVFKL1
 #: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "Unlimited users, AI and higher API limits."
-msgstr "Unlimited users, AI and higher API limits."
+msgid "Unlimited users and higher API limits."
+msgstr "Unlimited users and higher API limits."
 
 #. js-lingui-id: WDcQq9
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
