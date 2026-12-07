@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Growth OS CRM deploy. DRY RUN BY DEFAULT: prints what it would do and changes nothing.
 #   ./deploy.sh                 dry run (also runs the pre-flight)
-#   ./deploy.sh --apply         build, back up, start the stack (SEND_EMAILS stays false)
+#   ./deploy.sh --apply         build, back up, start the stack (SEND_EMAILS as in crm.env: true is accepted
+#                               once the SMTP config is complete, see preflight.sh)
 #   ./deploy.sh --apply --image growth-os-crm:rc1-3e249f7
 #                               NO BUILD: use an image that was built elsewhere and loaded with docker load
 #                               (same as GROWTH_OS_CRM_SKIP_BUILD=1 [GROWTH_OS_CRM_IMAGE=<tag>]); fails if the image is not local
@@ -84,4 +85,7 @@ echo "== 6 wait for health =="
 if [ "$MODE" = apply ]; then
   for i in $(seq 1 60); do curl -fsS "http://127.0.0.1:${CRM_HTTP_PORT:-3110}/healthz" >/dev/null 2>&1 && { echo "healthy"; break; }; sleep 5; [ "$i" = 60 ] && { echo "NOT healthy: $DC logs --tail 100 server"; exit 1; }; done
 else echo "DRY-RUN  wait for http://127.0.0.1:${CRM_HTTP_PORT:-3110}/healthz"; fi
-[ "$MODE" = dry ] && echo "Dry run finished. Nothing was changed. Use --apply." || echo "Stack is up with SEND_EMAILS=false. Next: reverse proxy + DNS (OS Lead), then ./smoke.sh, then ./deploy.sh --go-live at Markus' GO."
+SEND_NOW="$(grep -E '^SEND_EMAILS=' "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'"'" || true)"
+if [ "$MODE" = dry ]; then echo "Dry run finished. Nothing was changed. Use --apply."
+elif [ "$SEND_NOW" = true ]; then echo "Stack is up with SEND_EMAILS=true (mail live). Next: ./smoke.sh."
+else echo "Stack is up with SEND_EMAILS=${SEND_NOW:-unset} (no mail). Next: reverse proxy + DNS (OS Lead), then ./smoke.sh, then ./deploy.sh --go-live at Markus' GO."; fi

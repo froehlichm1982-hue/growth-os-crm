@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Pre-flight for the Growth OS CRM production stack. Read-only: changes nothing.
-#   ./preflight.sh                 before GO: SEND_EMAILS must NOT be "true"
-#   ./preflight.sh --go            at GO: SEND_EMAILS must be "true" and everything else must still hold
+#   ./preflight.sh                 normal run: SEND_EMAILS may be "true" (mail is live since the GO) only when the SMTP
+#                                  config is complete; unset/false = no mail
+#   ./preflight.sh --go            at GO: SEND_EMAILS must be "true" (with complete SMTP config) and everything else must still hold
 #   CRM_ENV=... CRM_SECRETS_ENV=... ./preflight.sh      (defaults: ./crm.env ./crm.secrets.env)
 # Exit code 0 = all checks passed, 1 = at least one FAIL.
 set -u
@@ -27,12 +28,25 @@ for k in SENTRY_DSN SENTRY_FRONT_DSN CLICKHOUSE_URL OPENAI_API_KEY ANTHROPIC_API
 done
 [ "$(val ALLOW_REQUESTS_TO_TWENTY_ICONS "$ENV_FILE")" != "true" ] && ok "no third-party icon lookups" || fail "ALLOW_REQUESTS_TO_TWENTY_ICONS must not be true"
 
-# mail gate
+# mail gate. Mail is live (Markus' GO, Resend SMTP): SEND_EMAILS=true is accepted when the SMTP config is complete.
+# Presence checks only: values are never printed (the password lives in crm.secrets.env).
 SEND="$(val SEND_EMAILS "$ENV_FILE")"
-if [ "$GO" = 1 ]; then
-  [ "$SEND" = "true" ] && ok "SEND_EMAILS=true (GO)" || fail "--go needs SEND_EMAILS=true"
+smtp_missing=""
+[ "$(val EMAIL_DRIVER "$ENV_FILE")" = "smtp" ] || smtp_missing="$smtp_missing EMAIL_DRIVER=smtp"
+for k in EMAIL_SMTP_HOST EMAIL_SMTP_PORT EMAIL_SMTP_USER EMAIL_FROM_ADDRESS; do
+  [ -n "$(val "$k" "$ENV_FILE")" ] || smtp_missing="$smtp_missing $k"
+done
+[ -n "$(val EMAIL_SMTP_PASSWORD "$SECRETS_FILE")$(val EMAIL_SMTP_PASSWORD "$ENV_FILE")" ] || smtp_missing="$smtp_missing EMAIL_SMTP_PASSWORD(crm.secrets.env)"
+if [ "$SEND" = "true" ]; then
+  [ -z "$smtp_missing" ] && ok "SEND_EMAILS=true with complete SMTP config (driver, host, port, user, password, sender set)" \
+    || fail "SEND_EMAILS=true but the SMTP config is incomplete; missing:$smtp_missing"
+elif [ "$GO" = 1 ]; then
+  fail "--go needs SEND_EMAILS=true"
+elif [ -z "$SEND" ] || [ "$SEND" = "false" ]; then
+  ok "SEND_EMAILS is not true (no mail is sent)"
+  [ -z "$smtp_missing" ] || warn "SMTP config incomplete (missing:$smtp_missing); fine only while SEND_EMAILS stays false"
 else
-  [ -z "$SEND" ] || [ "$SEND" = "false" ] && ok "SEND_EMAILS is not true (before GO)" || fail "SEND_EMAILS is '$SEND' before GO (must be unset or false)"
+  fail "SEND_EMAILS is '$SEND' (must be true, false or unset)"
 fi
 [ "$(val EMAIL_DRIVER "$ENV_FILE")" = "smtp" ] && ok "EMAIL_DRIVER=smtp" || fail "EMAIL_DRIVER must be smtp"
 [ "$(val EMAIL_SMTP_HOST "$ENV_FILE")" = "smtp.resend.com" ] && ok "SMTP host is Resend" || warn "EMAIL_SMTP_HOST is '$(val EMAIL_SMTP_HOST "$ENV_FILE")' (expected smtp.resend.com)"
