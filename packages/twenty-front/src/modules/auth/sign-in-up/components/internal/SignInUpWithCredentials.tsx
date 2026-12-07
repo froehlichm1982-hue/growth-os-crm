@@ -31,7 +31,6 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { signInUpModeState } from '@/auth/states/signInUpModeState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
-
 export const SignInUpWithCredentials = ({
   isGlobalScope,
 }: {
@@ -53,7 +52,9 @@ export const SignInUpWithCredentials = ({
   const hasMultipleAuthMethods = useHasMultipleAuthMethods();
   const { i18n } = useLingui();
   const { handleResetPassword } = useHandleResetPassword();
-  const [growthOsAuthAlert, setGrowthOsAuthAlert] = useAtomState(growthOsAuthAlertState);
+  const [growthOsAuthAlert, setGrowthOsAuthAlert] = useAtomState(
+    growthOsAuthAlertState,
+  );
   const [passwordProblem, setPasswordProblem] = useState<string | null>(null);
   const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
   const [showTermsError, setShowTermsError] = useState(false);
@@ -119,6 +120,19 @@ export const SignInUpWithCredentials = ({
   };
 
   const email = form.watch('email');
+  // Growth OS: on sign-up the password rules gate "Create account" live, and a shown
+  // problem follows the current value (a fixed password clears the red message).
+  const password = form.watch('password') ?? '';
+  const isSignUpPasswordStep =
+    signInUpMode === SignInUpMode.SignUp &&
+    signInUpStep === SignInUpStep.Password;
+  const livePasswordProblem = isSignUpPasswordStep
+    ? growthOsPasswordError(password, email)
+    : null;
+  const shownPasswordProblem =
+    passwordProblem !== null && livePasswordProblem !== null
+      ? i18n._(livePasswordProblem)
+      : null;
   const forgotPassword = () => {
     setGrowthOsAuthAlert(null);
     handleResetPassword(form.getValues('email'))();
@@ -156,6 +170,7 @@ export const SignInUpWithCredentials = ({
   const isPasswordStepSubmitButtonDisabledCondition =
     signInUpStep === SignInUpStep.Password &&
     (!form.formState.isValid ||
+      livePasswordProblem !== null ||
       form.formState.isSubmitting ||
       shouldWaitForCaptchaToken);
 
@@ -187,7 +202,7 @@ export const SignInUpWithCredentials = ({
               showErrors={showErrors}
               signInUpMode={signInUpMode}
               onForgotPassword={email ? forgotPassword : undefined}
-              extraError={passwordProblem}
+              extraError={shownPasswordProblem}
             />
           )}
           {signInUpStep === SignInUpStep.Password &&
@@ -197,7 +212,9 @@ export const SignInUpWithCredentials = ({
                   <input
                     type="checkbox"
                     checked={hasAcceptedTerms}
-                    aria-invalid={showTermsError && !hasAcceptedTerms ? true : undefined}
+                    aria-invalid={
+                      showTermsError && !hasAcceptedTerms ? true : undefined
+                    }
                     onChange={(event) => {
                       setHasAcceptedTerms(event.target.checked);
                       setShowTermsError(false);
@@ -205,16 +222,40 @@ export const SignInUpWithCredentials = ({
                   />
                   <span>
                     {t`I’m signing up for a business and accept the`}{' '}
-                    <a href={GROWTH_OS_BRAND.legal.terms} target="_blank" rel="noreferrer">{t`Terms`}</a>{' '}
+                    <a
+                      href={GROWTH_OS_BRAND.legal.terms}
+                      target="_blank"
+                      rel="noreferrer"
+                    >{t`Terms`}</a>{' '}
                     {t`and`}{' '}
-                    <a href={GROWTH_OS_BRAND.legal.dpa} target="_blank" rel="noreferrer">{t`DPA`}</a>
+                    <a
+                      href={GROWTH_OS_BRAND.legal.dpa}
+                      target="_blank"
+                      rel="noreferrer"
+                    >{t`DPA`}</a>
                     {'. '}
                     {t`See our`}{' '}
-                    <a href={GROWTH_OS_BRAND.legal.privacy} target="_blank" rel="noreferrer">{t`Privacy Policy`}</a>.
+                    <a
+                      href={GROWTH_OS_BRAND.legal.privacy}
+                      target="_blank"
+                      rel="noreferrer"
+                    >{t`Privacy Policy`}</a>
+                    .
                   </span>
                 </label>
-                <span className={showTermsError && !hasAcceptedTerms ? 'gos-msg gos-msg--error' : 'gos-msg'} role={showTermsError && !hasAcceptedTerms ? 'alert' : undefined}>
-                  {showTermsError && !hasAcceptedTerms ? t`Confirm the business terms to continue.` : null}
+                <span
+                  className={
+                    showTermsError && !hasAcceptedTerms
+                      ? 'gos-msg gos-msg--error'
+                      : 'gos-msg'
+                  }
+                  role={
+                    showTermsError && !hasAcceptedTerms ? 'alert' : undefined
+                  }
+                >
+                  {showTermsError && !hasAcceptedTerms
+                    ? t`Confirm the business terms to continue.`
+                    : null}
                 </span>
               </div>
             )}
@@ -225,7 +266,9 @@ export const SignInUpWithCredentials = ({
               disabled={isSubmitButtonDisabled}
               aria-busy={form.formState.isSubmitting || undefined}
             >
-              {form.formState.isSubmitting && <span className="growth-os-spinner" aria-hidden="true" />}
+              {form.formState.isSubmitting && (
+                <span className="growth-os-spinner" aria-hidden="true" />
+              )}
               {form.formState.isSubmitting
                 ? signInUpMode === SignInUpMode.SignUp
                   ? t`Creating your workspace…`
@@ -235,7 +278,9 @@ export const SignInUpWithCredentials = ({
             {isLastUsed && <LastUsedPill />}
             {!isInviteMode && (
               <p className="gos-small gos-muted gos-alt">
-                {signInUpMode === SignInUpMode.SignUp ? t`Already have an account?` : t`New here?`}{' '}
+                {signInUpMode === SignInUpMode.SignUp
+                  ? t`Already have an account?`
+                  : t`New here?`}{' '}
                 <button
                   type="button"
                   className="gos-link gos-tap growth-os-linklike"
@@ -250,7 +295,9 @@ export const SignInUpWithCredentials = ({
                     );
                   }}
                 >
-                  {signInUpMode === SignInUpMode.SignUp ? t`Sign in` : t`Start a 14-day trial`}
+                  {signInUpMode === SignInUpMode.SignUp
+                    ? t`Sign in`
+                    : t`Start a 14-day trial`}
                 </button>
               </p>
             )}
