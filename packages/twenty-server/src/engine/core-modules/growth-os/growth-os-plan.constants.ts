@@ -114,16 +114,21 @@ export const GROWTH_OS_PLAN_DEFINITIONS: Record<
   },
 };
 
-// Features that are listed on a plan but NOT available yet. They are shown as "coming soon"
-// everywhere plans or features are listed, can never be used, and have no checkout or upgrade
-// path: the entitlement stays on the plan (Scale) for when the feature ships.
-export const GROWTH_OS_COMING_SOON_FEATURES: readonly GrowthOsFeature[] = ['ai'];
+// AI ships dark: GROWTH_OS_AI_ENABLED=false (default) removes it from every catalog, plan card
+// and feature list and the server refuses AI requests on every plan. =true later brings the
+// Scale feature line back and lets AI through for Scale (copy is already written and translated).
+export const isGrowthOsAiFeature = (feature: GrowthOsFeature) =>
+  feature === 'ai';
 
-export const isGrowthOsFeatureComingSoon = (feature: GrowthOsFeature) =>
-  GROWTH_OS_COMING_SOON_FEATURES.includes(feature);
+// Features a customer may see for the current setting.
+export const getGrowthOsVisibleFeatures = (aiEnabled: boolean) =>
+  GROWTH_OS_FEATURES.filter(
+    (feature) => aiEnabled || !isGrowthOsAiFeature(feature),
+  );
 
-export const GROWTH_OS_AI_COMING_SOON_MESSAGE =
-  'AI features are coming soon. They are not available yet.';
+// Neutral refusal while AI is off: names no feature, no plan and no upgrade path.
+export const GROWTH_OS_FEATURE_UNAVAILABLE_MESSAGE =
+  'This feature is not available.';
 
 export const GROWTH_OS_FEATURE_LABELS: Record<GrowthOsFeature, string> = {
   emailCalendarSync: 'Email & calendar sync',
@@ -131,7 +136,7 @@ export const GROWTH_OS_FEATURE_LABELS: Record<GrowthOsFeature, string> = {
   customObjects: 'Custom objects',
   customRoles: 'Custom roles',
   api: 'API & webhooks',
-  ai: 'AI features (coming soon)',
+  ai: 'AI features',
 };
 
 // Lowest plan that unlocks a feature (used in upgrade prompts).

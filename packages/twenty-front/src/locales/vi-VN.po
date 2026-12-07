@@ -2168,9 +2168,9 @@ msgstr "Mức tiêu thụ AI trên tất cả các không gian làm việc."
 msgid "AI consumption over time."
 msgstr "Mức tiêu thụ AI theo thời gian."
 
-#. js-lingui-id: zrMzJy
+#. js-lingui-id: e2k3qY
 #: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "AI features – coming soon"
+msgid "AI features"
 msgstr ""
 
 #. js-lingui-id: jwOWhc

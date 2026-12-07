@@ -2168,9 +2168,9 @@ msgstr "모든 워크스페이스에 걸친 AI 사용량."
 msgid "AI consumption over time."
 msgstr "시간 경과에 따른 AI 사용량."
 
-#. js-lingui-id: zrMzJy
+#. js-lingui-id: e2k3qY
 #: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "AI features – coming soon"
+msgid "AI features"
 msgstr ""
 
 #. js-lingui-id: jwOWhc

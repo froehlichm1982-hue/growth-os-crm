@@ -2168,9 +2168,9 @@ msgstr "צריכת AI בכל סביבות העבודה."
 msgid "AI consumption over time."
 msgstr "צריכת AI לאורך זמן."
 
-#. js-lingui-id: zrMzJy
+#. js-lingui-id: e2k3qY
 #: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "AI features – coming soon"
+msgid "AI features"
 msgstr ""
 
 #. js-lingui-id: jwOWhc

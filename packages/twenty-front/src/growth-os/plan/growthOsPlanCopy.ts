@@ -29,8 +29,11 @@ export const GROWTH_OS_PLAN_COPY: Record<
     highlights: [
       msg`Unlimited users`,
       msg`Everything in Growth`,
-      msg`AI features – coming soon`,
       msg`Higher API rate limits`,
     ],
   },
 };
+
+// Shown on the Scale card only when the server's catalog lists the `ai` feature
+// (GROWTH_OS_AI_ENABLED=true). While AI is off nothing in the app mentions it.
+export const GROWTH_OS_PLAN_AI_HIGHLIGHT: MessageDescriptor = msg`AI features`;

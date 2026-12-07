@@ -2168,10 +2168,10 @@ msgstr "KI-Verbrauch in allen Arbeitsbereichen."
 msgid "AI consumption over time."
 msgstr "KI-Verbrauch im Zeitverlauf."
 
-#. js-lingui-id: zrMzJy
+#. js-lingui-id: e2k3qY
 #: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "AI features – coming soon"
-msgstr "KI-Funktionen – bald verfügbar"
+msgid "AI features"
+msgstr "KI-Funktionen"
 
 #. js-lingui-id: jwOWhc
 #: src/modules/ai/components/RoutingDebugDisplay.tsx

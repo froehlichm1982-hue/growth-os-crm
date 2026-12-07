@@ -18,6 +18,7 @@ export {
   rebrandMessages,
   withGrowthOsRebrand,
   GROWTH_OS_PRICING,
+  GROWTH_OS_PRICING_AI_HIGHLIGHT,
 } from './growth-os-white-label';
 export { interpolateMessagePlaceholders } from './interpolate-message-placeholders';
 export type {

@@ -10,29 +10,44 @@ import { GrowthOsBillingService } from 'src/engine/core-modules/growth-os/growth
 import { GrowthOsEntitlementService } from 'src/engine/core-modules/growth-os/growth-os-entitlement.service';
 import { GrowthOsSampleDataService } from 'src/engine/core-modules/growth-os/growth-os-sample-data.service';
 import {
-  GROWTH_OS_COMING_SOON_FEATURES,
   GROWTH_OS_FEATURE_LABELS,
-  GROWTH_OS_FEATURES,
   GROWTH_OS_GRACE_DAYS,
   GROWTH_OS_PLAN_DEFINITIONS,
   GROWTH_OS_PLANS_ORDER,
   GROWTH_OS_TRIAL_DAYS,
   getGrowthOsLookupKey,
+  getGrowthOsVisibleFeatures,
   isGrowthOsPlan,
+  type GrowthOsFeature,
 } from 'src/engine/core-modules/growth-os/growth-os-plan.constants';
+import { getGrowthOsConfig } from 'src/engine/core-modules/growth-os/growth-os.config';
 import { GrowthOsPlanDTO } from 'src/engine/core-modules/growth-os/dtos/growth-os-plan.dto';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { SettingsPermissionGuard } from 'src/engine/guards/settings-permission.guard';
 import { WorkspaceAuthGuard } from 'src/engine/guards/workspace-auth.guard';
 
-export const buildGrowthOsCatalog = () => ({
+// Only the features a customer may see right now (GROWTH_OS_AI_ENABLED): a hidden feature has
+// no key at all, so neither the app nor an API client learns about it.
+const pickVisibleFeatures = <TValue>(
+  values: Record<GrowthOsFeature, TValue>,
+  aiEnabled: boolean,
+) =>
+  Object.fromEntries(
+    getGrowthOsVisibleFeatures(aiEnabled).map((feature) => [
+      feature,
+      values[feature],
+    ]),
+  ) as Partial<Record<GrowthOsFeature, TValue>>;
+
+export const buildGrowthOsCatalog = (
+  aiEnabled = getGrowthOsConfig().aiEnabled,
+) => ({
   currency: 'EUR',
   taxNote: 'Net prices per user. VAT is calculated at checkout; add your VAT ID there.',
   trialDays: GROWTH_OS_TRIAL_DAYS,
   graceDays: GROWTH_OS_GRACE_DAYS,
-  featureLabels: GROWTH_OS_FEATURE_LABELS,
-  comingSoonFeatures: [...GROWTH_OS_COMING_SOON_FEATURES],
+  featureLabels: pickVisibleFeatures(GROWTH_OS_FEATURE_LABELS, aiEnabled),
   plans: GROWTH_OS_PLANS_ORDER.map((plan) => {
     const definition = GROWTH_OS_PLAN_DEFINITIONS[plan];
 
@@ -49,12 +64,7 @@ export const buildGrowthOsCatalog = () => ({
       maxPipelines: definition.maxPipelines,
       maxCustomFieldsPerObject: definition.maxCustomFieldsPerObject,
       apiRequestsPerMinute: definition.apiRequestsPerMinute,
-      features: Object.fromEntries(
-        GROWTH_OS_FEATURES.map((feature) => [
-          feature,
-          definition.features[feature],
-        ]),
-      ),
+      features: pickVisibleFeatures(definition.features, aiEnabled),
     };
   }),
 });
@@ -85,6 +95,7 @@ export class GrowthOsPlanResolver {
     this.growthOsBillingService.reconcileSoon(workspace.id);
     this.growthOsBillingService.syncContactSoon(workspace.id);
 
+    const { aiEnabled } = getGrowthOsConfig();
     const [entitlement, usage] = await Promise.all([
       this.growthOsEntitlementService.getEntitlement(workspace.id),
       this.growthOsEntitlementService.getUsage(workspace.id),
@@ -110,9 +121,9 @@ export class GrowthOsPlanResolver {
       maxPipelines: entitlement.maxPipelines,
       maxCustomFieldsPerObject: entitlement.maxCustomFieldsPerObject,
       apiRequestsPerMinute: entitlement.apiRequestsPerMinute,
-      aiMonthlyCap: entitlement.aiMonthlyCap,
-      features: entitlement.features,
-      catalog: buildGrowthOsCatalog(),
+      aiMonthlyCap: aiEnabled ? entitlement.aiMonthlyCap : 0,
+      features: pickVisibleFeatures(entitlement.features, aiEnabled),
+      catalog: buildGrowthOsCatalog(aiEnabled),
     };
   }
 

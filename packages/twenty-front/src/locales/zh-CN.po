@@ -2168,9 +2168,9 @@ msgstr "所有工作区的 AI 消耗。"
 msgid "AI consumption over time."
 msgstr "随时间变化的 AI 消耗。"
 
-#. js-lingui-id: zrMzJy
+#. js-lingui-id: e2k3qY
 #: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "AI features – coming soon"
+msgid "AI features"
 msgstr ""
 
 #. js-lingui-id: jwOWhc

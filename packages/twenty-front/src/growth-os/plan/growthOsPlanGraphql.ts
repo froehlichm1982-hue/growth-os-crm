@@ -83,7 +83,6 @@ export type GrowthOsPlanData = {
     trialDays: number;
     graceDays: number;
     featureLabels: Record<string, string>;
-    comingSoonFeatures?: string[];
     plans: Array<{
       plan: GrowthOsPlanName;
       label: string;

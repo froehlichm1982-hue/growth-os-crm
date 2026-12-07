@@ -2168,9 +2168,9 @@ msgstr "Consum d'IA a tots els espais de treball."
 msgid "AI consumption over time."
 msgstr "Consum d'IA al llarg del temps."
 
-#. js-lingui-id: zrMzJy
+#. js-lingui-id: e2k3qY
 #: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "AI features – coming soon"
+msgid "AI features"
 msgstr ""
 
 #. js-lingui-id: jwOWhc

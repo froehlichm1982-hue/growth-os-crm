@@ -215,9 +215,12 @@ export const GROWTH_OS_PRICING = {
       highlights: [
         'Unlimited users',
         'Everything in Growth',
-        'AI features – coming soon',
         'Higher API rate limits',
       ],
     },
   ],
 } as const;
+
+// Extra Scale line, shown only when the CRM server runs with GROWTH_OS_AI_ENABLED=true
+// (the server's plan catalog then lists the `ai` feature). Never shown while AI is off.
+export const GROWTH_OS_PRICING_AI_HIGHLIGHT = 'AI features';

@@ -4,7 +4,10 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { t } from '@lingui/core/macro';
 import { i18n } from '@lingui/core';
-import { GROWTH_OS_PLAN_COPY } from '~/growth-os/plan/growthOsPlanCopy';
+import {
+  GROWTH_OS_PLAN_AI_HIGHLIGHT,
+  GROWTH_OS_PLAN_COPY,
+} from '~/growth-os/plan/growthOsPlanCopy';
 import { GrowthOsCancelPlanModal } from '~/growth-os/plan/GrowthOsCancelPlanModal';
 import { GrowthOsSeatsStepper } from '~/growth-os/plan/GrowthOsSeatsStepper';
 import { SettingsPath } from 'twenty-shared/types';
@@ -265,6 +268,9 @@ export const GrowthOsPlanPage = () => {
     }
   };
 
+  // The server lists `ai` only with GROWTH_OS_AI_ENABLED=true.
+  const isAiListed = plan?.catalog.featureLabels.ai !== undefined;
+
   const isPaying =
     plan?.status === 'active' ||
     plan?.status === 'past_due' ||
@@ -503,6 +509,11 @@ export const GrowthOsPlanPage = () => {
                     {GROWTH_OS_PLAN_COPY[entry.plan].highlights.map((highlight) => (
                       <li key={highlight.id}>{i18n._(highlight)}</li>
                     ))}
+                    {isAiListed &&
+                      plan?.catalog.plans.find((catalogPlan) => catalogPlan.plan === entry.plan)
+                        ?.features.ai === true && (
+                        <li key="ai">{i18n._(GROWTH_OS_PLAN_AI_HIGHLIGHT)}</li>
+                      )}
                   </StyledList>
                   <Button
                     fullWidth

@@ -94,6 +94,8 @@ export const getGrowthOsConfig = () => ({
       ? Number(env('GROWTH_OS_AI_MONTHLY_CAP'))
       : GROWTH_OS_DEFAULT_AI_MONTHLY_CAP,
   entitlementsDisabled: env('GROWTH_OS_ENTITLEMENTS_DISABLED') === 'true',
+  // Off until AI is actually offered: no AI anywhere in the UI or catalog, AI requests refused.
+  aiEnabled: env('GROWTH_OS_AI_ENABLED') === 'true',
   // Real-service test runs only (BILLING-TEST-RUN.md): ask growth-os-billing to put NEW accounts on a Stripe test clock.
   // The service ignores it unless it runs in test mode with ALLOW_TEST_CLOCK_API=true. Unset in production.
   billingTestClock: env('GROWTH_OS_BILLING_TEST_CLOCK') === 'true',

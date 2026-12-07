@@ -2163,10 +2163,10 @@ msgstr "AI consumption across all workspaces."
 msgid "AI consumption over time."
 msgstr "AI consumption over time."
 
-#. js-lingui-id: zrMzJy
+#. js-lingui-id: e2k3qY
 #: src/growth-os/plan/growthOsPlanCopy.ts
-msgid "AI features – coming soon"
-msgstr "AI features – coming soon"
+msgid "AI features"
+msgstr "AI features"
 
 #. js-lingui-id: jwOWhc
 #: src/modules/ai/components/RoutingDebugDisplay.tsx

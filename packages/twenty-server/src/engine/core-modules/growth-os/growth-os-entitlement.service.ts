@@ -7,10 +7,10 @@ import { DataSource } from 'typeorm';
 import { GrowthOsBillingClient } from 'src/engine/core-modules/growth-os/growth-os-billing.client';
 import { getGrowthOsConfig } from 'src/engine/core-modules/growth-os/growth-os.config';
 import {
-  GROWTH_OS_AI_COMING_SOON_MESSAGE,
   GROWTH_OS_FEATURE_LABELS,
   GROWTH_OS_FEATURE_MIN_PLAN,
-  isGrowthOsFeatureComingSoon,
+  GROWTH_OS_FEATURE_UNAVAILABLE_MESSAGE,
+  isGrowthOsAiFeature,
   GROWTH_OS_PLAN_DEFINITIONS,
   type GrowthOsBillingInterval,
   type GrowthOsBillingStatus,
@@ -259,11 +259,11 @@ export class GrowthOsEntitlementService implements OnModuleInit {
   async assertFeature(workspaceId: string, feature: GrowthOsFeature) {
     if (this.isDisabled()) return;
 
-    // Coming soon: no plan unlocks it yet, and the answer carries no upgrade hint.
-    if (isGrowthOsFeatureComingSoon(feature)) {
+    // AI off (GROWTH_OS_AI_ENABLED unset/false): refused on every plan, no upgrade hint.
+    if (isGrowthOsAiFeature(feature) && !getGrowthOsConfig().aiEnabled) {
       throw new GrowthOsPlanLimitException(
-        GROWTH_OS_AI_COMING_SOON_MESSAGE,
-        'aiComingSoon',
+        GROWTH_OS_FEATURE_UNAVAILABLE_MESSAGE,
+        'featureUnavailable',
       );
     }
 
