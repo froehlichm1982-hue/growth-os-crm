@@ -20,6 +20,7 @@ mode() { stat -c '%a' "$1" 2>/dev/null; }
 
 # privacy and phone-home
 [ "$(val TELEMETRY_ENABLED "$ENV_FILE")" = "false" ] && ok "TELEMETRY_ENABLED=false" || fail "TELEMETRY_ENABLED must be exactly false (is '$(val TELEMETRY_ENABLED "$ENV_FILE")')"
+[ "$(val MARKETPLACE_CATALOG_SYNC_CRON_ENABLED "$ENV_FILE")" = "false" ] && ok "MARKETPLACE_CATALOG_SYNC_CRON_ENABLED=false" || fail "MARKETPLACE_CATALOG_SYNC_CRON_ENABLED must be exactly false (no npm registry calls; is '$(val MARKETPLACE_CATALOG_SYNC_CRON_ENABLED "$ENV_FILE")')"
 [ "$(val ANALYTICS_ENABLED "$ENV_FILE")" = "false" ] && ok "ANALYTICS_ENABLED=false" || fail "ANALYTICS_ENABLED must be false"
 for k in SENTRY_DSN SENTRY_FRONT_DSN CLICKHOUSE_URL OPENAI_API_KEY ANTHROPIC_API_KEY GOOGLE_API_KEY XAI_API_KEY GROQ_API_KEY MISTRAL_API_KEY AI_PROVIDERS ENTERPRISE_KEY ENTERPRISE_VALIDITY_TOKEN RESEND_API_KEY; do
   if [ -n "$(val "$k" "$ENV_FILE")$(val "$k" "$SECRETS_FILE")" ]; then fail "$k must be unset (Sentry, analytics, AI and enterprise stay off)"; fi
