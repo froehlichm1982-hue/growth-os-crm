@@ -35,6 +35,7 @@ Two files in `deploy/` (copy the examples, never commit the filled ones): `crm.e
 | `SENTRY_DSN`, `SENTRY_FRONT_DSN`, `SENTRY_ENVIRONMENT`, `CLICKHOUSE_URL` | unset | Sentry and analytics off |
 | `EXCEPTION_HANDLER_DRIVER`, `SUPPORT_DRIVER` | `console`, `none` | |
 | `GROWTH_OS_AI_ENABLED` | `false` (or unset) | AI is not offered and **not mentioned anywhere**: no AI line on plan cards, plan page, feature lists, the plan catalog or the `growthOsPlan` answer (`features` has no `ai` key, `aiMonthlyCap` 0), no "coming soon"; every AI request is refused on every plan ("This feature is not available.", limit `featureUnavailable`). Only exactly `true` (later, when AI ships, Markus' decision) brings back the Scale line (EN "AI features", DE "KI-Funktionen", already translated) and lets AI through on Scale. Scale itself stays buyable |
+| `GROWTH_OS_SERVER_ADMIN_EMAILS` | empty | Nobody becomes server admin by signing up (upstream made the first sign-up of an instance server admin: Admin Panel + impersonation for a customer). A listed email gets it only while no server admin exists. **Check the live DB once** (rc3, see §10) |
 | AI keys: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, `AI_PROVIDERS` | unset | AI off (see `GROWTH_OS_AI_ENABLED`; `GROWTH-OS-BILLING.md`) |
 | `ENTERPRISE_KEY`, `ENTERPRISE_VALIDITY_TOKEN` | unset | no upstream licence |
 | `ALLOW_REQUESTS_TO_TWENTY_ICONS` | `false` | no third-party logo lookups |
@@ -181,6 +182,7 @@ RC head: see `git rev-parse release-candidate-1` (on GitHub up to `229ff0f24c4`;
 - OK to push (§7), to merge PR #1, #2 and the billing PR, and to run the human test.
 
 **Needs OS Lead**
+- **rc3: server-admin check on the live DB (read-only first).** Upstream Twenty made the first user who signed up on an instance a server admin (`canImpersonate`, `canAccessFullAdminPanel`); rc1/rc2 had that too, so the first customer on `go.crm.` may have the Admin Panel. Check: `SELECT email, "canImpersonate", "canAccessFullAdminPanel" FROM core."user" WHERE "canImpersonate" OR "canAccessFullAdminPanel";`. If a customer is listed (and Markus agrees): `UPDATE core."user" SET "canImpersonate" = false, "canAccessFullAdminPanel" = false WHERE email = '<customer email>';`. rc3 never grants it on sign-up again (`GROWTH_OS_SERVER_ADMIN_EMAILS`, default empty).
 - The CX33 resize (the release waits for it), docker compose v2, `/opt/growth-os-crm/`, the portal checks and baselines, the Caddy change (and the union ask, which is required: the portal block uses `on_demand`), the healthcheck URLs and the extra backup cron entry per `CUTOVER-PLAN.md`; port 3110 is free.
 - The module secret as a 600 file (owner uid 1000), `crm.secrets.env`.
 - Billing service: webhook registered once, return hosts, lookup keys, mail templates (`trial_started`, payment failed, reminders, cancellation, invoice, receipt), retry/replay of undelivered pushes, test-clock helper for `human-tests/crm.md`.

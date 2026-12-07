@@ -44,6 +44,17 @@ Prices/copy are single-sourced in `packages/twenty-shared/src/i18n/growth-os-whi
   * exactly `true` (later): the catalog lists `ai` (label "AI features"), the Scale card shows the line "AI features"
     (DE "KI-Funktionen", already translated), and AI requests go through on Scale (cap below); Starter and Growth get the
     normal "included in Scale" answer.
+  * rc3: the **upstream Twenty AI** is hidden with the same switch (one server rule, sent to the front end as client-config
+    `isAiEnabled`). Off: the server withholds the `AI` and `AI_SETTINGS` permission flags from every user, role and API
+    key, so every upstream AI resolver (agent chat, agents, skills, agent runs/turns, AI usage stats, workspace setup
+    chat) and `/rest/ai` answers a neutral NOT_FOUND "This feature is not available." (also during workspace creation);
+    `/mcp` and `/.well-known/mcp/server-card.json` answer 404 and `/.well-known/api-catalog` lists no MCP; the workflow
+    AI step is refused; client-config announces no AI models and no onboarding AI chat. The UI shows none of it: no AI
+    sidebar mode, no Settings > AI (the route redirects), no Ask AI / previous AI chats / "Go to AI settings" commands
+    or list header button, no `@` hotkey, `/chat` is the 404 page, Settings > "APIs & Webhooks" without the MCP tab,
+    no AI step in workflows, no AI toggles in roles, no AI usage link, no "AI tool" logic-function trigger. API keys and
+    webhooks work as before. Exactly `true` brings back upstream behaviour (note: the upstream AI resolvers are
+    permission-gated, not plan-gated; the Scale-only cap applies to the Growth OS AI entitlement).
   * Scale itself stays buyable (€39) either way. The entitlement (`features.ai` on Scale) and the cap stay in the code.
 * AI cap (for the launch) = per workspace per calendar month (`GROWTH_OS_AI_MONTHLY_CAP`, or
   `aiMonthlyCap` in the event).
