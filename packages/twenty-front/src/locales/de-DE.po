@@ -372,7 +372,7 @@ msgstr "{0} Tokens/s"
 #. placeholder {0}: GROWTH_OS_PLAN_LABELS[plan.effectivePlan]
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 msgid "{0} trial"
-msgstr "{0} testen"
+msgstr "{0}-Testphase"
 
 #. js-lingui-id: nZUq+6
 #. placeholder {0}: formatNumber(counts.globallyUnsubscribed)
@@ -414,7 +414,7 @@ msgstr "{0} Arbeitsbereichsmitglieder"
 #. placeholder {0}: GROWTH_OS_PRICING.trialDays
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 msgid "{0}-day Growth trial, no card required. After the trial, unpaid workspaces keep Starter limits for 7 days and then become read-only; data is never deleted automatically and can always be exported. Billed by ScalePoint Ventures Oy."
-msgstr "{0} Tage Growth testen, ohne Karte. Nach dem Test behalten unbezahlte Arbeitsbereiche 7 Tage lang die Starter-Limits und werden dann schreibgeschützt; Daten werden nie automatisch gelöscht und lassen sich jederzeit exportieren. Abrechnung durch ScalePoint Ventures Oy."
+msgstr "{0} Tage Growth-Testphase, ohne Karte. Nach der Testphase behalten unbezahlte Arbeitsbereiche 7 Tage lang die Starter-Limits und werden dann schreibgeschützt; Daten werden nie automatisch gelöscht und lassen sich jederzeit exportieren. Abrechnung durch ScalePoint Ventures Oy."
 
 #. js-lingui-id: kofqAN
 #. placeholder {0}: selectedResolvedTier.label
@@ -644,12 +644,12 @@ msgstr "Tarif {label} · Abrechnung ab {0}"
 #. placeholder {0}: plan.trialDaysLeft ?? 0
 #: src/growth-os/plan/useGrowthOsPlan.ts
 msgid "{label} trial · {0} days left"
-msgstr "{label} testen · noch {0} Tage"
+msgstr "{label}-Testphase · noch {0} Tage"
 
 #. js-lingui-id: qApe4M
 #: src/growth-os/plan/useGrowthOsPlan.ts
 msgid "{label} trial · 1 day left"
-msgstr "{label} testen · noch 1 Tag"
+msgstr "{label}-Testphase · noch 1 Tag"
 
 #. js-lingui-id: 1DrH/j
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -879,7 +879,7 @@ msgstr "{workspaceMemberName} wird von folgender Rolle abgezogen:"
 #. js-lingui-id: EkpgDD
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 msgid "/ user / month"
-msgstr "/ Nutzer / Monat"
+msgstr "/ Benutzer / Monat"
 
 #. js-lingui-id: h5WHNQ
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
@@ -2772,6 +2772,13 @@ msgstr "API-Anfrage"
 msgid "API values"
 msgstr "API-Werte"
 
+#. js-lingui-id: ZZAOwb
+#: src/growth-os/ai/growthOsAiGate.ts
+#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/pages/settings/api-webhooks/SettingsApiWebhooks.tsx
+msgid "APIs & Webhooks"
+msgstr "APIs & Webhooks"
+
 #. js-lingui-id: 0UMxlw
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
 msgid "Apostrophe and dot"
@@ -4493,7 +4500,7 @@ msgstr "Hier klicken"
 #. js-lingui-id: HevGC0
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "Click on \"Add Field\" below to add the first input to your form. The form will pop up on the user's screen when the workflow is launched from a manual trigger. For other types of triggers, it will be displayed in the Workflow run record page."
-msgstr "Klick unten auf \"Feld hinzufügen\", um das erste Eingabefeld zu deinem Formular hinzuzufügen. Das Formular wird auf dem Bildschirm des Nutzers angezeigt, wenn der Workflow über einen manuellen Auslöser gestartet wird. Bei anderen Trigger-Typen wird es auf der Workflow-Laufdatensatzseite angezeigt."
+msgstr "Klick unten auf \"Feld hinzufügen\", um das erste Eingabefeld zu deinem Formular hinzuzufügen. Das Formular wird auf dem Bildschirm des Benutzers angezeigt, wenn der Workflow über einen manuellen Auslöser gestartet wird. Bei anderen Trigger-Typen wird es auf der Workflow-Laufdatensatzseite angezeigt."
 
 #. js-lingui-id: RFmRvm
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowOutputSchemaBuilder.tsx
@@ -8898,12 +8905,12 @@ msgstr "Erwarteter Antwort-Body"
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Experience"
-msgstr "Erfahrung"
+msgstr "Darstellung"
 
 #. js-lingui-id: 8TiwZn
 #: src/utils/title-utils.ts
 msgid "Experience - Settings"
-msgstr "Erfahrung - Einstellungen"
+msgstr "Darstellung - Einstellungen"
 
 #. js-lingui-id: LxRNPw
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
@@ -10214,6 +10221,11 @@ msgstr "Globale Suche"
 #: src/pages/not-found/NotFound.tsx
 msgid "Go back"
 msgstr "Zurück"
+
+#. js-lingui-id: 7KXu6m
+#: src/growth-os/ai/growthOsAiGate.ts
+msgid "Go to APIs & Webhooks settings"
+msgstr "Zu den Einstellungen für APIs & Webhooks gehen"
 
 #. js-lingui-id: y0SPQU
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.ts
@@ -12907,7 +12919,6 @@ msgstr "MCP"
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/api-webhooks/SettingsApiWebhooks.tsx
-#: src/pages/settings/api-webhooks/SettingsApiWebhooks.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 #: src/pages/settings/developers/playground/SettingsGraphQLPlayground.tsx
@@ -13522,7 +13533,7 @@ msgstr "Benötigt ein Auswahlfeld"
 #. js-lingui-id: bWT/dC
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 msgid "Net prices per user and month. VAT is added at checkout, where you can enter your VAT ID. Yearly billing = 2 months free."
-msgstr "Nettopreise pro Nutzer und Monat. Die USt. kommt beim Bezahlen dazu, dort kannst du auch deine USt-IdNr. eingeben. Jährliche Abrechnung = 2 Monate gratis."
+msgstr "Nettopreise pro Benutzer und Monat. Die USt. kommt beim Bezahlen dazu, dort kannst du auch deine USt-IdNr. eingeben. Jährliche Abrechnung = 2 Monate gratis."
 
 #. js-lingui-id: wW3b68
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/WorkflowRunStepLogsHttpRequestDetail.tsx
@@ -16087,6 +16098,7 @@ msgstr "Plan"
 #. js-lingui-id: 6bnoVc
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
+#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 msgid "Plan & Billing"
 msgstr "Tarif & Abrechnung"
 
@@ -20532,6 +20544,7 @@ msgid "Theme"
 msgstr "Thema"
 
 #. js-lingui-id: Wn862P
+#: src/modules/command-menu/components/CommandMenuItem.tsx
 #: src/modules/keyboard-shortcut-menu/components/KeyboardShortcutMenuItem.tsx
 msgid "then"
 msgstr "dann"
@@ -21855,12 +21868,12 @@ msgstr "Unbegrenzte Pipelines, API & Webhooks"
 #. js-lingui-id: 1B5tzk
 #: src/growth-os/plan/growthOsPlanCopy.ts
 msgid "Unlimited users"
-msgstr "Unbegrenzte Nutzer"
+msgstr "Unbegrenzte Benutzer"
 
 #. js-lingui-id: AVFKL1
 #: src/growth-os/plan/growthOsPlanCopy.ts
 msgid "Unlimited users and higher API limits."
-msgstr "Unbegrenzte Nutzer und höhere API-Limits."
+msgstr "Unbegrenzte Benutzer und höhere API-Limits."
 
 #. js-lingui-id: WDcQq9
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -22038,12 +22051,12 @@ msgstr "Nicht verwendete Credits werden übertragen, bis zu 2× der Credits dein
 #. js-lingui-id: auWkD3
 #: src/growth-os/plan/growthOsPlanCopy.ts
 msgid "Up to 25 users"
-msgstr "Bis zu 25 Nutzer"
+msgstr "Bis zu 25 Benutzer"
 
 #. js-lingui-id: vcWNwf
 #: src/growth-os/plan/growthOsPlanCopy.ts
 msgid "Up to 3 users"
-msgstr "Bis zu 3 Nutzer"
+msgstr "Bis zu 3 Benutzer"
 
 #. js-lingui-id: j5CWO4
 #: src/modules/settings/admin-panel/utils/getUpgradeHealthStatusBadge.ts
@@ -23758,7 +23771,7 @@ msgstr "Du darfst keine Datensätze für dieses Objekt erstellen"
 #. placeholder {0}: formatGrowthOsDate(plan.trialEndsAt)
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 msgid "You are trying every Growth feature free until {0}. No card needed. Pick a plan before then to keep email sync, workflows and more than 3 users."
-msgstr "Du testest alle Growth-Funktionen kostenlos bis {0}. Keine Karte nötig. Wähle vorher einen Tarif, um E-Mail-Sync, Workflows und mehr als 3 Nutzer zu behalten."
+msgstr "Du testest alle Growth-Funktionen kostenlos bis {0}. Keine Karte nötig. Wähle vorher einen Tarif, um E-Mail-Sync, Workflows und mehr als 3 Benutzer zu behalten."
 
 #. js-lingui-id: iibZbD
 #: src/pages/settings/applications/tabs/SettingsApplicationsDeveloperTab.tsx
@@ -23884,7 +23897,7 @@ msgstr "Auf deinen anderen Geräten wirst du abgemeldet."
 #. js-lingui-id: Cl+hUj
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
 msgid "You're about to change your workspace subdomain. This action will log out all users."
-msgstr "Du bist dabei, dein Workspace-Subdomain zu ändern. Dadurch werden alle Nutzer ausgeloggt."
+msgstr "Du bist dabei, die Subdomain deines Arbeitsbereichs zu ändern. Dadurch werden alle Benutzer abgemeldet."
 
 #. js-lingui-id: hKTFzG
 #: src/pages/auth/SignInUp.tsx

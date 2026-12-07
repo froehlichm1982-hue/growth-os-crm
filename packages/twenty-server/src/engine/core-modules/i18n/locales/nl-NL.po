@@ -9808,6 +9808,11 @@ msgstr "Tekstdocument"
 msgid "Text response format should not have a schema"
 msgstr "Het tekst-antwoordformaat mag geen schema hebben"
 
+#. js-lingui-id: reAx0L
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "That email and password don’t match."
+msgstr ""
+
 #. js-lingui-id: Ze27Ic
 #: src/engine/core-modules/growth-os/password/growth-os-sign-in-lockout.service.ts
 msgid "That email and password don’t match. After {remaining} more attempts we’ll pause sign-in for 15 minutes."
@@ -11460,7 +11465,6 @@ msgstr "Tijdzone van de gebruiker"
 
 #. js-lingui-id: VkcC68
 #: src/engine/core-modules/auth/services/auth.service.ts
-#: src/engine/core-modules/auth/services/auth.service.ts
 msgid "User was not created with email/password"
 msgstr "Gebruiker is niet aangemaakt met e-mail/wachtwoord"
 
@@ -12674,11 +12678,6 @@ msgstr "Onjuiste bestandsextensie."
 #. js-lingui-id: fV2Bu6
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
 msgid "Wrong password"
-msgstr "Verkeerd wachtwoord."
-
-#. js-lingui-id: RksBK0
-#: src/engine/core-modules/auth/services/auth.service.ts
-msgid "Wrong password."
 msgstr "Verkeerd wachtwoord."
 
 #. js-lingui-id: a7ym1l

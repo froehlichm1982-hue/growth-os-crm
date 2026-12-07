@@ -2772,6 +2772,13 @@ msgstr "Requête API"
 msgid "API values"
 msgstr "Valeurs API"
 
+#. js-lingui-id: ZZAOwb
+#: src/growth-os/ai/growthOsAiGate.ts
+#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/pages/settings/api-webhooks/SettingsApiWebhooks.tsx
+msgid "APIs & Webhooks"
+msgstr ""
+
 #. js-lingui-id: 0UMxlw
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
 msgid "Apostrophe and dot"
@@ -10215,6 +10222,11 @@ msgstr "Recherche globale"
 msgid "Go back"
 msgstr "Retour"
 
+#. js-lingui-id: 7KXu6m
+#: src/growth-os/ai/growthOsAiGate.ts
+msgid "Go to APIs & Webhooks settings"
+msgstr ""
+
 #. js-lingui-id: y0SPQU
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.ts
 msgid "Go to billing"
@@ -12906,7 +12918,6 @@ msgstr "MCP"
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-#: src/pages/settings/api-webhooks/SettingsApiWebhooks.tsx
 #: src/pages/settings/api-webhooks/SettingsApiWebhooks.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
@@ -16087,6 +16098,7 @@ msgstr "Plan"
 #. js-lingui-id: 6bnoVc
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
+#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 msgid "Plan & Billing"
 msgstr ""
 
@@ -20532,6 +20544,7 @@ msgid "Theme"
 msgstr "Thème"
 
 #. js-lingui-id: Wn862P
+#: src/modules/command-menu/components/CommandMenuItem.tsx
 #: src/modules/keyboard-shortcut-menu/components/KeyboardShortcutMenuItem.tsx
 msgid "then"
 msgstr "puis"

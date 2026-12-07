@@ -1557,7 +1557,7 @@ msgstr "Mit dem Kontakt verbundene Kalenderereignisse"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calendar events tied to the opportunity"
-msgstr "Mit der Opportunity verbundene Kalenderereignisse"
+msgstr "Mit der Verkaufschance verbundene Kalenderereignisse"
 
 #. js-lingui-id: Sn4xhy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-calendar-fields.util.ts
@@ -1714,7 +1714,7 @@ msgstr "Keine Verbindung zu {connectFieldName}. Kein eindeutiger Eintrag mit dem
 #. js-lingui-id: 2oVE+z
 #: src/engine/guards/impersonate-permission.guard.ts
 msgid "Can't impersonate user via api key"
-msgstr "Nutzer kann nicht über API-Schlüssel imitiert werden"
+msgstr "Benutzer kann nicht über API-Schlüssel imitiert werden"
 
 #. js-lingui-id: PpmWQv
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2490,7 +2490,7 @@ msgstr "Datei-Upload erstellen"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Create new {objectLabelSingular}"
-msgstr "Neues {objectLabelSingular} erstellen"
+msgstr "{objectLabelSingular} neu anlegen"
 
 #. js-lingui-id: fyryIW
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -3642,7 +3642,7 @@ msgstr "Es wird erwartet, dass die gleichen Einschränkungsfelder konsistent üb
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Experience"
-msgstr "Erfahrung"
+msgstr "Darstellung"
 
 #. js-lingui-id: PCGpYB
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4453,7 +4453,7 @@ msgstr "Zu den Kontoeinstellungen gehen"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Go to Admin Panel Settings"
-msgstr "Zu den Admin-Panel-Einstellungen gehen"
+msgstr "Zum Admin-Bereich gehen"
 
 #. js-lingui-id: iLqs3S
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4471,7 +4471,7 @@ msgstr "Zu den Apps-Einstellungen gehen"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Go to Billing Settings"
-msgstr "Zu den Abrechnungseinstellungen gehen"
+msgstr "Zu Tarif & Abrechnung gehen"
 
 #. js-lingui-id: BKhayt
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4507,7 +4507,7 @@ msgstr "Zu den E-Mail-Einstellungen gehen"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Go to Experience Settings"
-msgstr "Zu den Experience-Einstellungen gehen"
+msgstr "Zu den Darstellungs-Einstellungen gehen"
 
 #. js-lingui-id: gfZlPy
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4519,7 +4519,7 @@ msgstr "Zu den allgemeinen Einstellungen gehen"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Go to MCP & APIs Settings"
-msgstr "Zu den MCP & APIs-Einstellungen gehen"
+msgstr "Zu den Einstellungen für MCP & APIs gehen"
 
 #. js-lingui-id: vPl+B/
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6037,7 +6037,7 @@ msgstr "Liste nicht gefunden."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "List of opportunities for which that person is the point of contact"
-msgstr "Liste der Opportunities, für die diese Person der Ansprechpartner ist"
+msgstr "Liste der Verkaufschancen, für die diese Person der Ansprechpartner ist"
 
 #. js-lingui-id: Lgr7Gd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-list-standard-flat-field-metadata.util.ts
@@ -6546,7 +6546,7 @@ msgstr "Mit dem Kontakt verbundene Nachrichten-Threads"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Message threads tied to the opportunity"
-msgstr "Mit der Opportunity verbundene Nachrichten-Threads"
+msgstr "Mit der Verkaufschance verbundene Nachrichten-Threads"
 
 #. js-lingui-id: S6Ztef
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -6754,13 +6754,13 @@ msgstr "In der App navigieren"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Navigate to next {objectLabelSingular}"
-msgstr "Zum nächsten {objectLabelSingular} navigieren"
+msgstr "Nächster Eintrag ({objectLabelSingular})"
 
 #. js-lingui-id: GjtAeJ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Navigate to previous {objectLabelSingular}"
-msgstr "Zum vorherigen {objectLabelSingular} navigieren"
+msgstr "Vorheriger Eintrag ({objectLabelSingular})"
 
 #. js-lingui-id: RJyaoR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -6824,7 +6824,7 @@ msgstr "Neu"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "New {objectLabelSingular}"
-msgstr "Neue {objectLabelSingular}"
+msgstr "{objectLabelSingular} anlegen"
 
 #. js-lingui-id: YT3d3p
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -7070,7 +7070,7 @@ msgstr "Mit dem Kontakt verbundene Notizen"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Notes tied to the opportunity"
-msgstr "Mit der Opportunity verbundene Notizen"
+msgstr "Mit der Verkaufschance verbundene Notizen"
 
 #. js-lingui-id: swFcOd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-note-target-standard-flat-field-metadata.util.ts
@@ -7400,37 +7400,37 @@ msgstr "Operand \"{rawOperand}\" eines Diagrammfilters des Widgets \"{widgetTitl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Opportunities"
-msgstr "Opportunities"
+msgstr "Verkaufschancen"
 
 #. js-lingui-id: aflzUo
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Opportunities"
-msgstr "Opportunities"
+msgstr "Verkaufschancen"
 
 #. js-lingui-id: WV1dio
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Opportunities"
-msgstr "Opportunities"
+msgstr "Verkaufschancen"
 
 #. js-lingui-id: vo/CmK
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Opportunities by Owner"
-msgstr "Opportunities nach Inhaber"
+msgstr "Verkaufschancen nach Inhaber"
 
 #. js-lingui-id: x31eoV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Opportunities linked to the company."
-msgstr "Mit dem Unternehmen verbundene Opportunities."
+msgstr "Mit dem Unternehmen verbundene Verkaufschancen."
 
 #. js-lingui-id: I77mP4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Opportunities owned by the workspace member"
-msgstr "Opportunities, die dem Arbeitsbereichsmitglied gehören"
+msgstr "Verkaufschancen, die dem Arbeitsbereichsmitglied gehören"
 
 #. js-lingui-id: JpA/cO
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
@@ -7440,55 +7440,55 @@ msgstr "Opportunities, die dem Arbeitsbereichsmitglied gehören"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Opportunity"
-msgstr "Opportunity"
+msgstr "Verkaufschance"
 
 #. js-lingui-id: 98euLh
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Opportunity"
-msgstr "Opportunity"
+msgstr "Verkaufschance"
 
 #. js-lingui-id: yEL+R4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Opportunity amount"
-msgstr "Opportunity-Betrag"
+msgstr "Betrag der Verkaufschance"
 
 #. js-lingui-id: 0zQFQ1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Opportunity close date"
-msgstr "Abschlussdatum der Opportunity"
+msgstr "Abschlussdatum der Verkaufschance"
 
 #. js-lingui-id: bm66XQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Opportunity company"
-msgstr "Opportunity-Unternehmen"
+msgstr "Unternehmen der Verkaufschance"
 
 #. js-lingui-id: 3rJRbD
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Opportunity owner"
-msgstr "Opportunity-Inhaber"
+msgstr "Inhaber der Verkaufschance"
 
 #. js-lingui-id: vqM7BR
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Opportunity point of contact"
-msgstr "Ansprechpartner der Opportunity"
+msgstr "Ansprechpartner der Verkaufschance"
 
 #. js-lingui-id: ATrBjm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Opportunity record position"
-msgstr "Opportunity-Datensatzposition"
+msgstr "Datensatzposition der Verkaufschance"
 
 #. js-lingui-id: GvmK2O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Opportunity stage"
-msgstr "Opportunity-Phase"
+msgstr "Phase der Verkaufschance"
 
 #. js-lingui-id: 2mFkfl
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
@@ -7595,7 +7595,7 @@ msgstr "Ausgabefeldnamen dürfen nur Buchstaben, Zahlen, Unterstriche, Punkte od
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Owned opportunities"
-msgstr "Eigene Opportunities"
+msgstr "Eigene Verkaufschancen"
 
 #. js-lingui-id: l/RVZK
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
@@ -9727,7 +9727,7 @@ msgstr "Mit dem Kontakt verbundene Aufgaben"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tasks tied to the opportunity"
-msgstr "Mit der Opportunity verbundene Aufgaben"
+msgstr "Mit der Verkaufschance verbundene Aufgaben"
 
 #. js-lingui-id: LElbiP
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-target-standard-flat-field-metadata.util.ts
@@ -9807,6 +9807,11 @@ msgstr "Textdokument"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-response-format.util.ts
 msgid "Text response format should not have a schema"
 msgstr "Das Text-Antwortformat sollte kein Schema haben"
+
+#. js-lingui-id: reAx0L
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "That email and password don’t match."
+msgstr "E-Mail-Adresse und Passwort passen nicht zusammen."
 
 #. js-lingui-id: Ze27Ic
 #: src/engine/core-modules/growth-os/password/growth-os-sign-in-lockout.service.ts
@@ -10115,7 +10120,7 @@ msgstr "Das Objekt, für das du Berechtigungen setzen möchtest, konnte nicht ge
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The opportunity name"
-msgstr "Der Name der Opportunity"
+msgstr "Der Name der Verkaufschance"
 
 #. js-lingui-id: D/w+3o
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -10902,7 +10907,7 @@ msgstr "Mit der Notiz verknüpfte Zeitachsen-Aktivitäten."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Timeline Activities linked to the opportunity."
-msgstr "Mit der Opportunity verknüpfte Zeitachsen-Aktivitäten."
+msgstr "Mit der Verkaufschance verknüpfte Zeitachsen-Aktivitäten."
 
 #. js-lingui-id: XXuJwA
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -11459,7 +11464,6 @@ msgid "User time zone"
 msgstr "Benutzerzeitzone"
 
 #. js-lingui-id: VkcC68
-#: src/engine/core-modules/auth/services/auth.service.ts
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "User was not created with email/password"
 msgstr "Benutzer wurde nicht mit E-Mail/Passwort erstellt"
@@ -12675,11 +12679,6 @@ msgstr "Falsche Dateierweiterung."
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
 msgid "Wrong password"
 msgstr "Falsches Passwort"
-
-#. js-lingui-id: RksBK0
-#: src/engine/core-modules/auth/services/auth.service.ts
-msgid "Wrong password."
-msgstr "Falsches Passwort."
 
 #. js-lingui-id: a7ym1l
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts

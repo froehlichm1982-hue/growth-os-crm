@@ -9808,6 +9808,11 @@ msgstr "Tekstiasiakirja"
 msgid "Text response format should not have a schema"
 msgstr "Tekstivastausmuodossa ei tulisi olla skeemaa"
 
+#. js-lingui-id: reAx0L
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "That email and password don’t match."
+msgstr ""
+
 #. js-lingui-id: Ze27Ic
 #: src/engine/core-modules/growth-os/password/growth-os-sign-in-lockout.service.ts
 msgid "That email and password don’t match. After {remaining} more attempts we’ll pause sign-in for 15 minutes."
@@ -11460,7 +11465,6 @@ msgstr "Käyttäjän aikavyöhyke"
 
 #. js-lingui-id: VkcC68
 #: src/engine/core-modules/auth/services/auth.service.ts
-#: src/engine/core-modules/auth/services/auth.service.ts
 msgid "User was not created with email/password"
 msgstr "Käyttäjää ei luotu sähköpostilla/salasanalla"
 
@@ -12675,11 +12679,6 @@ msgstr "Tiedostolla on väärä tiedostopääte."
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
 msgid "Wrong password"
 msgstr "Väärä salasana"
-
-#. js-lingui-id: RksBK0
-#: src/engine/core-modules/auth/services/auth.service.ts
-msgid "Wrong password."
-msgstr "Väärä salasana."
 
 #. js-lingui-id: a7ym1l
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
