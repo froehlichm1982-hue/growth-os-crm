@@ -41,13 +41,13 @@ fi
 
 # domains
 [ "$(val IS_MULTIWORKSPACE_ENABLED "$ENV_FILE")" = "true" ] && ok "IS_MULTIWORKSPACE_ENABLED=true" || fail "IS_MULTIWORKSPACE_ENABLED must be true"
-# host of the SaaS. A2 (CUTOVER-PLAN.md): the bare crm. host. Fallback C: go.crm. app.crm. is the OLD stack's login host
+# host of the SaaS. LIVE since 7 Dec 2026: option C, go.crm. Later option A2 (CUTOVER-PLAN.md): the bare crm. host. app.crm. is the OLD stack's login host
 # (its DEFAULT_SUBDOMAIN=app): never use it.
 case "$(val SERVER_URL "$ENV_FILE")" in
-  https://app.crm.scalepoint-ventures.com) fail "SERVER_URL app.crm. is the old stack's login host; use https://crm.scalepoint-ventures.com (A2) or https://go.crm.scalepoint-ventures.com (fallback C)" ;;
-  https://crm.scalepoint-ventures.com) ok "SERVER_URL crm. (cutover option A2)" ;;
-  https://go.crm.scalepoint-ventures.com) ok "SERVER_URL go.crm. (cutover fallback C)" ;;
-  *) fail "SERVER_URL must be https://crm.scalepoint-ventures.com (A2) or https://go.crm.scalepoint-ventures.com (fallback C)" ;;
+  https://app.crm.scalepoint-ventures.com) fail "SERVER_URL app.crm. is the old stack's login host; use https://go.crm.scalepoint-ventures.com (live, option C) or https://crm.scalepoint-ventures.com (later option A2)" ;;
+  https://crm.scalepoint-ventures.com) ok "SERVER_URL crm. (option A2: only after Markus' separate decision; live is go.crm.)" ;;
+  https://go.crm.scalepoint-ventures.com) ok "SERVER_URL go.crm. (live, option C)" ;;
+  *) fail "SERVER_URL must be https://go.crm.scalepoint-ventures.com (live, option C) or https://crm.scalepoint-ventures.com (later option A2)" ;;
 esac
 # names of the old stack must stay reserved: nothing routes to them after the cutover, but no customer may reuse them
 RES=",$(val GROWTH_OS_RESERVED_SUBDOMAINS "$ENV_FILE"),"; missing=""
@@ -55,7 +55,19 @@ for n in app spv spv-qa oldorff portal; do case "$RES" in *",$n,"*) ;; *) missin
 [ -z "$missing" ] && ok "reserved subdomains cover the old stack's names" || fail "GROWTH_OS_RESERVED_SUBDOMAINS is missing:$missing"
 [ "$(val FRONTEND_URL "$ENV_FILE")" = "$(val SERVER_URL "$ENV_FILE")" ] && ok "FRONTEND_URL = SERVER_URL" || fail "FRONTEND_URL must equal SERVER_URL"
 [ -z "$(val DEFAULT_SUBDOMAIN "$ENV_FILE")" ] && ok "DEFAULT_SUBDOMAIN empty" || fail "DEFAULT_SUBDOMAIN must be empty"
-[ -n "$(val SOURCE_CODE_URL "$ENV_FILE")" ] && ! val SOURCE_CODE_URL "$ENV_FILE" | grep -q '<' && ok "SOURCE_CODE_URL set" || { [ "$GO" = 1 ] && fail "SOURCE_CODE_URL must be set at GO (AGPL section 13)" || warn "SOURCE_CODE_URL not set yet (required at GO)"; }
+# deploy.sh exports SOURCE_CODE_URL (commit link) when crm.env leaves it empty; that value counts too
+SRC_URL="${SOURCE_CODE_URL:-$(val SOURCE_CODE_URL "$ENV_FILE")}"
+if [ -n "$SRC_URL" ] && [[ "$SRC_URL" != *"<"* ]]; then
+  case "$SRC_URL" in https://*) ok "SOURCE_CODE_URL set ($SRC_URL)" ;; *) fail "SOURCE_CODE_URL must be an https link (got $SRC_URL)" ;; esac
+else
+  [ "$GO" = 1 ] && fail "SOURCE_CODE_URL must be set at GO (AGPL section 13; deploy.sh sets it from the commit when crm.env leaves it empty)" || warn "SOURCE_CODE_URL not set yet (required at GO; deploy.sh sets it from the commit)"
+fi
+# AI is not offered: unset/false = no AI anywhere and AI refused. true = shown on Scale and allowed (Markus' decision only).
+case "$(val GROWTH_OS_AI_ENABLED "$ENV_FILE")" in
+  ""|false) ok "GROWTH_OS_AI_ENABLED off (AI hidden and refused)" ;;
+  true) warn "GROWTH_OS_AI_ENABLED=true: AI is shown on Scale and allowed. Only with Markus' decision" ;;
+  *) warn "GROWTH_OS_AI_ENABLED='$(val GROWTH_OS_AI_ENABLED "$ENV_FILE")' is treated as off (only exactly true turns AI on)" ;;
+esac
 [ "$(val AUTH_GOOGLE_ENABLED "$ENV_FILE")" != "true" ] && [ "$(val AUTH_MICROSOFT_ENABLED "$ENV_FILE")" != "true" ] && ok "no OAuth buttons without real client ids" || warn "AUTH_GOOGLE/MICROSOFT enabled: client ids must be real"
 
 # billing

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016,SC2034  # checks are eval strings on purpose
 # Hermetic test of smoke.sh argument handling and host defaults (no network: curl is a stub).
 #   bash deploy/test-smoke-args.sh
 set -u
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin"
 cat > "$T/bin/curl" <<'STUB'

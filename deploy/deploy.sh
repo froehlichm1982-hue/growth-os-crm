@@ -7,6 +7,9 @@
 #                               (same as GROWTH_OS_CRM_SKIP_BUILD=1 [GROWTH_OS_CRM_IMAGE=<tag>]); fails if the image is not local
 #   ./deploy.sh --go-live [--image <tag>]   flip SEND_EMAILS=true in crm.env and recreate server+worker (Markus' GO)
 #   ./deploy.sh --rollback      stop this stack (the old stack is never touched); see DEPLOY-READINESS.md
+# SOURCE_CODE_URL (AGPL): if it is unset in the environment and in crm.env, every run sets it to
+#   https://github.com/froehlichm1982-hue/growth-os-crm/tree/<sha> (image revision label, else this checkout's commit)
+#   and logs the value; override the repository with SOURCE_REPO_URL. Nothing is written to crm.env.
 # Only this compose project (growth-os-crm) is ever touched. Nothing under /opt/spv-crm.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -29,6 +32,10 @@ IMAGE_TAG="${GROWTH_OS_CRM_IMAGE:-${ENV_IMAGE:-growth-os-crm:rc1}}"
 DC="docker compose -p growth-os-crm --env-file $ENV_FILE --env-file $SECRETS_FILE -f docker-compose.yml"
 run() { if [ "$MODE" = dry ]; then echo "DRY-RUN  $*"; else echo "+ $*"; "$@"; fi; }
 STAMP="$(date +%Y%m%d-%H%M%S)"
+# AGPL section 13 source link: only when SOURCE_CODE_URL is unset (environment and crm.env); see source-code-url.sh
+# shellcheck source=deploy/source-code-url.sh
+. ./source-code-url.sh
+[ "$MODE" = rollback ] || resolve_source_code_url "$ENV_FILE" "$IMAGE_TAG" ..
 
 case "$MODE" in
   rollback)
