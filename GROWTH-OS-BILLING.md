@@ -64,6 +64,7 @@ The webhook endpoint is the same in both modes.
 | `MODULE_CRM_WEBHOOK_SECRET_FILE` (alias `GROWTH_OS_BILLING_SECRET_FILE`) | – | **Preferred.** Path of a `600` file holding the CRM module secret (`MODULE_CRM_WEBHOOK_SECRET` of the service); handed over at deploy. If set, the file is used; a missing/unreadable/empty file means *no secret* (calls and pushes are rejected, **no fallback to env**). A file readable by group/other logs a warning (path only). Re-read at most every 30 s |
 | `MODULE_CRM_WEBHOOK_SECRET` (aliases `GROWTH_OS_BILLING_WEBHOOK_SECRET`, `GROWTH_OS_BILLING_SECRET`) | – | The same secret as an env value, used only when no `*_FILE` is set. One secret signs API calls (both ways), pushes and `/portal` links. Never in git, never logged |
 | `GROWTH_OS_CHECKOUT_URL` / `GROWTH_OS_PORTAL_URL` | pricing page / mailto | `mock` fallbacks |
+| `GROWTH_OS_BILLING_TEST_CLOCK` | `false` | `true` adds `test_clock:true` to `POST /v1/accounts`, so the service puts the customer on a Stripe test clock (time-based billing test runs, `docs/growth-os/BILLING-TEST-RUN.md`). Works only against a service in test mode with `ALLOW_TEST_CLOCK_API=true`. Never set in production |
 | `GROWTH_OS_UNPAID_ACCESS` | `read_only` | `read_only` or `starter` after cancel/unpaid grace (local clock fallback only) |
 | `GROWTH_OS_AI_MONTHLY_CAP` | `500` | Default AI requests / workspace / month on Scale (unused while AI is coming soon) |
 | `GROWTH_OS_ENTITLEMENTS_DISABLED` | `false` | `true` disables all gates |

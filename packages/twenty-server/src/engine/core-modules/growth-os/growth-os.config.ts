@@ -13,6 +13,7 @@
 // GROWTH_OS_UNPAID_ACCESS           read_only (default) | starter: what happens after the 7-day grace
 // GROWTH_OS_AI_MONTHLY_CAP          AI requests per workspace per month on Scale (default 500)
 // GROWTH_OS_ENTITLEMENTS_DISABLED   true = no gates (instance admin / dev escape hatch)
+// GROWTH_OS_BILLING_TEST_CLOCK      true = send test_clock:true when creating accounts (billing TEST runs only; default off)
 
 import { readFileSync, statSync } from 'node:fs';
 
@@ -93,6 +94,9 @@ export const getGrowthOsConfig = () => ({
       ? Number(env('GROWTH_OS_AI_MONTHLY_CAP'))
       : GROWTH_OS_DEFAULT_AI_MONTHLY_CAP,
   entitlementsDisabled: env('GROWTH_OS_ENTITLEMENTS_DISABLED') === 'true',
+  // Real-service test runs only (BILLING-TEST-RUN.md): ask growth-os-billing to put NEW accounts on a Stripe test clock.
+  // The service ignores it unless it runs in test mode with ALLOW_TEST_CLOCK_API=true. Unset in production.
+  billingTestClock: env('GROWTH_OS_BILLING_TEST_CLOCK') === 'true',
 });
 
 export type GrowthOsConfig = ReturnType<typeof getGrowthOsConfig>;

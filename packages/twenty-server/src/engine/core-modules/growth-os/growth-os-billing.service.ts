@@ -91,6 +91,7 @@ export class GrowthOsBillingService {
       name: contact?.workspaceName || contact?.name,
       locale: contact?.locale ?? 'en',
       trial: true,
+      ...(getGrowthOsConfig().billingTestClock ? { test_clock: true } : {}),
     });
 
     if (typeof result?.account_id !== 'string') {

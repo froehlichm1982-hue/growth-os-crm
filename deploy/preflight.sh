@@ -58,6 +58,7 @@ for n in app spv spv-qa oldorff portal; do case "$RES" in *",$n,"*) ;; *) missin
 [ "$(val AUTH_GOOGLE_ENABLED "$ENV_FILE")" != "true" ] && [ "$(val AUTH_MICROSOFT_ENABLED "$ENV_FILE")" != "true" ] && ok "no OAuth buttons without real client ids" || warn "AUTH_GOOGLE/MICROSOFT enabled: client ids must be real"
 
 # billing
+[ -z "$(val GROWTH_OS_BILLING_TEST_CLOCK "$ENV_FILE")" ] || [ "$(val GROWTH_OS_BILLING_TEST_CLOCK "$ENV_FILE")" = "false" ] || warn "GROWTH_OS_BILLING_TEST_CLOCK is set: only for the billing test runs (BILLING-TEST-RUN.md), remove it for real use"
 [ "$(val BILLING_PROVIDER "$ENV_FILE")" = "growth-os" ] && ok "BILLING_PROVIDER=growth-os" || fail "BILLING_PROVIDER must be growth-os (anything else runs the mock)"
 case "$(val GROWTH_OS_BILLING_URL "$ENV_FILE")" in https://*) ok "billing URL is https" ;; *) fail "GROWTH_OS_BILLING_URL must be an https URL" ;; esac
 [ "$(val IS_BILLING_ENABLED "$ENV_FILE")" != "true" ] && ok "upstream billing stays off" || fail "IS_BILLING_ENABLED must not be true"
