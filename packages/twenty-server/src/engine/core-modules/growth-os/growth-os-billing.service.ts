@@ -23,10 +23,11 @@ export const INTERVAL_CONFLICT_MESSAGE_DE =
 
 const RECONCILE_WINDOW_MS = 10 * 60_000;
 
-const FALLBACK_APP_URL = 'https://crm.scalepoint-ventures.com';
+// Live host since 7 Dec 2026 (CUTOVER-PLAN.md option C); crm. is a documented later option (A2).
+const FALLBACK_APP_URL = 'https://go.crm.scalepoint-ventures.com';
 
-// The host this CRM runs on is FRONTEND_URL (the apex of the deployment: crm.… today, go.crm.… when it
-// shares the server with another stack, see CUTOVER-PLAN.md). Unset, invalid or not https (local stack): the original default.
+// The host this CRM runs on is FRONTEND_URL (the apex of the deployment: go.crm.… live, crm.… if A2 is
+// done later, see CUTOVER-PLAN.md). Unset, invalid or not https (local stack): the live default.
 const appUrl = (): URL => {
   try {
     const url = new URL(process.env.FRONTEND_URL ?? '');

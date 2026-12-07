@@ -46,7 +46,7 @@ WarnSuspendedWorkspaceEmail.PreviewProps = {
   inactiveDaysBeforeDelete: 30,
   userName: 'Lena',
   workspaceDisplayName: 'Nordlicht Analytics',
-  link: 'https://crm.scalepoint-ventures.com/settings/billing',
+  link: 'https://go.crm.scalepoint-ventures.com/settings/billing',
   locale: 'en',
 } as WarnSuspendedWorkspaceEmailProps;
 

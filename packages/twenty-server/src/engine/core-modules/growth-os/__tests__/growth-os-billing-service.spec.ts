@@ -240,7 +240,10 @@ describe('transport and return-url safety', () => {
     expect(() => assertSafeBillingBaseUrl('http://billing.scalepoint-ventures.com')).toThrow();
   });
 
-  it('limits return urls to the CRM host and its workspace subdomains', () => {
+  it('limits return urls to the CRM host and its workspace subdomains (FRONTEND_URL=crm., the later A2 option)', () => {
+    const saved = process.env.FRONTEND_URL;
+
+    process.env.FRONTEND_URL = 'https://crm.scalepoint-ventures.com';
     const fallback = 'https://crm.scalepoint-ventures.com/settings/billing';
 
     expect(resolveBillingReturnUrl('https://spv.crm.scalepoint-ventures.com/settings/billing')).toBe('https://spv.crm.scalepoint-ventures.com/settings/billing');
@@ -250,6 +253,7 @@ describe('transport and return-url safety', () => {
     expect(resolveBillingReturnUrl('https://crm.scalepoint-ventures.com.evil.com/')).toBe(fallback);
     expect(resolveBillingReturnUrl('javascript:alert(1)')).toBe(fallback);
     expect(resolveBillingReturnUrl(undefined)).toBe(fallback);
+    if (saved === undefined) delete process.env.FRONTEND_URL; else process.env.FRONTEND_URL = saved;
   });
 });
 
@@ -272,16 +276,17 @@ describe('return URLs follow FRONTEND_URL (go.crm. next to the old stack on crm.
     expect(resolveBillingReturnUrl(undefined)).toBe(fallback);
   });
 
-  it('local development (FRONTEND_URL=http://localhost:3000) keeps the original crm. default', () => {
+  it('local development (FRONTEND_URL=http://localhost:3000) falls back to the live go.crm. default', () => {
     process.env.FRONTEND_URL = 'http://localhost:3000';
-    expect(resolveBillingReturnUrl('https://evil.example/x')).toBe('https://crm.scalepoint-ventures.com/settings/billing');
+    expect(resolveBillingReturnUrl('https://evil.example/x')).toBe('https://go.crm.scalepoint-ventures.com/settings/billing');
     expect(resolveBillingReturnUrl('http://localhost:3000/x')).toBe('http://localhost:3000/x');
-    expect(resolveBillingReturnUrl('https://spv.crm.scalepoint-ventures.com/x')).toBe('https://spv.crm.scalepoint-ventures.com/x');
+    expect(resolveBillingReturnUrl('https://acme.go.crm.scalepoint-ventures.com/x')).toBe('https://acme.go.crm.scalepoint-ventures.com/x');
   });
 
-  it('without FRONTEND_URL the original crm. default is kept', () => {
+  it('without FRONTEND_URL the live go.crm. default applies (the old crm. host is not a return target)', () => {
     delete process.env.FRONTEND_URL;
-    expect(resolveBillingReturnUrl('https://nobody.example')).toBe('https://crm.scalepoint-ventures.com/settings/billing');
-    expect(resolveBillingReturnUrl('https://spv.crm.scalepoint-ventures.com/x')).toBe('https://spv.crm.scalepoint-ventures.com/x');
+    expect(resolveBillingReturnUrl('https://nobody.example')).toBe('https://go.crm.scalepoint-ventures.com/settings/billing');
+    expect(resolveBillingReturnUrl('https://acme.go.crm.scalepoint-ventures.com/x')).toBe('https://acme.go.crm.scalepoint-ventures.com/x');
+    expect(resolveBillingReturnUrl('https://spv.crm.scalepoint-ventures.com/x')).toBe('https://go.crm.scalepoint-ventures.com/settings/billing');
   });
 });

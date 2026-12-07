@@ -57,7 +57,7 @@ ExportReadyEmail.PreviewProps = {
   recordCount: 214,
   fileSize: 'CSV · 86 KB',
   expiresIn: '7 days',
-  link: 'https://crm.scalepoint-ventures.com/settings/data/exports/demo',
+  link: 'https://go.crm.scalepoint-ventures.com/settings/data/exports/demo',
   locale: 'en',
 } as ExportReadyEmailProps;
 

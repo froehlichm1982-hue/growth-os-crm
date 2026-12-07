@@ -79,7 +79,7 @@ CrmDealMovedEmail.PreviewProps = {
   value: '€24,000',
   owner: 'Lena Hartmann',
   closeDate: '18 Dec 2026',
-  link: 'https://crm.scalepoint-ventures.com/object/opportunity/demo',
+  link: 'https://go.crm.scalepoint-ventures.com/object/opportunity/demo',
   isDemo: true,
   locale: 'en',
 } as CrmDealMovedEmailProps;

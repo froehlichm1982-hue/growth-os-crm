@@ -47,10 +47,10 @@ export const SendInviteLinkEmail = ({ link, workspace, sender, locale }: SendInv
 };
 
 SendInviteLinkEmail.PreviewProps = {
-  link: 'https://nordlicht.crm.scalepoint-ventures.com/invite/demo',
+  link: 'https://nordlicht.go.crm.scalepoint-ventures.com/invite/demo',
   workspace: { name: 'Nordlicht Analytics', logo: undefined },
   sender: { email: 'lena@getnordlicht.example', firstName: 'Lena', lastName: 'Hartmann' },
-  serverUrl: 'https://crm.scalepoint-ventures.com',
+  serverUrl: 'https://go.crm.scalepoint-ventures.com',
   locale: 'en',
 } as SendInviteLinkEmailProps;
 

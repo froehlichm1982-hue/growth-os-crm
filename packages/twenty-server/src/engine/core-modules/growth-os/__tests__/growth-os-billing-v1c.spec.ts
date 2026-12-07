@@ -9,7 +9,7 @@ import { GrowthOsEntitlementService } from 'src/engine/core-modules/growth-os/gr
 import { computeEffectiveEntitlement } from 'src/engine/core-modules/growth-os/utils/compute-effective-entitlement.util';
 
 const WS = '55555555-5555-4555-8555-555555555555';
-const RETURN = 'https://spv.crm.scalepoint-ventures.com/settings/billing';
+const RETURN = 'https://spv.go.crm.scalepoint-ventures.com/settings/billing';
 
 const makeService = (request: jest.Mock, account: Record<string, unknown> | null = { accountId: 'acc_1', email: 'a@b.example', locale: 'en', workspaceId: WS }) => {
   const client = { isLive: () => true, request, getMockSessionUrl: jest.fn() } as unknown as GrowthOsBillingClient;
@@ -70,7 +70,7 @@ describe('POST /v1/checkout-sessions: no mode sent, url followed for checkout, c
   it.each([
     ['checkout', 'https://billing.example.test/pay/1'],
     ['confirm', 'https://billing.example.test/confirm/2'],
-    ['noop', 'https://spv.crm.scalepoint-ventures.com/settings/billing?checkout=success'],
+    ['noop', 'https://spv.go.crm.scalepoint-ventures.com/settings/billing?checkout=success'],
   ])('mode %s redirects to the returned url', async (mode, url) => {
     const request = jest.fn(async () => ({ mode, url }));
     const { service } = makeService(request);

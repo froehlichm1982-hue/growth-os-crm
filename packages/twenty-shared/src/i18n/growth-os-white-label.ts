@@ -31,10 +31,10 @@ export const GROWTH_OS_BRAND = {
   companyLegalName: 'ScalePoint Ventures Oy',
   supportEmail: 'support@scalepoint-ventures.com',
   privacyEmail: 'privacy@scalepoint-ventures.com',
-  // Public app URL (workspaces live on <workspace>.crm.scalepoint-ventures.com);
-  // emails reference brand assets from here.
-  appUrl: 'https://crm.scalepoint-ventures.com',
-  appBaseDomain: 'crm.scalepoint-ventures.com',
+  // Public app URL, live since 7 Dec 2026 (CUTOVER-PLAN.md option C; workspaces live on
+  // <workspace>.go.crm.scalepoint-ventures.com; crm. is a later option). Emails reference brand assets from here.
+  appUrl: 'https://go.crm.scalepoint-ventures.com',
+  appBaseDomain: 'go.crm.scalepoint-ventures.com',
   marketingUrl: 'https://scalepoint-ventures.com/growthos/crm',
   // Help/docs links (HELP_URL, later /help).
   helpUrl: readGrowthOsRuntimeEnv('HELP_URL') ?? GROWTH_OS_DEFAULT_HELP_URL,
@@ -62,7 +62,7 @@ const REPLACEMENTS: Array<[RegExp, string]> = [
   [/\bTwenty CRM\b/g, GROWTH_OS_BRAND.productName],
   [/https?:\/\/docs\.twenty\.com[^\s)"'<]*/g, GROWTH_OS_BRAND.helpUrl],
   [/https?:\/\/(www\.)?twenty\.com\/[^\s)"'<]*/g, GROWTH_OS_BRAND.helpUrl],
-  [/\byourco\.twenty\.com\b/g, 'yourco.crm.scalepoint-ventures.com'],
+  [/\byourco\.twenty\.com\b/g, 'yourco.go.crm.scalepoint-ventures.com'],
   [/\bmy-twenty-app\b/g, 'my-crm-app'],
   [/(^|[^\w.-])twenty\.com\b/g, '$1example.com'],
   [/\bTwenty's\b/g, `${GROWTH_OS_BRAND.productName}'s`],

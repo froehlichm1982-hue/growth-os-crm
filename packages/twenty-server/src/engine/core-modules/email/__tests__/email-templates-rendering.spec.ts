@@ -1,3 +1,5 @@
+import './real-timers-before-email-imports';
+
 import { createElement } from 'react';
 
 import {
@@ -68,6 +70,27 @@ const TEMPLATES = [
       locale: 'en',
     }),
     expectedContent: 'Acme Inc',
+  },
+  {
+    name: 'CleanSuspendedWorkspaceEmail (default app link: live host go.crm.)',
+    element: CleanSuspendedWorkspaceEmail({
+      daysSinceInactive: 30,
+      userName: 'Tim',
+      workspaceDisplayName: 'Acme Inc',
+      locale: 'en',
+    }),
+    expectedContent: 'href="https://go.crm.scalepoint-ventures.com"',
+  },
+  {
+    name: 'CleanSuspendedWorkspaceEmail (app link from SERVER_URL)',
+    element: CleanSuspendedWorkspaceEmail({
+      daysSinceInactive: 30,
+      userName: 'Tim',
+      workspaceDisplayName: 'Acme Inc',
+      locale: 'en',
+      appUrl: 'https://crm.example.test',
+    }),
+    expectedContent: 'href="https://crm.example.test"',
   },
   {
     name: 'PasswordResetLinkEmail',
@@ -188,11 +211,12 @@ describe('email templates rendering', () => {
         duration: '5 minutes',
         hasPassword: true,
         link: 'https://app.twenty.com/reset-password',
-        locale: 'fr-FR',
+        // Growth OS mails are written and translated in EN and DE (du) only; fr-FR falls back to EN.
+        locale: 'de-DE',
       }),
     );
 
-    expect(html).toContain('mot de passe');
+    expect(html).toContain('Passwort');
   });
 });
 

@@ -62,7 +62,7 @@ SyncFailedEmail.PreviewProps = {
   channel: 'email',
   failedAt: new Date('2026-11-25'),
   reason: 'reauth',
-  link: 'https://crm.scalepoint-ventures.com/settings/accounts',
+  link: 'https://go.crm.scalepoint-ventures.com/settings/accounts',
   locale: 'en',
 } as SyncFailedEmailProps;
 

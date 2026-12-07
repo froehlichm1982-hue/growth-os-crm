@@ -42,7 +42,7 @@ export const PasswordUpdateNotifyEmail = ({ userName, email, link, locale }: Pas
 PasswordUpdateNotifyEmail.PreviewProps = {
   userName: 'Lena',
   email: 'lena@getnordlicht.example',
-  link: 'https://crm.scalepoint-ventures.com',
+  link: 'https://go.crm.scalepoint-ventures.com',
   locale: 'en',
 } as PasswordUpdateNotifyEmailProps;
 

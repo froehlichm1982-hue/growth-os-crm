@@ -50,8 +50,8 @@ export const AccountExistsEmail = ({ email, signInLink, resetLink, locale }: Acc
 
 AccountExistsEmail.PreviewProps = {
   email: 'lena.hartmann@getnordlicht.example',
-  signInLink: 'https://crm.scalepoint-ventures.com/welcome',
-  resetLink: 'https://crm.scalepoint-ventures.com/welcome',
+  signInLink: 'https://go.crm.scalepoint-ventures.com/welcome',
+  resetLink: 'https://go.crm.scalepoint-ventures.com/welcome',
   locale: 'en',
 } as AccountExistsEmailProps;
 

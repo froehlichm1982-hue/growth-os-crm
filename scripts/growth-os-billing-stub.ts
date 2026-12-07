@@ -375,7 +375,7 @@ const handler = async (req: IncomingMessage, res: ServerResponse) => {
         const lookupKey = String(b.price_lookup_key ?? `crm_${b.plan}_${b.interval === 'year' ? 'y' : 'm'}`);
 
         if (!PLANS[lookupKey]) return send(res, 400, { error: 'unknown_price', message: lookupKey });
-        const success = allowedReturn(b.success_url) ?? 'https://crm.scalepoint-ventures.com/settings/billing?checkout=success';
+        const success = allowedReturn(b.success_url) ?? 'https://go.crm.scalepoint-ventures.com/settings/billing?checkout=success';
 
         allowedReturn(b.cancel_url);
         // A subscription exists (also while its no-card trial days are kept).
@@ -397,7 +397,7 @@ const handler = async (req: IncomingMessage, res: ServerResponse) => {
       }
       if (path === '/v1/portal-sessions') {
         const a = ensureAccount(ext, b);
-        const returnUrl = allowedReturn(b.return_url) ?? 'https://crm.scalepoint-ventures.com/settings/billing';
+        const returnUrl = allowedReturn(b.return_url) ?? 'https://go.crm.scalepoint-ventures.com/settings/billing';
 
         if (b.flow === 'cancel') {
           const tok = randomUUID().replace(/-/g, '');

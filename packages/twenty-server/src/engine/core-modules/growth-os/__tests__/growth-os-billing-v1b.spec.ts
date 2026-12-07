@@ -225,14 +225,14 @@ describe('checkout carries the success url on the workspace host', () => {
     } as unknown as GrowthOsEntitlementService;
     const service = new GrowthOsBillingService(client, entitlements);
 
-    const url = await service.getSessionUrl({ kind: 'checkout', workspaceId: 'w', plan: 'growth', interval: 'month', seats: 3, returnUrl: 'https://spv.crm.scalepoint-ventures.com/settings/billing?x=1' });
+    const url = await service.getSessionUrl({ kind: 'checkout', workspaceId: 'w', plan: 'growth', interval: 'month', seats: 3, returnUrl: 'https://spv.go.crm.scalepoint-ventures.com/settings/billing?x=1' });
 
     expect(url).toBe('https://billing.example.test/c/1');
     expect(request).toHaveBeenCalledWith('POST', '/v1/checkout-sessions', expect.objectContaining({
       price_lookup_key: 'crm_growth_m',
       quantity: 3,
-      success_url: 'https://spv.crm.scalepoint-ventures.com/settings/billing?checkout=success',
-      cancel_url: 'https://spv.crm.scalepoint-ventures.com/settings/billing?x=1',
+      success_url: 'https://spv.go.crm.scalepoint-ventures.com/settings/billing?checkout=success',
+      cancel_url: 'https://spv.go.crm.scalepoint-ventures.com/settings/billing?x=1',
     }));
   });
 });

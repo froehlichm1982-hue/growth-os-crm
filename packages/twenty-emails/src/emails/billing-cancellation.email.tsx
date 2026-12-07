@@ -69,7 +69,7 @@ BillingCancellationEmail.PreviewProps = {
   readOnlyDays: 30,
   planName: 'CRM Growth',
   link: GOS_DEMO_PORTAL_LINK,
-  exportLink: 'https://crm.scalepoint-ventures.com/settings/data',
+  exportLink: 'https://go.crm.scalepoint-ventures.com/settings/data',
   locale: 'en',
 } as BillingCancellationEmailProps;
 

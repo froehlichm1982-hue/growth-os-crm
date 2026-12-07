@@ -1,3 +1,5 @@
+import 'src/engine/core-modules/email/__tests__/real-timers-before-email-imports';
+
 import { type EmailDocument } from 'twenty-shared/utils';
 
 import { compileOutboundEmailContent } from 'src/engine/core-modules/email/utils/compile-outbound-email-content.util';

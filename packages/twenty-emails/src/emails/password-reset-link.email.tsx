@@ -50,7 +50,7 @@ export const PasswordResetLinkEmail = ({ duration, hasPassword, link, locale, em
 PasswordResetLinkEmail.PreviewProps = {
   duration: '60 minutes',
   hasPassword: true,
-  link: 'https://crm.scalepoint-ventures.com/reset-password/3b91c7c0d',
+  link: 'https://go.crm.scalepoint-ventures.com/reset-password/3b91c7c0d',
   locale: 'en',
   email: 'lena@getnordlicht.example',
   userName: 'Lena',

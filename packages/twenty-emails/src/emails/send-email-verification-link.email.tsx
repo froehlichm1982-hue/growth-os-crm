@@ -45,7 +45,7 @@ export const SendEmailVerificationLinkEmail = ({ link, locale, isEmailUpdate = f
 };
 
 SendEmailVerificationLinkEmail.PreviewProps = {
-  link: 'https://crm.scalepoint-ventures.com/verify-email?token=demo',
+  link: 'https://go.crm.scalepoint-ventures.com/verify-email?token=demo',
   locale: 'en',
 } as SendEmailVerificationLinkEmailProps;
 

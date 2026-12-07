@@ -46,11 +46,11 @@ export const SendApprovedAccessDomainValidation = ({ link, domain, workspace, se
 };
 
 SendApprovedAccessDomainValidation.PreviewProps = {
-  link: 'https://crm.scalepoint-ventures.com/settings/security/approved-domain/demo',
+  link: 'https://go.crm.scalepoint-ventures.com/settings/security/approved-domain/demo',
   domain: 'getnordlicht.example',
   workspace: { name: 'Nordlicht Analytics', logo: undefined },
   sender: { email: 'lena@getnordlicht.example', firstName: 'Lena', lastName: 'Hartmann' },
-  serverUrl: 'https://crm.scalepoint-ventures.com',
+  serverUrl: 'https://go.crm.scalepoint-ventures.com',
   locale: 'en',
 } as SendApprovedAccessDomainValidationProps;
 
