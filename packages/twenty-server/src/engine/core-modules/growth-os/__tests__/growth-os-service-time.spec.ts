@@ -321,7 +321,9 @@ describe('storage and reconcile', () => {
 
       if (!parsed.ok) throw new Error('bad fixture');
       expect(await service.applyUpdate(parsed.update)).toBe('applied');
-      expect(calls.at(-1)?.at(-1)).toEqual(expected);
+      const last = calls[calls.length - 1];
+
+      expect(last[last.length - 1]).toEqual(expected);
     }
     const insert = dataSource.query.mock.calls.find(([sql]) =>
       sql.includes('INSERT INTO'),
