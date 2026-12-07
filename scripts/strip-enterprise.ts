@@ -440,6 +440,42 @@ export const enterpriseStubValue = (): any => inert;
 
 // ---------------------------------------------------------------- main
 
+// Growth OS: every cron that cron-register-all registers and whose command is a generated stub must be listed in
+// GROWTH_OS_STRIPPED_ENTERPRISE_CRON_NAMES (skipped with one debug line), and every listed name must still be a stub.
+const CRON_REGISTER_ALL = 'packages/twenty-server/src/database/commands/cron-register-all.command.ts';
+const STRIPPED_CRONS = 'packages/twenty-server/src/engine/core-modules/growth-os/enterprise/growth-os-stripped-enterprise-crons.constant.ts';
+export const checkStrippedEnterpriseCrons = (read: (f: string) => string): string[] => {
+  const problems: string[] = [];
+  const register = read(CRON_REGISTER_ALL);
+  const listed = new Set([...(read(STRIPPED_CRONS).match(/new Set\(\[([\s\S]*?)\]\)/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]));
+  const classFile = new Map(
+    [...register.matchAll(/import \{\s*(\w+)\s*\} from '(src\/[^']+)';/g)].map((m) => [m[1], `packages/twenty-server/${m[2]}.ts`]),
+  );
+  const propClass = new Map([...register.matchAll(/private readonly (\w+): (\w+),/g)].map((m) => [m[1], m[2]]));
+  const entries = [...register.matchAll(/name: '(\w+)',\s*command: this\.(\w+),/g)].map((m) => ({ name: m[1], prop: m[2] }));
+  if (!entries.length) problems.push(`${CRON_REGISTER_ALL}: no cron entries found (parser out of date?)`);
+  const seen = new Set<string>();
+  for (const { name, prop } of entries) {
+    seen.add(name);
+    const file = classFile.get(propClass.get(prop) ?? '');
+    if (!file) {
+      problems.push(`${name}: command class file not found`);
+      continue;
+    }
+    let isStub = false;
+    try {
+      isStub = read(file).includes(STUB_TAG);
+    } catch {
+      problems.push(`${name}: ${file} missing`);
+      continue;
+    }
+    if (isStub && !listed.has(name)) problems.push(`${name}: command is an Enterprise stub but not in GROWTH_OS_STRIPPED_ENTERPRISE_CRON_NAMES`);
+    if (!isStub && listed.has(name)) problems.push(`${name}: listed as stripped but ${file} is not a stub`);
+  }
+  for (const name of listed) if (!seen.has(name)) problems.push(`${name}: listed as stripped but not registered in cron-register-all`);
+  return problems;
+};
+
 const main = () => {
   const files = listFiles();
   const sourceFiles = files.filter((f) => SOURCE_EXT.test(f));
@@ -457,8 +493,14 @@ const main = () => {
       markerFiles.forEach((f) => console.error(`  ${f}`));
       process.exit(1);
     }
+    const cronProblems = checkStrippedEnterpriseCrons(read);
+    if (cronProblems.length) {
+      console.error('strip-enterprise --check: Enterprise cron registration out of sync:');
+      cronProblems.forEach((p) => console.error(`  ${p}`));
+      process.exit(1);
+    }
     const stubs = sourceFiles.filter((f) => read(f).includes(STUB_TAG)).length;
-    console.log(`strip-enterprise --check: OK, no Enterprise files left (${stubs} generated stubs present).`);
+    console.log(`strip-enterprise --check: OK, no Enterprise files left (${stubs} generated stubs present; stubbed crons skipped at registration).`);
     return;
   }
 

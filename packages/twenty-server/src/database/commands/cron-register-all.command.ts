@@ -8,6 +8,7 @@ import { StaleRegistrationCleanupCronCommand } from 'src/engine/core-modules/app
 import { ApplicationRecurringChargeCronCommand } from 'src/engine/core-modules/billing/app-billing/crons/commands/application-recurring-charge.cron.command';
 import { BillingReminderCronCommand } from 'src/engine/core-modules/billing/reminders/crons/commands/billing-reminder.cron.command';
 import { CheckEmailingDomainVerificationCronCommand } from 'src/engine/core-modules/emailing-domain/crons/commands/check-emailing-domain-verification.cron.command';
+import { GROWTH_OS_STRIPPED_ENTERPRISE_CRON_NAMES } from 'src/engine/core-modules/growth-os/enterprise/growth-os-stripped-enterprise-crons.constant';
 import { EnterpriseKeyValidationCronCommand } from 'src/engine/core-modules/enterprise/cron/command/enterprise-key-validation.cron.command';
 import { EventLogCleanupCronCommand } from 'src/engine/core-modules/event-logs/cleanup/commands/event-log-cleanup.cron.command';
 import { PendingFileCleanupCronCommand } from 'src/engine/core-modules/file/file-upload/crons/commands/pending-file-cleanup.cron.command';
@@ -242,6 +243,14 @@ export class CronRegisterAllCommand extends CommandRunner {
     const skipped: string[] = [];
 
     for (const { name, command, isEnabled = true } of allCommands) {
+      // Growth OS: Enterprise crons are stubs in the AGPL build; skip them quietly.
+      if (GROWTH_OS_STRIPPED_ENTERPRISE_CRON_NAMES.has(name)) {
+        this.logger.debug(
+          `Skipping ${name} cron job (Enterprise feature, not part of this build)`,
+        );
+        continue;
+      }
+
       if (!isEnabled) {
         this.logger.log(`Skipping ${name} cron job (disabled by config)`);
         skipped.push(name);
