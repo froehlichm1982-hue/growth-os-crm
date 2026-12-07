@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 import { IconArrowUpRight, type IconComponent } from 'twenty-ui/icon';
 import { MenuItem } from 'twenty-ui/navigation';
@@ -40,6 +41,7 @@ export const CommandMenuItem = ({
   isSubMenuOpened = false,
   disabled = false,
 }: CommandMenuItemProps) => {
+  const { t } = useLingui();
   const { onItemClick } = useCommandMenuOnItemClick();
 
   if (isNonEmptyString(to) && !Icon) {
@@ -60,6 +62,7 @@ export const CommandMenuItem = ({
       contextualText={description}
       contextualTextPosition={contextualTextPosition}
       hotKeys={hotKeys}
+      hotKeysJoinLabel={t`then`}
       onClick={
         onClick || to
           ? () =>

@@ -33,6 +33,7 @@ import {
   filterGrowthOsAiCommandMenuItems,
   filterGrowthOsAiPermissionFlags,
   isGrowthOsAiCommandMenuItem,
+  relabelGrowthOsAiCommandMenuItem,
 } from '~/growth-os/ai/growthOsAiGate';
 import { messages } from '~/locales/generated/en';
 
@@ -210,6 +211,26 @@ describe('Growth OS AI gate, GROWTH_OS_AI_ENABLED off (client-config isAiEnabled
     ).toEqual(['go-api', 'go-air', 'search']);
     expect(isGrowthOsAiCommandMenuItem(COMMANDS[0])).toBe(true);
     expect(isGrowthOsAiCommandMenuItem(COMMANDS[4])).toBe(false);
+  });
+
+  it('command menu: "Go to MCP & APIs Settings" reads as APIs & Webhooks', () => {
+    const item = {
+      ...COMMANDS[4],
+      label: 'Go to MCP & APIs Settings',
+      shortLabel: 'MCP & APIs',
+    };
+
+    expect(relabelGrowthOsAiCommandMenuItem(item, false)).toMatchObject({
+      label: 'Go to APIs & Webhooks settings',
+      shortLabel: 'APIs & Webhooks',
+    });
+    expect(relabelGrowthOsAiCommandMenuItem(item, true)).toBe(item);
+    expect(
+      relabelGrowthOsAiCommandMenuItem(
+        { ...COMMANDS[6], label: 'Search' },
+        false,
+      ).label,
+    ).toBe('Search');
   });
 
   it('role editor: no AI permission toggles', () => {

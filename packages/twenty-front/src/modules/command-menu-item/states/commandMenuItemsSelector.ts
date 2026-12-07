@@ -5,7 +5,10 @@ import { type FlatFrontComponent } from '@/metadata-store/types/FlatFrontCompone
 import { createAtomSelector } from '@/ui/utilities/state/jotai/utils/createAtomSelector';
 import { isDefined } from 'twenty-shared/utils';
 import { type CommandMenuItemFieldsFragment } from '~/generated-metadata/graphql';
-import { filterGrowthOsAiCommandMenuItems } from '~/growth-os/ai/growthOsAiGate';
+import {
+  filterGrowthOsAiCommandMenuItems,
+  relabelGrowthOsAiCommandMenuItem,
+} from '~/growth-os/ai/growthOsAiGate';
 
 export const commandMenuItemsSelector = createAtomSelector<
   CommandMenuItemFieldsFragment[]
@@ -24,14 +27,13 @@ export const commandMenuItemsSelector = createAtomSelector<
       ]),
     );
 
+    const isAiEnabled = get(isAiEnabledState);
+
     // Growth OS: no AI commands while GROWTH_OS_AI_ENABLED is off.
-    return filterGrowthOsAiCommandMenuItems(
-      commandMenuItems,
-      get(isAiEnabledState),
-    )
+    return filterGrowthOsAiCommandMenuItems(commandMenuItems, isAiEnabled)
       .filter((item) => item.isActive)
       .map((item) => ({
-        ...item,
+        ...relabelGrowthOsAiCommandMenuItem(item, isAiEnabled),
         frontComponent: isDefined(item.frontComponentId)
           ? (frontComponentsById.get(item.frontComponentId) ??
             item.frontComponent ??
