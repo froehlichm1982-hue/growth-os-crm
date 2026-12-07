@@ -21,7 +21,7 @@ services:
       dockerfile: packages/twenty-docker/twenty/Dockerfile
       target: twenty
       args:
-        APP_VERSION: ${GROWTH_OS_CRM_VERSION:-rc1}
+        APP_VERSION: ${GROWTH_OS_CRM_VERSION:-2.40.2}
     env_file: [crm.env, crm.secrets.env]
     environment:
       <<: *crm-env
