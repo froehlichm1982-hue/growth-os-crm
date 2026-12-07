@@ -50,7 +50,7 @@ Prices/copy are single-sourced in `packages/twenty-shared/src/i18n/growth-os-whi
     chat) and `/rest/ai` answers a neutral NOT_FOUND "This feature is not available." (also during workspace creation);
     `/mcp` and `/.well-known/mcp/server-card.json` answer 404 and `/.well-known/api-catalog` lists no MCP; the workflow
     AI step is refused; client-config announces no AI models and no onboarding AI chat. The UI shows none of it: no AI
-    sidebar mode, no Settings > AI (the route redirects), no Ask AI / previous AI chats / "Go to AI settings" commands
+    sidebar mode, no Settings > AI (`/settings/ai` and its sub-pages show the 404 page), no Ask AI / previous AI chats / "Go to AI settings" commands
     or list header button, no `@` hotkey, `/chat` is the 404 page, Settings > "APIs & Webhooks" without the MCP tab,
     no AI step in workflows, no AI toggles in roles, no AI usage link, no "AI tool" logic-function trigger. API keys and
     webhooks work as before. Exactly `true` brings back upstream behaviour (note: the upstream AI resolvers are

@@ -1,6 +1,7 @@
 import { renderHook, render, screen } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 
 import { isAiEnabledState } from '@/client-config/states/isAiEnabledState';
 import { useOpenAskAiPageInSidePanel } from '@/side-panel/hooks/useOpenAskAiPageInSidePanel';

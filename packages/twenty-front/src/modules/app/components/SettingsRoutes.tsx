@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { GrowthOsAiRoute } from '~/growth-os/ai/GrowthOsAiRoute';
 import {
   createRoutesFromElements,
   Navigate,
@@ -753,7 +754,9 @@ const createSettingsRouteElements = ({
       <Route path={SettingsPath.Billing} element={<GrowthOsPlanPage />} />
       <Route
         path={SettingsPath.BillingPlans}
-        element={<Navigate to={getSettingsPath(SettingsPath.Billing)} replace />}
+        element={
+          <Navigate to={getSettingsPath(SettingsPath.Billing)} replace />
+        }
       />
       <Route path={SettingsPath.Usage} element={<SettingsUsage />} />
       <Route
@@ -784,9 +787,12 @@ const createSettingsRouteElements = ({
     </Route>
     <Route
       element={
-        <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.AI_SETTINGS}
-        />
+        // Growth OS: all AI settings routes are the 404 page while GROWTH_OS_AI_ENABLED is off.
+        <GrowthOsAiRoute>
+          <SettingsProtectedRouteWrapper
+            settingsPermission={PermissionFlagType.AI_SETTINGS}
+          />
+        </GrowthOsAiRoute>
       }
     >
       <Route path={SettingsPath.AI} element={<SettingsAI />} />
