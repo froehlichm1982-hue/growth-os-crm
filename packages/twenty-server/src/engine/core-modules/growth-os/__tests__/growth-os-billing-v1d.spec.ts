@@ -33,13 +33,13 @@ describe('trial pushes of the billing service', () => {
   it('first payment: active with trialEndsAt null, no trial state any more', () => {
     const e = computeEffectiveEntitlement({ ...base, now: new Date('2026-11-16T00:00:00Z'), stored: row({ status: 'active', trialEndsAt: null, seats: 5, lookupKey: 'crm_growth_m', interval: 'month' }) });
 
-    expect(e).toMatchObject({ status: 'active', isTrial: false, trialEndsAt: null, hasSubscription: false, trialDaysLeft: null, seatsAllowed: 5 });
+    expect(e).toMatchObject({ status: 'active', isTrial: false, trialEndsAt: null, hasSubscription: true, trialDaysLeft: null, seatsAllowed: 5 });
   });
 
   it('edge 1: bought with <= 2 days + 1 h left means active at once (no "billing starts" state)', () => {
     const e = computeEffectiveEntitlement({ ...base, now: new Date('2026-11-13T00:00:00Z'), stored: row({ status: 'active', trialEndsAt: null, seats: 3, lookupKey: 'crm_growth_m' }) });
 
-    expect(e.hasSubscription).toBe(false);
+    expect(e.hasSubscription).toBe(true); // a paid subscription exists (active)
     expect(e.isTrial).toBe(false);
   });
 });

@@ -31,6 +31,11 @@ export type GrowthOsStoredEntitlement = {
   graceUntil?: Date | null;
   lookupKey?: string | null;
   cancelAtPeriodEnd?: boolean | null;
+  // growth-os-billing version (null/undefined = local or older mock state).
+  version?: number | null;
+  // When the service last confirmed this row: last applied push / last reconcile read.
+  updatedAt?: Date | null;
+  syncedAt?: Date | null;
 };
 
 export type GrowthOsEffectiveEntitlement = {
@@ -61,6 +66,20 @@ export type GrowthOsEffectiveEntitlement = {
 const addDays = (date: Date, days: number) =>
   new Date(date.getTime() + days * DAY_MS);
 
+const isDefinedDate = (value: Date | string | null | undefined) =>
+  value !== null && value !== undefined && !Number.isNaN(new Date(value).getTime());
+
+const isDefinedNumber = (value: number | null | undefined): value is number =>
+  typeof value === 'number';
+
+const latestDate = (...values: (Date | string | null | undefined)[]) => {
+  const times = values
+    .filter(isDefinedDate)
+    .map((value) => new Date(value as Date | string).getTime());
+
+  return times.length > 0 ? new Date(Math.max(...times)) : null;
+};
+
 export const computeEffectiveEntitlement = ({
   workspaceId,
   stored,
@@ -90,10 +109,25 @@ export const computeEffectiveEntitlement = ({
       stored?.trialEndsAt ?? addDays(workspaceCreatedAt, GROWTH_OS_TRIAL_DAYS);
     plan = stored?.plan ?? GROWTH_OS_TRIAL_PLAN;
 
-    // trialEndsAt in the past is an expired trial, never an active one: the service keeps
-    // pushing status `trialing` for an expired card-free trial (with graceUntil set) until the
-    // grace is over, then pushes canceled + readOnly.
-    if (now < trialEndsAt) {
+    // The service's clock decides (in test runs a Stripe test clock, which runs ahead of the
+    // wall clock). An expired card-free trial is pushed as status `trialing` with graceUntil set
+    // (then canceled + readOnly); graceUntil/readOnly are never set on a running trial.
+    const serviceSaysExpired =
+      !!stored &&
+      !stored.lookupKey &&
+      (isDefinedDate(stored.graceUntil) || stored.readOnly === true);
+    // The service confirmed "still trialing" after the wall-clock trial end: trust it.
+    const confirmedAt = latestDate(stored?.updatedAt, stored?.syncedAt);
+    const serviceSaysRunning =
+      !!stored &&
+      isDefinedNumber(stored.version) &&
+      !serviceSaysExpired &&
+      confirmedAt !== null &&
+      confirmedAt >= trialEndsAt;
+
+    // Without a word from the service the local clock is the fallback: trialEndsAt in the
+    // past is an expired trial, never an active one.
+    if (!serviceSaysExpired && (serviceSaysRunning || now < trialEndsAt)) {
       status = 'trialing';
       effectivePlan = plan;
     } else {
@@ -139,13 +173,22 @@ export const computeEffectiveEntitlement = ({
         : localReadOnly;
 
   const definition = GROWTH_OS_PLAN_DEFINITIONS[effectivePlan];
-  // The service keeps the remaining no-card trial days when a plan is bought with more than
+  // A paid subscription exists for the workspace (Stripe side), whatever the access level is now:
+  //   active, past_due (dunning, also when read-only after the grace) and unpaid: yes
+  //   trialing with a lookupKey: a plan bought during the trial (billing starts at trial end): yes
+  //   trialing without a lookupKey (card-free trial), trial_expired, canceled, no row: no
+  // The service keeps the remaining card-free trial days when a plan is bought with more than
   // ~2 days left: status stays `trialing` but a subscription (lookupKey) exists. The purchased
-  // seats and features apply from then on; billing starts when the trial ends.
+  // seats and features apply from then on.
   const hasSubscription =
-    stored?.status === 'trialing' && !!stored.lookupKey && status === 'trialing';
+    status === 'active' ||
+    status === 'past_due' ||
+    status === 'unpaid' ||
+    (status === 'trialing' && !!stored?.lookupKey);
   const isPaying =
-    status === 'active' || status === 'past_due' || hasSubscription;
+    status === 'active' ||
+    status === 'past_due' ||
+    (status === 'trialing' && !!stored?.lookupKey);
   const seatsPurchased = isPaying ? (stored?.seats ?? null) : null;
 
   const seatsAllowed =

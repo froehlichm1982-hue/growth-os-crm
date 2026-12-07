@@ -103,9 +103,15 @@ const makeFakeDataSource = (workspaceIds: string[]) => {
     if (sql.includes('INSERT INTO core."growthOsPlanEntitlement"')) {
       const [workspaceId, plan, status, seats, interval, trialEndsAt, currentPeriodEnd, statusChangedAt, customerRef, featureOverrides, aiMonthlyCap, lastEventId, lastEventAt, , version, readOnly, graceUntil, cancelAtPeriodEnd, lookupKey] = params;
 
-      rows.set(String(workspaceId), { workspaceId, plan, status, seats, interval, trialEndsAt, currentPeriodEnd, statusChangedAt, customerRef, featureOverrides, aiMonthlyCap, aiUsageCount: 0, aiUsagePeriod: null, lastEventId, lastEventAt, version, readOnly, graceUntil, cancelAtPeriodEnd, lookupKey });
+      const current = rows.get(String(workspaceId));
 
-      return [];
+      // mirrors the guarded upsert: same event id or an older version writes nothing
+      if (current && (current.lastEventId === lastEventId || (typeof version === 'number' && typeof current.version === 'number' && version < current.version))) return [];
+      const keptStatusChangedAt = current && current.status === status && current.statusChangedAt ? current.statusChangedAt : statusChangedAt;
+
+      rows.set(String(workspaceId), { workspaceId, plan, status, seats, interval, trialEndsAt, currentPeriodEnd, statusChangedAt: keptStatusChangedAt, customerRef, featureOverrides, aiMonthlyCap, aiUsageCount: 0, aiUsagePeriod: null, lastEventId, lastEventAt, version, readOnly, graceUntil, cancelAtPeriodEnd, lookupKey });
+
+      return [{ workspaceId }];
     }
 
     return [];

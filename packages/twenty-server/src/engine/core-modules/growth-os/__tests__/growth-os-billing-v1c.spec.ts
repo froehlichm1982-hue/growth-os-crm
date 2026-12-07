@@ -144,7 +144,7 @@ describe('a plan bought during the no-card trial keeps the trial days', () => {
   it('after the first payment the service pushes active and it is a normal paid plan', () => {
     const e = computeEffectiveEntitlement({ ...base, now: new Date('2026-11-16T00:00:00Z'), stored: row({ status: 'active', trialEndsAt: null, lookupKey: 'crm_growth_m' }) });
 
-    expect(e).toMatchObject({ status: 'active', isTrial: false, hasSubscription: false, seatsAllowed: 8 });
+    expect(e).toMatchObject({ status: 'active', isTrial: false, hasSubscription: true, seatsAllowed: 8 });
   });
 });
 

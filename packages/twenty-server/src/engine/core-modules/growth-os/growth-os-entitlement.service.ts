@@ -76,6 +76,10 @@ export class GrowthOsEntitlementService implements OnModuleInit {
     private readonly growthOsBillingClient: GrowthOsBillingClient,
   ) {}
 
+  // Local clock, only the fallback when the billing service has not spoken (trial and grace
+  // dates come from the service). Replaceable in tests.
+  now: () => Date = () => new Date();
+
   // Tell growth-os-billing the new member count (licensed seat quantity).
   async notifySeatChange(workspaceId: string) {
     const usage = await this.getUsage(workspaceId);
@@ -175,8 +179,8 @@ export class GrowthOsEntitlementService implements OnModuleInit {
     const value = computeEffectiveEntitlement({
       workspaceId,
       stored,
-      workspaceCreatedAt: workspaceRows[0]?.createdAt ?? new Date(),
-      now: new Date(),
+      workspaceCreatedAt: workspaceRows[0]?.createdAt ?? this.now(),
+      now: this.now(),
       unpaidAccess: config.unpaidAccess as 'read_only' | 'starter',
       aiMonthlyCap: config.aiMonthlyCap,
     });
