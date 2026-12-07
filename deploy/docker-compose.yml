@@ -95,7 +95,7 @@ services:
 secrets:
   module_crm_webhook_secret:
     # 600 file handed over by OS Lead, owned by uid 1000 (the container user)
-    file: ${MODULE_CRM_WEBHOOK_SECRET_HOST_FILE:?set MODULE_CRM_WEBHOOK_SECRET_HOST_FILE in crm.secrets.env or the shell}
+    file: ${MODULE_CRM_WEBHOOK_SECRET_HOST_FILE:?set MODULE_CRM_WEBHOOK_SECRET_HOST_FILE in crm.env (see env.production.example) or the shell}
 
 volumes:
   crm-db:

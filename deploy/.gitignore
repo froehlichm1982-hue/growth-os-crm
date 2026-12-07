@@ -1,3 +1,4 @@
 crm.env
 crm.secrets.env
 backups/
+crm.env.pre-go.*

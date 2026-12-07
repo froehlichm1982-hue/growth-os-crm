@@ -5,7 +5,7 @@
 #   CRM_ENV=... CRM_SECRETS_ENV=... ./preflight.sh      (defaults: ./crm.env ./crm.secrets.env)
 # Exit code 0 = all checks passed, 1 = at least one FAIL.
 set -u
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 GO=0; [ "${1:-}" = "--go" ] && GO=1
 ENV_FILE="${CRM_ENV:-./crm.env}"; SECRETS_FILE="${CRM_SECRETS_ENV:-./crm.secrets.env}"
 fails=0

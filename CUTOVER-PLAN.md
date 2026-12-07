@@ -10,7 +10,7 @@ Revised 30 Nov 2026 (Europe/Berlin) after Markus' decision and OS Lead's read-on
 
 1. Caddy sends `crm.scalepoint-ventures.com` and `*.crm.scalepoint-ventures.com` to the new stack on `127.0.0.1:3110`. The old UI hosts (`crm.`, `app.crm.`, `spv.crm.`, `spv-qa.crm.`, `oldorff.crm.`) are retired from Caddy. The two portal Caddy blocks stay **byte-identical**.
 2. **The old stack is not stopped, changed or restarted.** No compose edit. Its server, worker and db keep running; the portal keeps `TWENTY_URL=http://server:3000` on `twenty_default`. The old server stays reachable on `127.0.0.1:3000` internally.
-3. The global Caddy `ask` points at the new `GET /internal/tls-ask`, which approves a certificate only for the apex and for a **workspace that exists**.
+3. The global Caddy `ask` points at the **union ask** (appendix A, `deploy/tls-ask-union.py`, `127.0.0.1:3120`): the exact portal hosts go to the old ask, everything else to the new `GET /internal/tls-ask`, which approves a certificate only for the apex and for a **workspace that exists**. The union ask is **required**: OS Lead confirmed (30 Nov) that a portal block uses `tls { on_demand }`.
 4. Rollback is a Caddy revert (seconds), which restores the old UI hosts.
 
 **Fallback: C** (new CRM on `go.crm.` + `*.go.crm.`, section 6), if the portal check in section 3 finds that the portal depends on the `crm.` host. **Dropped: B** (migrating old workspaces; no longer needed, the old data stays where it is). **Superseded: the old option A** (pin the old hosts, SaaS takes the wildcard): it assumed the old UI hosts must keep working. Under the new decision they are retired instead, which is simpler (section 7).
@@ -40,7 +40,7 @@ Note: "nobody uses the old UI" is Markus' statement, not something I could check
 | `app.crm.`, `spv.crm.`, `spv-qa.crm.`, `oldorff.crm.` | old UI (via `*.crm.`, maybe explicit blocks) | **retired**: they fall into `*.crm.` and reach the new stack, which answers "workspace not found" (no new certificate is issued for them, section 4) |
 | Portal blocks (`portal.`, `oldorff.portal.`) | to `127.0.0.1:3100` | **identical, byte for byte** |
 | Old server, worker, db, portal containers, compose project `twenty`, `/opt/spv-crm` | running | **running, untouched** (not even restarted) |
-| Global `on_demand_tls { ask … }` | existing endpoint | `http://127.0.0.1:3110/internal/tls-ask` (or the union ask, section 4) |
+| Global `on_demand_tls { ask … }` | existing endpoint (`127.0.0.1:5555/check`) | **the union ask** `http://127.0.0.1:3120/ask` (appendix A; it calls the new `http://127.0.0.1:3110/internal/tls-ask` for everything except the exact portal hosts) |
 | Billing service | `MODULE_CRM_*` point at `crm.` | already the right host; they start to work (pushes reach the new stack) |
 
 The portal never talks to `crm.`: it reaches the old server through the compose network. That is why retiring the public old UI hosts does not touch it. **Two things could still tie the portal to the public `crm.` host and are the first checks (section 3):** file/image URLs that the old server builds from its `SERVER_URL`, and the on-demand certificates of the portal hosts.
@@ -81,11 +81,11 @@ Facts about Caddy that decide this:
 What that means here:
 - **New `crm.` hosts:** the new `tls-ask` approves the apex and `<workspace>.crm.` only for a workspace that exists in the **new** database. A scanner asking for `anything.crm.` gets no certificate (today's behaviour hands them one). Verified in code and live on the local build; OS Lead verifies on the server (section 8).
 - **Retired old UI hosts** (`app.`, `spv.`, `spv-qa.`, `oldorff.` under `crm.`): they do not need a certificate any more. Existing certificates in storage may still be served until they expire; a visit lands on the new stack's "workspace not found". New certificates for them are refused (no such workspace in the new DB), which is intended.
-- **Portal hosts: OS Lead must verify whether their blocks use `tls { on_demand }`.**
+- **Portal hosts: OS Lead confirmed (30 Nov) that the portal block uses `tls { on_demand }`, so the union ask below applies. OS Lead re-checks the exact FQDNs before GO; the cases are kept for the record.**
   - **No `on_demand` (an ordinary named block):** the portal certificates are managed by Caddy and do not depend on `ask` at all. Changing the global `ask` is harmless for them. Confirm the certificate end dates before and after (the baseline does).
   - **With `on_demand`:** their certificates (new issue, and a renewal if Caddy re-asks) now go through the new `ask`, which would refuse them (not workspaces). **Then do not repoint `ask` plainly: use the union ask (appendix A)**, which asks the existing endpoint first and the new one second, so the portal hosts keep their current approval. The portal blocks themselves are still not edited.
   - **If the portal hosts are a wildcard pattern** (for example `*.portal.`) with `on_demand`: same rule, union ask, and the existing ask endpoint must keep running (it does: the old server keeps running).
-- The union ask is a small new moving part: use it only if the portal blocks need it. Without `on_demand` in the portal blocks, point `ask` straight at `http://127.0.0.1:3110/internal/tls-ask`.
+- The union ask is a small new moving part and is **required here** (the portal block uses `on_demand`). Only if the re-check finds no `on_demand` in any portal block, `ask` may point straight at `http://127.0.0.1:3110/internal/tls-ask`. It must be running (and tested, appendix A) **before** the Caddy reload; port 3120 must be free (OS Lead confirms).
 
 ### Reserved subdomains
 
@@ -139,7 +139,7 @@ What that means here:
  {
  	on_demand_tls {
 -		ask <EXISTING-ASK-URL>
-+		ask http://127.0.0.1:3110/internal/tls-ask      # or http://127.0.0.1:3120/ask (union, appendix A) if a portal block uses on_demand
++		ask http://127.0.0.1:3120/ask      # the union ask (appendix A). Plain http://127.0.0.1:3110/internal/tls-ask only if no portal block uses on_demand
  	}
  }
 
@@ -193,7 +193,7 @@ Use it if section 3 check 3 shows that the portal needs the public `crm.` host, 
 
 | Risk | Likelihood | Mitigation |
 |---|---|---|
-| Portal hosts use `on_demand` and the new `ask` refuses them | unknown (OS Lead verifies) | union ask; the baseline compares the certificate end dates; certificates do not expire the minute the config changes, so there is time to revert |
+| Portal hosts use `on_demand` and the new `ask` refuses them | **yes** (OS Lead, 30 Nov) | union ask (required); the baseline compares the certificate end dates; certificates do not expire the minute the config changes, so there is time to revert |
 | The old server builds file/image URLs from `SERVER_URL=https://crm.…` and the portal passes them to the browser | unknown | section 3 check 3 with a real record that has an avatar/attachment; fallback C if yes (the old stack must not be changed) |
 | Out-of-memory or disk pressure on the CX23/CX33 during the image build or the new Postgres, killing portal containers | real on the CX23, small on a resized CX33 | wait for the CX33; build off-peak; memory limits; watch `free -m`; no prune |
 | A bad Caddy edit | low | `caddy validate`, graceful reload (keeps the old config on failure), byte-compare of the portal blocks, baseline, one-command rollback |
@@ -201,41 +201,18 @@ Use it if section 3 check 3 shows that the portal needs the public `crm.` host, 
 | Compose project/port/network clash | removed by design | `preflight.sh` checks name, port, network, no implicit `.env` |
 | The old UI was used after all | Markus says no | Caddy revert restores it; certificates for the old hosts stay in storage |
 
-## Appendix A: union ask (only when a portal block uses `on_demand`, and for fallback C)
+## Appendix A: union ask (required under A2: a portal block uses `on_demand`; also needed for fallback C)
 
 One global `ask` URL. Confirmed by OS Lead (30 Nov): the portal block uses `tls { on_demand }` and the existing ask (Caddy-internal `127.0.0.1:5555/check`) is a permissive regex that approves any one-label `*.crm.` host. So this stdlib service asks the existing endpoint **only for the exact portal host names**, and the new stack for everything else (no scanner certificates for random `*.crm.` names).
 
-```python
-# /opt/growth-os-crm/tls-ask-union.py   (listens on 127.0.0.1:3120, loopback only)
-import os, urllib.request, urllib.parse
-from http.server import BaseHTTPRequestHandler, HTTPServer
+The service is the file **`deploy/tls-ask-union.py`** (Python 3 standard library only, loopback only, port 3120; settings by environment: `PORTAL_HOSTS`, `OLD_ASK_URL`, `NEW_ASK_URL`, `UNION_PORT`). Logic: an empty domain is refused (403); a domain that is exactly in `PORTAL_HOSTS` is answered by the old ask; every other domain by the new ask; a failing or unreachable ask means 403.
 
-OLD = os.environ.get("OLD_ASK_URL", "http://127.0.0.1:5555/check")   # the current global ask URL
-NEW = "http://127.0.0.1:3110/internal/tls-ask"
-PORTAL_HOSTS = {h.strip().lower() for h in os.environ.get(
-    "PORTAL_HOSTS", "portal.scalepoint-ventures.com,oldorff.portal.scalepoint-ventures.com").split(",") if h.strip()}
-
-def ok(url, domain):
-    try:
-        with urllib.request.urlopen(f"{url}{'&' if '?' in url else '?'}domain={urllib.parse.quote(domain)}", timeout=3) as r:
-            return r.status == 200
-    except Exception:
-        return False
-
-class H(BaseHTTPRequestHandler):
-    def do_GET(self):
-        domain = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("domain", [""])[0]
-        d = domain.strip().lower().rstrip(".")
-        if not d:
-            allowed = False
-        elif d in PORTAL_HOSTS:
-            allowed = ok(OLD, d)          # portal: exactly the decision it gets today
-        else:
-            allowed = ok(NEW, d)          # crm. and *.crm.: only existing workspaces
-        self.send_response(200 if allowed else 403); self.end_headers()
-    def log_message(self, *a): pass
-
-HTTPServer(("127.0.0.1", 3120), H).serve_forever()
+```bash
+# on the server, e.g. as a systemd unit (OS Lead writes the unit; the line below is only the command):
+PORTAL_HOSTS=<exact portal FQDNs from the Caddyfile, comma separated> \
+OLD_ASK_URL=<the CURRENT global ask URL, verify> \
+  python3 /opt/growth-os-crm/repo/deploy/tls-ask-union.py        # listens on 127.0.0.1:3120
 ```
+
 
 Before GO, OS Lead confirms the exact portal FQDNs in the Caddyfile and sets `PORTAL_HOSTS` to that list. Test: portal host (200), `crm.` (200), an existing workspace (200), `nothing-1.crm.` (403). Run as a systemd unit; if it is down Caddy refuses new certificates (existing ones keep working): monitor it.

@@ -2,7 +2,11 @@
 # Read-only smoke test of a running stack. Usage: ./smoke.sh [https://crm.scalepoint-ventures.com] [https://billing.scalepoint-ventures.com] [existing-workspace-subdomain]
 # Automatic checks only; the human journey is human-tests/crm.md.
 set -u
-BASE="${1:-https://crm.scalepoint-ventures.com}"; BILLING="${2:-https://billing.scalepoint-ventures.com}"
+# BASE and BILLING are used inside the check strings (eval)
+# shellcheck disable=SC2034
+BASE="${1:-https://crm.scalepoint-ventures.com}"
+# shellcheck disable=SC2034
+BILLING="${2:-https://billing.scalepoint-ventures.com}"
 fails=0
 check() { if eval "$2"; then printf 'PASS  %s\n' "$1"; else printf 'FAIL  %s\n' "$1"; fails=$((fails+1)); fi; }
 code() { curl -sS -o /dev/null -m 15 -w '%{http_code}' "$@" 2>/dev/null; }
