@@ -60,6 +60,13 @@ export const useGrowthOsBillingSession = () => {
   return { openSession, loading };
 };
 
+// `now`: the billing service clock when the plan carries one (serviceTime, Stripe test clock), else real time.
+export const growthOsServiceNow = (serviceTime?: string | null) => {
+  const time = serviceTime ? Date.parse(serviceTime) : Number.NaN;
+
+  return Number.isNaN(time) ? Date.now() : time;
+};
+
 export const growthOsDaysUntil = (iso: string | null, now = Date.now()) =>
   iso === null
     ? null

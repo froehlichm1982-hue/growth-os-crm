@@ -9,6 +9,7 @@ export const GROWTH_OS_PLAN_QUERY = gql`
       isTrial
       trialEndsAt
       trialDaysLeft
+      serviceTime
       graceEndsAt
       isReadOnly
       cancelAtPeriodEnd
@@ -62,6 +63,8 @@ export type GrowthOsPlanData = {
   isTrial: boolean;
   trialEndsAt: string | null;
   trialDaysLeft: number | null;
+  // Billing service clock (Stripe test clock) the server counted the days from; null = real time.
+  serviceTime?: string | null;
   graceEndsAt: string | null;
   isReadOnly: boolean;
   cancelAtPeriodEnd: boolean;

@@ -11,6 +11,7 @@ import { GROWTH_OS_GRACE_DAYS_UI } from '~/growth-os/plan/growthOsBillingConstan
 import { useGrowthOsPlan } from '~/growth-os/plan/useGrowthOsPlan';
 import {
   growthOsDaysUntil,
+  growthOsServiceNow,
   useGrowthOsBillingSession,
 } from '~/growth-os/plan/useGrowthOsBillingSession';
 import { GrowthOsIcon } from '~/growth-os/states/GrowthOsStates';
@@ -69,7 +70,11 @@ const GrowthOsBillingBannerInner = () => {
   }
 
   if (plan.status === 'past_due') {
-    const daysLeft = growthOsDaysUntil(plan.graceEndsAt) ?? 0;
+    const daysLeft =
+      growthOsDaysUntil(
+        plan.graceEndsAt,
+        growthOsServiceNow(plan.serviceTime),
+      ) ?? 0;
     const day = Math.min(
       GROWTH_OS_GRACE_DAYS_UI,
       Math.max(1, GROWTH_OS_GRACE_DAYS_UI - daysLeft + 1),
