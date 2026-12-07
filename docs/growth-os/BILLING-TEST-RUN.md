@@ -10,8 +10,8 @@ It was dry-run only against the local stub, never against the real service; the 
 
 ## 1. When can this run
 
-The cases need the **public** CRM, because the billing service pushes webhooks to `https://crm.scalepoint-ventures.com/webhooks/growth-os-billing`
-and the checkout return URLs land on the workspace host. So: **after GO-day step "Caddy switch" is done and the smoke test is green** (`GO-DAY-CHECKLIST.md`),
+The cases need the **public** CRM, because the billing service pushes webhooks to `https://go.crm.scalepoint-ventures.com/webhooks/growth-os-billing` (live host, option C)
+and the checkout return URLs land on the workspace host. So: **with the live CRM on `go.crm.` (option C, Caddy switch done) and `deploy/smoke.sh` green** (GO-day checklist),
 not before. Before the switch the CRM on 3110 is internal only and the service cannot reach it.
 Until then only T1, T9 (via `127.0.0.1:3110`), T16, T17, T18 and T19 can be tried on the server, and they are covered by the local stub run (61/61) and the mock run (47/47).
 
@@ -33,8 +33,8 @@ Service (growth-os-billing), **[OS Lead confirms]** each point on the server:
 | Point | How to check | Expect |
 |---|---|---|
 | Test mode | `curl https://billing.scalepoint-ventures.com/healthz` | `"livemode":false` (T1). If `true`: stop, do not run a single case |
-| Webhook registered once | service admin / DB | `https://crm.scalepoint-ventures.com/webhooks/growth-os-billing`, all workspaces |
-| Return hosts | service config | `crm.scalepoint-ventures.com` and `*.crm.scalepoint-ventures.com` allowed |
+| Webhook registered once | service admin / DB | `https://go.crm.scalepoint-ventures.com/webhooks/growth-os-billing`, all workspaces |
+| Return hosts | service config | `go.crm.scalepoint-ventures.com` and `*.go.crm.scalepoint-ventures.com` allowed (the existing `*.crm.` rule covers them) |
 | Test clock API (only for the clock cases, §4) | service `.env` | `ALLOW_TEST_CLOCK_API=true`, only while in test mode |
 | CRM module secret | service `.env` `MODULE_CRM_WEBHOOK_SECRET` | the same value as in the CRM's secret file |
 | Stripe CLI | `stripe --version`, logged in to the TEST account of the service | needed only for `stripe test_helpers test_clocks advance` |
@@ -43,7 +43,7 @@ Shell variables on the server (no secret value ever goes on a command line):
 
 ```
 export BILLING=https://billing.scalepoint-ventures.com
-export CRM=https://crm.scalepoint-ventures.com
+export CRM=https://go.crm.scalepoint-ventures.com     # the default of billing-test-run.sh
 export SECRET_FILE=/path/to/crm-module-secret        # the same 600 file
 export RESULTS=$HOME/billing-test-results.tsv
 cd /opt/growth-os-crm/repo/deploy                     # [OS Lead confirms] where the repo checkout is
@@ -110,7 +110,7 @@ One continuous flow on workspace A, then the side cases. Do not reorder the main
 |---|---|---|---|
 | T2 | sign up with a new email, create workspace A, then `./billing-test-run.sh ent <W>` | 200, `trialing`, plan growth, ~+14 days, no card; DB row exists | |
 | T3 | plan page | "Growth trial · 14 days left", 25 seats, nothing read-only | |
-| A1 | plan page and the plan list, English and German | "AI features – coming soon" / "KI-Funktionen – bald verfügbar" wherever plans or features are listed; **no** buy, upgrade or checkout button for AI; Scale itself still has its "Upgrade" (€39) | |
+| A1 | plan page and the plan list, English and German, with `GROWTH_OS_AI_ENABLED` unset/false (live) | **no** mention of AI or KI and no "coming soon" / "bald verfügbar" anywhere (plan cards, plan page, feature lists); the `growthOsPlan` answer has no `ai` key in `features` or `catalog`; **no** buy, upgrade or checkout button for AI; Scale itself still has its "Upgrade" (€39) | |
 | T24a | service delivery log of the signup | `trialing`, `lookupKey` null, seats null, `trialEndsAt` set | |
 | T4 | "Upgrade to Growth" monthly | hosted checkout, log shows `crm_growth_m` | |
 | T22a | (same click) billing log | answer `mode=checkout` | |
@@ -180,7 +180,7 @@ One line per case, in a TSV file you keep next to the server notes:
 ./billing-test-run.sh summary
 ```
 
-Cases: `T1`–`T29` (with `T5b`, `T22b`, `T22c`), `M1`–`M5`, `P1`–`P4`, and `A1` (AI "coming soon", new in this release; not in `TEST-CASES-billing.md`).
+Cases: `T1`–`T29` (with `T5b`, `T22b`, `T22c`), `M1`–`M5`, `P1`–`P4`, and `A1` (AI hidden while `GROWTH_OS_AI_ENABLED` is off, new in this release; not in `TEST-CASES-billing.md`).
 Times are written in Europe/Berlin. Hand the file back with the delivery ids of every FAIL. Without the script: copy the table headers of §5 into a sheet with the columns
 `case | PASS/FAIL/SKIP | time | note | delivery id`.
 

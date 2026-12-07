@@ -2,7 +2,20 @@
 
 Revised 30 Nov 2026 (Europe/Berlin) after Markus' decision and OS Lead's read-only server facts. **Document only.** Nothing here was run, nothing was changed on any server. I have no server access: every command is for OS Lead, every "current" fact is as reported, marked **(verify)** where OS Lead must look first.
 
-## 0. Decision and recommendation
+## LIVE STATE (7 Dec 2026, 20:14–20:45 Asia/Saigon = 14:14–14:45 Europe/Berlin): option C is live
+
+Markus gave the GO; OS Lead switched to **option C** (section 6), not A2. As reported by OS Lead (I have no server access):
+- `crm.env`: `SERVER_URL` and `FRONTEND_URL` = `https://go.crm.scalepoint-ventures.com`. The new stack runs `growth-os-crm:rc1-3e249f7` on `127.0.0.1:3110`.
+- Caddy: its own site file `/etc/caddy/sites/growth-os-crm.caddy` for `go.crm.scalepoint-ventures.com, *.go.crm.scalepoint-ventures.com` → `127.0.0.1:3110`. The old `crm.`/`*.crm.` blocks and both portal blocks are unchanged (14 of 14 hosts checked).
+- TLS ask: the existing ask on `127.0.0.1:5555` got one new rule, only for the `go.crm.` suffix. **`deploy/tls-ask-union.py` is deliberately NOT running under C** (it would have refused the old `*.crm.` certificates); it stays an **A2-only** tool (appendix A).
+- DNS: A/AAAA for `go.crm` and `*.go.crm` are set (Hetzner zone 1287953; zone backups in OS Lead's cutover folder).
+- Billing: `MODULE_CRM_WEBHOOK_URL` and `MODULE_CRM_WELCOME_URL` point to `go.crm.`.
+- The old stack under `/opt/spv-crm` (portal) was not touched. Rollback: `ROLLBACK-goc-20261207.txt` in OS Lead's cutover folder (Caddy revert, `deploy.sh --rollback`, billing `.env` backup, optional DNS removal).
+- T1–T29 ran against the TEST-mode billing service on `go.crm.` (results kept by OS Lead); the fixes from that run are in rc2.
+
+**A2 (`crm.` + `*.crm.`) is postponed** and is a separate decision (Markus). Everything below that describes A2 is kept as the documented later option; all repo defaults (env example, `smoke.sh`, `billing-test-run.sh`, return-URL fallback, brand URL) now point to `go.crm.`.
+
+## 0. Decision and recommendation (30 Nov; superseded by the live state above)
 
 **Markus (30 Nov):** the old CRM may be overwritten (nobody uses its UI). **Only the customer portal must keep working and stay untouched.**
 
@@ -160,13 +173,13 @@ What that means here:
 
 Order of work: edit, `caddy validate --config /etc/caddy/Caddyfile`, then **prove the portal blocks are unchanged**: extract both blocks from `Caddyfile.before` and the new file and `diff` them (must print nothing), and `caddy adapt` before/after and compare the portal routes. Then `systemctl reload caddy` (graceful: a failing reload keeps the old configuration running). `@internal` keeps the ask endpoint off the public site; the endpoint also refuses requests that carry `X-Forwarded-*`.
 
-## 6. Fallback C: new CRM on `go.crm.` + `*.go.crm.`
+## 6. Option C: new CRM on `go.crm.` + `*.go.crm.` (LIVE since 7 Dec 2026)
 
 Use it if section 3 check 3 shows that the portal needs the public `crm.` host, or if Markus changes his mind about the old UI. Everything in A2 stays, except:
 - `SERVER_URL` and `FRONTEND_URL` = `https://go.crm.scalepoint-ventures.com` (preflight accepts it; the return-URL allowlist follows `FRONTEND_URL`, unit-tested). **Never `app.crm.`**: it is the old stack's login host (`DEFAULT_SUBDOMAIN=app`), and preflight fails on it.
 - DNS: `go.crm` and `*.go.crm` (the `*.crm` wildcard does not cover `x.go.crm`).
 - Caddy: an **additional** block `go.crm.scalepoint-ventures.com, *.go.crm.scalepoint-ventures.com` → `127.0.0.1:3110`, the old `crm.`/`*.crm.` block stays exactly as it is. `*.crm.` matches `go.crm.` (one label), so the explicit block is mandatory; Caddy prefers the exact host over the wildcard, verify with `caddy adapt` and a curl that `go.crm.` and `app.crm.` answer from different stacks. `x.go.crm.` has two labels and is not matched by `*.crm.`.
-- `ask`: the union ask (appendix A) is **required**, because the old `crm.` hosts stay on the old `ask`.
+- `ask`: as done live, one extra rule in the existing ask for the `go.crm.` suffix only (no union ask: it would refuse the old `*.crm.` certificates). The union ask (appendix A) is for A2 only.
 - Billing env: `MODULE_CRM_WEBHOOK_URL` and `MODULE_CRM_WELCOME_URL` to `go.crm.`; return hosts need no change; site and mail links to `go.crm.`.
 - Rollback: remove the block, reload.
 
@@ -201,7 +214,7 @@ Use it if section 3 check 3 shows that the portal needs the public `crm.` host, 
 | Compose project/port/network clash | removed by design | `preflight.sh` checks name, port, network, no implicit `.env` |
 | The old UI was used after all | Markus says no | Caddy revert restores it; certificates for the old hosts stay in storage |
 
-## Appendix A: union ask (required under A2: a portal block uses `on_demand`; also needed for fallback C)
+## Appendix A: union ask (A2 only; NOT used under the live option C)
 
 One global `ask` URL. Confirmed by OS Lead (30 Nov): the portal block uses `tls { on_demand }` and the existing ask (Caddy-internal `127.0.0.1:5555/check`) is a permissive regex that approves any one-label `*.crm.` host. So this stdlib service asks the existing endpoint **only for the exact portal host names**, and the new stack for everything else (no scanner certificates for random `*.crm.` names).
 

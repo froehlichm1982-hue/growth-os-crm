@@ -3,6 +3,10 @@
 One release package. OS Lead executes it; Markus gives the GO. Nothing here has been deployed or sent. Only the branch `release-candidate-1` was pushed to GitHub (`froehlichm1982-hue/growth-os-crm`, no force, with Markus' OK; head `229ff0f24c4` at the time of the last verification run, later local commits are listed in §9); no other branch, no PR.
 Prepared 27 Nov 2026, Europe/Berlin. Never touch `/opt/spv-crm`: this package uses its own directory, compose project, network, volumes and port.
 
+## LIVE STATE (7 Dec 2026): option C, `go.crm.scalepoint-ventures.com` + `*.go.crm.`
+
+rc1 (`growth-os-crm:rc1-3e249f7`) is live on `go.crm.` since 7 Dec 2026, 14:18 Europe/Berlin (Caddy reload, as reported by OS Lead): `SERVER_URL`/`FRONTEND_URL` = `https://go.crm.scalepoint-ventures.com`, own Caddy site file `/etc/caddy/sites/growth-os-crm.caddy`, one extra rule in the existing ask (`127.0.0.1:5555`) for the `go.crm.` suffix, DNS `go.crm` + `*.go.crm`, billing webhook/welcome URLs on `go.crm.`. `deploy/tls-ask-union.py` is **A2-only** and not running. A2 (`crm.`) is postponed (separate decision). Details: `CUTOVER-PLAN.md` "LIVE STATE". rc2 (this branch) fixes what the T1–T29 run found and hides AI (`GROWTH_OS_AI_ENABLED=false`).
+
 ## 1. What is released
 
 `release-candidate-1` (local branch) = `ds-v2-pr1` (PR #2, head `bd727e77a7d`, which already contains `ds-v2`) + `billing-v1` + the deploy package.
@@ -30,7 +34,8 @@ Two files in `deploy/` (copy the examples, never commit the filled ones): `crm.e
 | `ANALYTICS_ENABLED` | `false` | no tracking |
 | `SENTRY_DSN`, `SENTRY_FRONT_DSN`, `SENTRY_ENVIRONMENT`, `CLICKHOUSE_URL` | unset | Sentry and analytics off |
 | `EXCEPTION_HANDLER_DRIVER`, `SUPPORT_DRIVER` | `console`, `none` | |
-| AI keys: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, `AI_PROVIDERS` | unset | AI off. AI is shown as "coming soon" on Scale (EN "AI features – coming soon", DE "KI-Funktionen – bald verfügbar"); there is no AI checkout or upgrade path and the server refuses every AI request on every plan (`GROWTH-OS-BILLING.md`). Scale itself stays buyable |
+| `GROWTH_OS_AI_ENABLED` | `false` (or unset) | AI is not offered and **not mentioned anywhere**: no AI line on plan cards, plan page, feature lists, the plan catalog or the `growthOsPlan` answer (`features` has no `ai` key, `aiMonthlyCap` 0), no "coming soon"; every AI request is refused on every plan ("This feature is not available.", limit `featureUnavailable`). Only exactly `true` (later, when AI ships, Markus' decision) brings back the Scale line (EN "AI features", DE "KI-Funktionen", already translated) and lets AI through on Scale. Scale itself stays buyable |
+| AI keys: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, `AI_PROVIDERS` | unset | AI off (see `GROWTH_OS_AI_ENABLED`; `GROWTH-OS-BILLING.md`) |
 | `ENTERPRISE_KEY`, `ENTERPRISE_VALIDITY_TOKEN` | unset | no upstream licence |
 | `ALLOW_REQUESTS_TO_TWENTY_ICONS` | `false` | no third-party logo lookups |
 | `AUTH_GOOGLE_ENABLED`, `AUTH_MICROSOFT_ENABLED` | `false` until real OAuth client ids exist | no dead buttons |
@@ -40,17 +45,17 @@ Two files in `deploy/` (copy the examples, never commit the filled ones): `crm.e
 | `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`, `EMAIL_REPLY_TO` | `noreply@scalepoint-ventures.com`, `ScalePoint Growth OS CRM`, `support@scalepoint-ventures.com` | |
 | `IS_EMAIL_VERIFICATION_REQUIRED` | `true` | |
 | `EMAIL_VERIFICATION_TOKEN_EXPIRES_IN` | `30m` | verify link lifetime (reset stays 60 min) |
-| `SERVER_URL`, `FRONTEND_URL` | `https://crm.scalepoint-ventures.com` (cutover A2; fallback `https://go.crm.scalepoint-ventures.com`; **never** `app.crm.` = the old stack's login host) | the CRM builds workspace URLs, mail links, return URLs and the TLS ask from this host |
-| `IS_MULTIWORKSPACE_ENABLED` | `true` | one workspace per customer on `<slug>.crm.scalepoint-ventures.com` |
+| `SERVER_URL`, `FRONTEND_URL` | `https://go.crm.scalepoint-ventures.com` (**live, option C**; `https://crm.scalepoint-ventures.com` only if A2 is decided later; **never** `app.crm.` = the old stack's login host) | the CRM builds workspace URLs, mail links, return URLs and the TLS ask from this host |
+| `IS_MULTIWORKSPACE_ENABLED` | `true` | one workspace per customer on `<slug>.go.crm.scalepoint-ventures.com` (live) |
 | `DEFAULT_SUBDOMAIN` | empty | the bare domain is the entry |
 | `IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS`, `MAX_WORKSPACES`, `SIGN_IN_PREFILLED`, `IS_BILLING_ENABLED` | `false`, `0`, `false`, `false` | self-service signup, no cap, upstream billing off |
-| `SOURCE_CODE_URL` | the public repository URL | AGPL-3.0 section 13 source offer; required at GO (`./preflight.sh --go` warns/fails) |
+| `SOURCE_CODE_URL` | the exact commit link of the running source, e.g. `https://github.com/froehlichm1982-hue/growth-os-crm/tree/<sha>` (OS Lead's decision) | AGPL-3.0 section 13 source offer; required at GO (`./preflight.sh --go` warns/fails). If it is unset in `crm.env`, `deploy.sh` sets it for the run from the image's `org.opencontainers.image.revision` label, else from the git commit of the checkout, and logs the value (it writes nothing to `crm.env`) |
 | `HELP_URL` | `https://scalepoint-ventures.com/growthos/crm/faq` | |
 | `APP_SECRET`, `ENCRYPTION_KEY`, `CRM_DB_PASSWORD` | generated (`openssl rand -base64 32`), in `crm.secrets.env` | |
 | `GROWTH_OS_RESERVED_SUBDOMAINS` | `app,go,in,old,legacy,oldorff,portal,spv,spv-qa` (preflight fails without `app`, `spv`, `spv-qa`, `oldorff`, `portal`) | the old stack's names stay reserved: nothing routes to them after the cutover, but no customer may take them |
 | `CRM_HTTP_PORT` | `3110` | loopback port of the server; the reverse proxy forwards to `127.0.0.1:3110` |
 
-The webhook is registered **once** in the billing service at `https://crm.scalepoint-ventures.com/webhooks/growth-os-billing` (`MODULE_CRM_WEBHOOK_URL`; also `MODULE_CRM_WELCOME_URL=https://crm.scalepoint-ventures.com/welcome`; return hosts need no change, the service accepts anything under `scalepoint-ventures.com`); events are routed by workspace id, never by host.
+The webhook is registered **once** in the billing service at `https://go.crm.scalepoint-ventures.com/webhooks/growth-os-billing` (live; `MODULE_CRM_WEBHOOK_URL`; also `MODULE_CRM_WELCOME_URL=https://go.crm.scalepoint-ventures.com/welcome`; return hosts need no change, the service accepts anything under `scalepoint-ventures.com`); events are routed by workspace id, never by host.
 
 ## 3. The stack (`deploy/`)
 
@@ -66,7 +71,7 @@ The webhook is registered **once** in the billing service at `https://crm.scalep
 
 Needs on the server: Docker with the compose v2 plugin (it is not installed on the box I worked on, so the compose file was only read, not started), a reverse proxy, and **disk, not RAM**: the image is built elsewhere and loaded (section "Image: build off the server, load on the server"), so the server needs about 1.2 GB for the loaded image plus 2 GB margin; the 8 GB figure is the CX33's RAM, not disk.
 
-Reverse proxy (**recommended A2**, `CUTOVER-PLAN.md`): Markus decided the old CRM UI may be overwritten, only the customer portal must stay untouched. Caddy sends `crm.scalepoint-ventures.com` and `*.crm.scalepoint-ventures.com` to `127.0.0.1:3110`; the old UI hosts (`crm.`, `app.crm.`, `spv.crm.`, `spv-qa.crm.`, `oldorff.crm.`) are retired; the two portal Caddy blocks stay byte-identical. **The old stack under `/opt/spv-crm` is not stopped, changed or restarted** (server, worker, db keep running: the portal depends on them, `TWENTY_URL=http://server:3000`; `docker compose down` there takes the portal down). Wildcard TLS is Caddy `on_demand` with the global `ask` pointed at the **union ask** `http://127.0.0.1:3120/ask` (`deploy/tls-ask-union.py`, plan appendix A; required because the portal block uses `on_demand`): the exact portal hosts go to the old ask, everything else to `http://127.0.0.1:3110/internal/tls-ask` (200 only for the host in `FRONTEND_URL` and `<subdomain>.<that host>` of an existing workspace; refuses `X-Forwarded-*`). Block `/internal/*` on the public site. Forward `Host`, `X-Forwarded-*`, websockets on, http→https. Fallback if the portal turns out to depend on the public `crm.` host: option C, `go.crm.` + `*.go.crm.` (plan section 6).
+Reverse proxy: **live is option C** (`go.crm.` + `*.go.crm.`, own Caddy site file, extra `go.crm.` rule in the existing ask, no union ask; see the live state above). The text that follows describes **A2, the documented later option** (`CUTOVER-PLAN.md`): Markus decided the old CRM UI may be overwritten, only the customer portal must stay untouched. Caddy sends `crm.scalepoint-ventures.com` and `*.crm.scalepoint-ventures.com` to `127.0.0.1:3110`; the old UI hosts (`crm.`, `app.crm.`, `spv.crm.`, `spv-qa.crm.`, `oldorff.crm.`) are retired; the two portal Caddy blocks stay byte-identical. **The old stack under `/opt/spv-crm` is not stopped, changed or restarted** (server, worker, db keep running: the portal depends on them, `TWENTY_URL=http://server:3000`; `docker compose down` there takes the portal down). Wildcard TLS is Caddy `on_demand` with the global `ask` pointed at the **union ask** `http://127.0.0.1:3120/ask` (`deploy/tls-ask-union.py`, plan appendix A; required because the portal block uses `on_demand`): the exact portal hosts go to the old ask, everything else to `http://127.0.0.1:3110/internal/tls-ask` (200 only for the host in `FRONTEND_URL` and `<subdomain>.<that host>` of an existing workspace; refuses `X-Forwarded-*`). Block `/internal/*` on the public site. Forward `Host`, `X-Forwarded-*`, websockets on, http→https. Fallback if the portal turns out to depend on the public `crm.` host: option C, `go.crm.` + `*.go.crm.` (plan section 6).
 
 ## 4. Tested on the release candidate
 
@@ -95,18 +100,18 @@ Before GO nothing sends mail (`SEND_EMAILS=false`), so signup cannot be verified
 | 2 | **Backups and baselines:** `Caddyfile.before`, Caddy storage, `pg_dumpall` of `twenty-db-1` (read only), `/opt/spv-crm/.env` copy; `./portal-baseline.sh record …` for both portal hosts; a portal login with the oldorff record counts noted | OS Lead | |
 | 3 | Resend: domain `scalepoint-ventures.com` **verified** (region eu-west-1; checked read-only on 7 Dec 2026, nothing changed). Still open: the sending API key is created and handed over (not checked) | Markus | key goes to OS Lead over the vault, not chat |
 | 4 | Public source repository exists; URL for `SOURCE_CODE_URL` | Markus | AGPL section 13 |
-| 5 | Billing service ready: `crm` product with lookup keys `crm_{starter,growth,scale}_{m,y}`, `MODULE_CRM_WEBHOOK_URL=https://crm.scalepoint-ventures.com/webhooks/growth-os-billing`, `MODULE_CRM_WELCOME_URL=https://crm.scalepoint-ventures.com/welcome` (verify they are set that way), return hosts need no change, the `trial_started`, payment-failed, reminder, cancellation, invoice and receipt mails on, Stripe step done | OS Lead (Stripe step: Markus) | `curl https://billing.scalepoint-ventures.com/healthz` |
+| 5 | Billing service ready: `crm` product with lookup keys `crm_{starter,growth,scale}_{m,y}`, `MODULE_CRM_WEBHOOK_URL=https://go.crm.scalepoint-ventures.com/webhooks/growth-os-billing`, `MODULE_CRM_WELCOME_URL=https://go.crm.scalepoint-ventures.com/welcome` (live: set that way; only A2 later would move them to `crm.`), return hosts need no change, the `trial_started`, payment-failed, reminder, cancellation, invoice and receipt mails on, Stripe step done | OS Lead (Stripe step: Markus) | `curl https://billing.scalepoint-ventures.com/healthz` |
 | 6 | Create `/opt/growth-os-crm/` (own directory), clone the release at the RC head, `cd deploy` | OS Lead | not under `/opt/spv-crm` |
 | 7 | Secret file: the CRM module secret into `/opt/growth-os-crm/secrets/module_crm_webhook_secret` | OS Lead | `chmod 600`, `chown 1000:1000` |
 | 8 | `cp env.production.example crm.env`, `cp secrets.env.example crm.secrets.env` (`chmod 600`), fill in; set `MODULE_CRM_WEBHOOK_SECRET_HOST_FILE` | OS Lead | |
 | 9 | `./preflight.sh` | OS Lead | must print `0 FAIL` (includes: project name not `twenty`, port not 3000/3100, own network, old names reserved) |
 | 9b | Load the prebuilt image: `scp growth-os-crm-rc1-3e249f7.tar.gz{,.sha256} server:/opt/growth-os-crm/`, `sha256sum -c growth-os-crm-rc1-3e249f7.tar.gz.sha256`, `gunzip -c growth-os-crm-rc1-3e249f7.tar.gz \| docker load` (streamed, no temp tar), `docker image inspect growth-os-crm:rc1-3e249f7 -f '{{.Size}}'`. Afterwards the tar.gz may be removed (**optional; deleting needs Markus' OK**) | OS Lead | image is listed, `preflight.sh` shows the disk lines as PASS |
 | 10 | `./deploy.sh --image growth-os-crm:rc1-3e249f7` (dry run), read it, then `./deploy.sh --apply --image growth-os-crm:rc1-3e249f7` (no build on the server). New stack runs internally on `127.0.0.1:3110`, **no public route yet**. Check `docker ps`: the old stack's containers have unchanged uptime | OS Lead | migrations and cron registration happen on first start (no image build) |
-| 11 | Local checks: `curl 127.0.0.1:3110/healthz`; `…/internal/tls-ask?domain=crm.scalepoint-ventures.com` 200, `…domain=spv.crm.scalepoint-ventures.com` 404 | OS Lead | |
+| 11 | Local checks: `curl 127.0.0.1:3110/healthz`; `…/internal/tls-ask?domain=go.crm.scalepoint-ventures.com` 200 (live C; `crm.` under A2), `…domain=spv.go.crm.scalepoint-ventures.com` 404 | OS Lead | |
 | 12 | Prepare (not applied): the union ask (`deploy/tls-ask-union.py` on `127.0.0.1:3120`, tested: portal host 200, `crm.` 200, existing workspace 200, `nothing-1.crm.` 403; **required**, the portal block uses `on_demand`), Caddyfile edit validated (`caddy validate`), healthcheck URLs, cron entry for `backup.sh` | OS Lead | `CUTOVER-PLAN.md` §4, §5 |
 | 13 | **GO for the Caddy switch** | **Markus** | stopping anything in `/opt/spv-crm` is NOT part of this and would need its own GO |
 | 14 | Caddy: apply the diff (`ask` to the new endpoint, `crm.`/`*.crm.` to 3110, old UI blocks removed, portal blocks untouched), `caddy validate`, `caddy reload`. **Then at once** `./portal-baseline.sh compare …` (0 FAIL), portal login, oldorff data, `docker ps` uptimes | OS Lead | rollback = restore `Caddyfile.before`, reload |
-| 15 | `./smoke.sh https://crm.scalepoint-ventures.com https://billing.scalepoint-ventures.com <test-workspace-slug>` after a first test signup | OS Lead | must print `0 FAIL` |
+| 15 | `./smoke.sh "" "" <test-workspace-slug>` after a first test signup (defaults: `SERVER_URL` from `crm.env`, else the live `https://go.crm.scalepoint-ventures.com`; billing from `crm.env`) | OS Lead | must print `0 FAIL` |
 | 16 | `./deploy.sh --go-live` (SEND_EMAILS=true, GO pre-flight, recreate, smoke) | OS Lead (after Markus' GO) | the pre-GO env is kept as `crm.env.pre-go.<time>` |
 | 17 | Healthcheck switched to the new URLs; `./backup.sh` once, then the cron line (old backup scripts unchanged) | OS Lead | |
 | 18 | Journey test `human-tests/crm.md` with the test-clock helper (incl. CRM-71/72: portal unaffected, old hosts retired) | Markus + OS Lead | |
@@ -170,7 +175,7 @@ RC head: see `git rev-parse release-candidate-1` (on GitHub up to `229ff0f24c4`;
 **Needs Markus**
 - GO for the Caddy switch (step 13) and for `--go-live` (step 16), and the Stripe step (billing service live mode).
 - Resend: the domain is verified (7 Dec 2026); create the sending API key and hand it to OS Lead over the vault.
-- No new DNS under A2 (`crm` and `*.crm` already point at the server); only for fallback C: `go.crm` and `*.go.crm`.
+- DNS for the live option C (`go.crm`, `*.go.crm`) is set. A2 would need no new DNS (`crm` and `*.crm` already point at the server).
 - Confirmation of the decision on `CUTOVER-PLAN.md` (A2: the old UI hosts are retired, the portal stays untouched).
 - The public source repository URL (`SOURCE_CODE_URL`, AGPL).
 - OK to push (§7), to merge PR #1, #2 and the billing PR, and to run the human test.

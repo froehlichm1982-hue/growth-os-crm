@@ -26,7 +26,7 @@ Prices/copy are single-sourced in `packages/twenty-shared/src/i18n/growth-os-whi
 | Workflows (activate + run) | – | ✓ | ✓ |
 | Custom roles | – | ✓ | ✓ |
 | API keys, REST/GraphQL API, webhooks | – | ✓ (100 req/min) | ✓ (300 req/min) |
-| AI features | – | – | **coming soon** (reserved for Scale; not available yet) |
+| AI features | – | – | not offered (hidden; `GROWTH_OS_AI_ENABLED=true` later shows it on Scale) |
 
 * New workspaces get a **14-day Growth trial, no card** (counted from workspace
   creation unless billing sends `trialEndsAt`).
@@ -35,10 +35,16 @@ Prices/copy are single-sourced in `packages/twenty-shared/src/i18n/growth-os-whi
   `min(plan max, purchased seats)`.
 * API rate limit = per workspace token bucket on API-key traffic, on top of
   the upstream limit (100 req / 60 s per key).
-* **AI is "coming soon" (decided Dec 2026).** Plan cards, the plan catalog and the docs say "AI features – coming soon"
-  (DE: "KI-Funktionen – bald verfügbar"). There is no checkout, upgrade button or upgrade hint for AI, and no plan can
-  use it yet: every AI request answers `GROWTH_OS_PLAN_LIMIT` (limit `aiComingSoon`, "AI features are coming soon…") on
-  all plans, including Scale. Scale itself stays buyable (€39). The entitlement and the cap below are kept for the launch.
+* **AI is not offered and not mentioned (Markus, 7 Dec 2026: no "coming soon" anywhere; AI is only mentioned once we
+  actually offer it).** Switch: `GROWTH_OS_AI_ENABLED` (CRM server env, default `false`).
+  * `false`/unset: no AI line on plan cards, the plan page or any feature list; the plan catalog (`catalog.featureLabels`,
+    `catalog.plans[].features`) and the `growthOsPlan` answer (`features`) have **no `ai` key**, `aiMonthlyCap` is 0; no
+    checkout, upgrade button or hint for AI. Every AI request answers `GROWTH_OS_PLAN_LIMIT` with limit
+    `featureUnavailable` and the neutral message "This feature is not available." on every plan, Scale included.
+  * exactly `true` (later): the catalog lists `ai` (label "AI features"), the Scale card shows the line "AI features"
+    (DE "KI-Funktionen", already translated), and AI requests go through on Scale (cap below); Starter and Growth get the
+    normal "included in Scale" answer.
+  * Scale itself stays buyable (€39) either way. The entitlement (`features.ai` on Scale) and the cap stay in the code.
 * AI cap (for the launch) = per workspace per calendar month (`GROWTH_OS_AI_MONTHLY_CAP`, or
   `aiMonthlyCap` in the event).
 
@@ -66,7 +72,8 @@ The webhook endpoint is the same in both modes.
 | `GROWTH_OS_CHECKOUT_URL` / `GROWTH_OS_PORTAL_URL` | pricing page / mailto | `mock` fallbacks |
 | `GROWTH_OS_BILLING_TEST_CLOCK` | `false` | `true` adds `test_clock:true` to `POST /v1/accounts`, so the service puts the customer on a Stripe test clock (time-based billing test runs, `docs/growth-os/BILLING-TEST-RUN.md`). Works only against a service in test mode with `ALLOW_TEST_CLOCK_API=true`. Never set in production |
 | `GROWTH_OS_UNPAID_ACCESS` | `read_only` | `read_only` or `starter` after cancel/unpaid grace (local clock fallback only) |
-| `GROWTH_OS_AI_MONTHLY_CAP` | `500` | Default AI requests / workspace / month on Scale (unused while AI is coming soon) |
+| `GROWTH_OS_AI_ENABLED` | `false` | `true` shows AI on Scale and allows AI requests there. Anything else: AI hidden everywhere (UI, catalog, plan answer) and refused. Markus' decision only |
+| `GROWTH_OS_AI_MONTHLY_CAP` | `500` | Default AI requests / workspace / month on Scale (only used with `GROWTH_OS_AI_ENABLED=true`) |
 | `GROWTH_OS_ENTITLEMENTS_DISABLED` | `false` | `true` disables all gates |
 | `SEND_EMAILS` | `false` | Gates every send in the mail driver (true only against the local catcher here) |
 
@@ -89,7 +96,7 @@ created lazily on the first checkout/portal request (`ensureAccount`).
 * **Manage billing** – only the signed link `GET {billing}/portal?a=<account_id>&m=crm&exp=<now+7d>&sig=<hex>` with `sig = HMAC_SHA256(secret, "portal.crm.<account_id>.<exp>")` (`portal-link.md`; test vector in the unit tests). Built on the server per request; never stored.
 * **Cancel** – two steps in the CRM (what happens + reason, then confirm), then `POST /v1/portal-sessions {flow:"cancel", reason}` opens the service's confirmation page. Nothing changes until the service pushes `cancelAtPeriodEnd:true`. "Keep my plan" uses the same call (the service returns its undo page).
 * **Payment method** – `POST /v1/portal-sessions {flow:"payment_method"}`.
-* Return URLs are limited to the host in `FRONTEND_URL` (`crm.scalepoint-ventures.com` under cutover A2; `go.crm.scalepoint-ventures.com` in the fallback, see `CUTOVER-PLAN.md`) and its workspace subdomains `<workspace>.<that host>` (loopback only for the local stub); anything else is replaced by `https://crm.scalepoint-ventures.com/settings/billing`. Every checkout call passes `success_url=<workspace host>/settings/billing?checkout=success` (the v1 field name; the legacy `/crm/sessions` calls it `successUrl`) and a `cancel_url` on the same host.
+* Return URLs are limited to the host in `FRONTEND_URL` (`go.crm.scalepoint-ventures.com`, live, option C; `crm.scalepoint-ventures.com` only if cutover A2 is decided later, see `CUTOVER-PLAN.md`) and its workspace subdomains `<workspace>.<that host>` (loopback only for the local stub); anything else is replaced by `<FRONTEND_URL>/settings/billing` (built-in default `https://go.crm.scalepoint-ventures.com/settings/billing`). Every checkout call passes `success_url=<workspace host>/settings/billing?checkout=success` (the v1 field name; the legacy `/crm/sessions` calls it `successUrl`) and a `cancel_url` on the same host.
 * All requests: `X-Growth-OS-Signature: t=<unix>,v1=HMAC_SHA256(secret, "<t>.<raw body>")` (a GET signs the empty body), 8 s timeout. If the service fails, checkout/cancel show "Billing is unavailable right now" (no static fallback in `growth-os` mode).
 * The UI never names the payment provider.
 
@@ -121,7 +128,7 @@ Signature: `X-Growth-OS-Signature: t=<unix>,v1=<hex>` **or** `X-GOS-Timestamp` +
 }
 ```
 
-**One URL for all workspaces.** The service registers the webhook once, at `<FRONTEND_URL>/webhooks/growth-os-billing` (`https://crm.scalepoint-ventures.com/…` under cutover A2). The handler routes each event by `data.workspaceId` (the id the account was created with) and never by the request host, so it works behind any host; a unit test covers two workspaces, mixed hosts and a stale version for one of them.
+**One URL for all workspaces.** The service registers the webhook once, at `<FRONTEND_URL>/webhooks/growth-os-billing` (live: `https://go.crm.scalepoint-ventures.com/…`; `https://crm.scalepoint-ventures.com/…` only under a later cutover A2). The handler routes each event by `data.workspaceId` (the id the account was created with) and never by the request host, so it works behind any host; a unit test covers two workspaces, mixed hosts and a stale version for one of them.
 
 **Answer codes** (the billing outbox retries non-2xx with backoff 30 s, 2 m, 10 m, 30 m, 1 h, 3 h, 6 h, 12 h, 24 h, 9 attempts, then marks the push dead; **400 and 404 are dead at once**, so they are only used for permanent problems):
 
