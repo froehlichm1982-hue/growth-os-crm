@@ -526,6 +526,12 @@ html:root .growth-os-record-hero h3 * {
   padding: var(--gos-space-5) var(--gos-space-6);
 }
 
+/* A section whose content renders nothing (e.g. the hidden upstream discovery hero on Members, Data model,
+   Apps, APIs & Webhooks) must not leave an empty white card behind. */
+.growth-os-settings-page > [class*='_section_']:empty {
+  display: none;
+}
+
 /* 10. Pipeline board: DS stage colours (color.stage) on every column header
    chip; columns stay neutral (2% stage tint on bg-sunken) with a 3px stage edge; white deal cards. */
 .growth-os-board-column,
