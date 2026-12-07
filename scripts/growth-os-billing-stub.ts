@@ -47,6 +47,9 @@ type Account = {
   seatsUsed: number; lookupKey: string | null; trialEndsAt: number | null;
   periodEnd: number | null; cancelAtPeriodEnd: boolean; graceUntil: number | null;
   readOnly: boolean; version: number; combined?: boolean;
+  // PUSH_SERVICE_TIME=crm on the real service: pushes carry top-level serviceTime (its clock).
+  // 'clock' = the stub clock (real + advance offset, like a Stripe test clock), or a fixed raw value.
+  serviceTime?: { mode: 'clock' } | { mode: 'value'; value: unknown };
 };
 const accounts = new Map<string, Account>(); // key = ext (workspace id)
 const checkouts = new Map<string, { ext: string; lookupKey: string; qty: number; successUrl: string }>();
@@ -103,7 +106,8 @@ const entResponse = (a: Account) => ({
 const push = async (a: Account, opts: { version?: number; eventId?: string } = {}) => {
   const version = opts.version ?? ++a.version;
   const eventId = opts.eventId ?? `evt_gos_${a.id}_${version}`;
-  const body = JSON.stringify({ id: eventId, type: 'entitlement.updated', version, createdAt: iso(now()), data: entitlementData(a) });
+  const serviceTime = a.serviceTime ? { serviceTime: a.serviceTime.mode === 'clock' ? iso(now()) : a.serviceTime.value } : {};
+  const body = JSON.stringify({ id: eventId, type: 'entitlement.updated', version, createdAt: iso(now()), ...serviceTime, data: entitlementData(a) });
   const { t, mac } = sign(body);
   let httpStatus: number | string;
   let result: string | undefined;
@@ -204,7 +208,7 @@ const handler = async (req: IncomingMessage, res: ServerResponse) => {
 
       return send(res, 200, { ok: true, redirect: c.successUrl, push: r });
     }
-    m = path.match(/^\/__stub\/([^/]+)\/(fail-payment|recover|advance|replay-last|push-stale|combined|expire-trial|end-grace|trial-left|silent)$/);
+    m = path.match(/^\/__stub\/([^/]+)\/(fail-payment|recover|advance|replay-last|push-stale|combined|expire-trial|end-grace|trial-left|silent|service-time)$/);
     if (m) {
       const a = accounts.get(decodeURIComponent(m[1]));
 
@@ -223,6 +227,16 @@ const handler = async (req: IncomingMessage, res: ServerResponse) => {
         a.version += 1;
 
         return send(res, 200, { ok: true, silent: true, version: a.version });
+      }
+      // `service-time {mode: 'clock'|'off'} | {value}`: switch the serviceTime push field on/off for this
+      // account (like PUSH_SERVICE_TIME=crm), then push (the stub clock moves with /advance).
+      if (m[2] === 'service-time') {
+        if (b.mode === 'off') delete a.serviceTime;
+        else if (b.mode === 'clock') a.serviceTime = { mode: 'clock' };
+        else if ('value' in b) a.serviceTime = { mode: 'value', value: b.value };
+        else return send(res, 400, { error: 'unknown_mode' });
+
+        return send(res, 200, { ok: true, push: await push(a) });
       }
       if (m[2] === 'trial-left') {
         a.trialEndsAt = Math.floor(Date.now() / 1000) + Math.round(Number(b.hours ?? 24) * 3600);
