@@ -68,6 +68,8 @@ case "$(val GROWTH_OS_AI_ENABLED "$ENV_FILE")" in
   true) warn "GROWTH_OS_AI_ENABLED=true: AI is shown on Scale and allowed. Only with Markus' decision" ;;
   *) warn "GROWTH_OS_AI_ENABLED='$(val GROWTH_OS_AI_ENABLED "$ENV_FILE")' is treated as off (only exactly true turns AI on)" ;;
 esac
+# Nobody becomes server admin (Admin Panel, impersonation) by signing up unless listed here.
+[ -z "$(val GROWTH_OS_SERVER_ADMIN_EMAILS "$ENV_FILE")" ] && ok "GROWTH_OS_SERVER_ADMIN_EMAILS empty (no server admin by sign-up)" || warn "GROWTH_OS_SERVER_ADMIN_EMAILS set: a listed email becomes server admin on sign-up while none exists"
 [ "$(val AUTH_GOOGLE_ENABLED "$ENV_FILE")" != "true" ] && [ "$(val AUTH_MICROSOFT_ENABLED "$ENV_FILE")" != "true" ] && ok "no OAuth buttons without real client ids" || warn "AUTH_GOOGLE/MICROSOFT enabled: client ids must be real"
 
 # billing
