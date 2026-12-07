@@ -16,11 +16,14 @@ Read-only review of the billing service source (`/workspace/automation-0712/srv-
 * **Fix:** run `refresh()` inside `db.tx()` (BEGIN IMMEDIATE) or under a per-account lock.
 * The CRM side is idempotent anyway: the same event id or an older version never writes (guarded upsert, see `growth-os-entitlement.service.ts`).
 
-## 3. No service clock in pushes (recommendation)
+## 3. Service clock in pushes (CRM side done in rc5; service switch and one service fix open)
 
-* The CRM push payload has no "now" or clock field, and `createdAt` is wall-clock time, so Stripe test clocks do not reach the CRM.
-* The CRM now follows the service's state (see T26): a trialing push with `graceUntil`/`readOnly` counts as expired, and a confirmation after the trial end counts as running. Wall-clock time is only the fallback.
-* **Recommendation:** add the subscription's clock time (for example `clockNow`, the test clock's `frozen_time` in test mode) to each push. The CRM can then use it directly.
+* The service source (racefix image `growth-os-billing:2`) already has it: with `PUSH_SERVICE_TIME=crm` each CRM push carries a top-level `serviceTime` (ISO 8601 UTC, `2026-12-18T09:00:00Z`): the Stripe test clock's `frozen_time` in test mode on a clocked customer, otherwise the wall clock. Default is off (payload unchanged).
+* **CRM (rc5):** reads top-level `serviceTime` (also `service_time` or a copy in `data`). It must be an ISO date-time with a zone and within 3 years of the CRM's clock; anything else is ignored with one warning line (value not logged) and the push still applies. It is stored in `core."growthOsPlanEntitlement"."serviceTime"` (boot-time `ADD COLUMN IF NOT EXISTS`, no migration) and replaced by every applied push (absent = cleared). A reconcile answer (`GET /v1/entitlements`) with `serviceTime` is used the same way.
+* **Display only:** the trial days shown (plan page, sidebar trial card, `trialDaysLeft`) and the grace day count in the banner count from the service time, in Europe/Berlin calendar days. A service time within 10 minutes of the arrival of its push is the wall clock (live mode): the CRM then keeps counting on its own clock. Trial expiry, grace, read-only, seats and features never use it, so it can neither extend nor cut paid access (unit test compares all access fields with and without it).
+* **Switch:** set `PUSH_SERVICE_TIME=crm` on the service for test-clock runs. In live mode it sends the wall clock, which the CRM treats as real time, so leaving it on in production is harmless; leaving it off is fine as well. The rc4 and older CRMs ignore the field, so the order of the switch and the CRM deploy does not matter.
+* **Fix needed in the service (time-only changes are not pushed):** `refresh()` pushes only when the entitlement hash changes, and the hash does not contain the service time. After a test clock is advanced without a state change (for example from day 0 to day 5 of a trial) no push goes out, so the CRM keeps the old service time and shows the old count until the next state change. Fix: when `push_service_time` is on for the product, add the service time's Europe/Berlin date to the hash (at most one extra push per account and service day), or call `refresh(force=True)` for the clock's accounts on `test_helpers.test_clock.ready` and in `tick`.
+* **Optional in the service:** add `serviceTime` to the `GET /v1/entitlements` (and `POST /v1/accounts`) answer, so a reconcile also brings the clock. The CRM already reads it there.
 
 ## 4. `POST /v1/accounts` always answers 201 (no change needed)
 

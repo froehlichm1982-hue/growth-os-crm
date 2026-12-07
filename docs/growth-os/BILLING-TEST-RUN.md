@@ -87,6 +87,8 @@ stripe test_helpers test_clocks advance <clock_id> --frozen-time <unix-time>
 ./billing-test-run.sh ent <W>
 ```
 
+With `PUSH_SERVICE_TIME=crm` on the service, pushes carry the clock time (`serviceTime`) and the CRM counts the trial days it shows from it (display only; access follows the service's state). The service pushes only on a state change, so after an advance without one the CRM still shows the old count until the next push (open service fix, see BILLING-SERVICE-FINDINGS.md §3).
+
 Waiting 10–60 s after the advance before the tick helps: Stripe runs the invoices of the new time in the background.
 After each step, read the service's delivery log for the push (status, version) and the CRM's plan page (reload).
 If `tick` answers 404: the helper is off; the clock cases cannot run, record them as SKIP with the reason.

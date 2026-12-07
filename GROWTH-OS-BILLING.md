@@ -88,6 +88,8 @@ The webhook endpoint is the same in both modes.
 | `GROWTH_OS_ENTITLEMENTS_DISABLED` | `false` | `true` disables all gates |
 | `SEND_EMAILS` | `false` | Gates every send in the mail driver (true only against the local catcher here) |
 
+**Service time (rc5).** A push may carry a top-level `serviceTime` (ISO 8601 UTC, sent by the service with `PUSH_SERVICE_TIME=crm`; in test mode the Stripe test clock time). When it is set and differs from the push's arrival by more than 10 minutes, the trial days shown (`trialDaysLeft`, plan page, sidebar trial card) and the banner's grace day count use it, in Europe/Berlin calendar days; `growthOsPlan.serviceTime` returns it (null = real time). It never decides access: trial expiry, grace and read-only stay on the wall clock and the service's `status` / `graceUntil` / `readOnly`. Invalid or implausible values (no zone, not ISO, more than 3 years from now) are ignored, the push still applies. Stored in `growthOsPlanEntitlement.serviceTime`, replaced by every push.
+
 ## Signup and account creation
 
 Workspace activation (`WorkspaceService.activateWorkspace`) calls `POST /v1/accounts`
