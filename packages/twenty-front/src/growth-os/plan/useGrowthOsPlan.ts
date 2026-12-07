@@ -1,6 +1,7 @@
 import { useQuery } from '@apollo/client/react';
 import { i18n } from '@lingui/core';
 import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react';
 
 import {
   GROWTH_OS_PLAN_QUERY,
@@ -8,6 +9,9 @@ import {
 } from '~/growth-os/plan/growthOsPlanGraphql';
 
 export const useGrowthOsPlan = ({ skip = false }: { skip?: boolean } = {}) => {
+  // Subscribe to the active locale: the plan widgets (sidebar card, banner, plan page) build their text with the
+  // global `t`, so without this they kept the old language after a language switch until reload.
+  useLingui();
   const { data, loading, refetch } = useQuery<{
     growthOsPlan: GrowthOsPlanData;
   }>(GROWTH_OS_PLAN_QUERY, {
