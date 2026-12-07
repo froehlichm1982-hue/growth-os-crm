@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 
+import { isAiEnabledState } from '@/client-config/states/isAiEnabledState';
 import { useOpenAskAiPageInSidePanel } from '@/side-panel/hooks/useOpenAskAiPageInSidePanel';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -27,6 +28,8 @@ describe('useOpenAskAiPageInSidePanel', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jotaiStore.set(isSidePanelOpenedState.atom, false);
+    // Growth OS: upstream behaviour with GROWTH_OS_AI_ENABLED=true (off: see growth-os/ai tests).
+    jotaiStore.set(isAiEnabledState.atom, true);
     window.history.pushState({}, '', '/objects/companies');
   });
 
