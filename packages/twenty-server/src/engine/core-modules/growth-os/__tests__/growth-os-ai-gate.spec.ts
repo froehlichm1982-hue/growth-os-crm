@@ -46,16 +46,28 @@ const ownerRole = {
 const makePermissionsService = () =>
   new PermissionsService(
     {
-      getRolesByUserWorkspaces: jest.fn().mockResolvedValue(new Map([['uw-1', [ownerRole]]])),
+      getRolesByUserWorkspaces: jest
+        .fn()
+        .mockResolvedValue(new Map([['uw-1', [ownerRole]]])),
     } as never,
-    { getOrRecompute: jest.fn().mockResolvedValue({ rolesPermissions: {} }) } as never,
-    { getRoleIdForApiKeyId: jest.fn().mockResolvedValue('role-owner') } as never,
+    {
+      getOrRecompute: jest.fn().mockResolvedValue({ rolesPermissions: {} }),
+    } as never,
+    {
+      getRoleIdForApiKeyId: jest.fn().mockResolvedValue('role-owner'),
+    } as never,
     { findOne: jest.fn().mockResolvedValue(ownerRole) } as never,
     { findOne: jest.fn() } as never,
   );
 
-const gqlContext = (permissionsService: PermissionsService, activationStatus = WorkspaceActivationStatus.ACTIVE) => {
-  const req = { workspace: { id: 'ws-1', activationStatus }, userWorkspaceId: 'uw-1' };
+const gqlContext = (
+  permissionsService: PermissionsService,
+  activationStatus = WorkspaceActivationStatus.ACTIVE,
+) => {
+  const req = {
+    workspace: { id: 'ws-1', activationStatus },
+    userWorkspaceId: 'uw-1',
+  };
 
   return {
     getType: () => 'graphql',
@@ -70,7 +82,10 @@ const gqlContext = (permissionsService: PermissionsService, activationStatus = W
   } as never;
 };
 
-const runSettingsGuard = (flag: PermissionFlagType, activationStatus?: WorkspaceActivationStatus) => {
+const runSettingsGuard = (
+  flag: PermissionFlagType,
+  activationStatus?: WorkspaceActivationStatus,
+) => {
   const permissionsService = makePermissionsService();
   const Guard = SettingsPermissionGuard(flag);
   const guard = new Guard(permissionsService);
@@ -89,8 +104,14 @@ describe.each([
   it('the switch reads off', () => {
     expect(isGrowthOsAiEnabled()).toBe(false);
     expect(isGrowthOsAiPermissionFlagBlocked(PermissionFlagType.AI)).toBe(true);
-    expect(isGrowthOsAiPermissionFlagBlocked(PermissionFlagType.AI_SETTINGS)).toBe(true);
-    expect(isGrowthOsAiPermissionFlagBlocked(PermissionFlagType.API_KEYS_AND_WEBHOOKS)).toBe(false);
+    expect(
+      isGrowthOsAiPermissionFlagBlocked(PermissionFlagType.AI_SETTINGS),
+    ).toBe(true);
+    expect(
+      isGrowthOsAiPermissionFlagBlocked(
+        PermissionFlagType.API_KEYS_AND_WEBHOOKS,
+      ),
+    ).toBe(false);
   });
 
   it('masks AI and AI_SETTINGS, keeps every other flag', () => {
@@ -110,30 +131,58 @@ describe.each([
   });
 
   it('the workspace owner gets no AI permission flags (front end hides sidebar AI mode, settings AI, Ask AI, AI commands, AI route)', async () => {
-    const { permissionFlags } = await makePermissionsService().getUserWorkspacePermissions({
-      userWorkspaceId: 'uw-1',
-      workspaceId: 'ws-1',
-    });
+    const { permissionFlags } =
+      await makePermissionsService().getUserWorkspacePermissions({
+        userWorkspaceId: 'uw-1',
+        workspaceId: 'ws-1',
+      });
 
     expect(permissionFlags[PermissionFlagType.AI]).toBe(false);
     expect(permissionFlags[PermissionFlagType.AI_SETTINGS]).toBe(false);
-    expect(permissionFlags[PermissionFlagType.API_KEYS_AND_WEBHOOKS]).toBe(true);
+    expect(permissionFlags[PermissionFlagType.API_KEYS_AND_WEBHOOKS]).toBe(
+      true,
+    );
     expect(permissionFlags[PermissionFlagType.WORKSPACE]).toBe(true);
   });
 
   it('permission checks for users, API keys and roles refuse AI', async () => {
     const service = makePermissionsService();
 
-    for (const setting of [PermissionFlagType.AI, PermissionFlagType.AI_SETTINGS]) {
+    for (const setting of [
+      PermissionFlagType.AI,
+      PermissionFlagType.AI_SETTINGS,
+    ]) {
       await expect(
-        service.userHasWorkspaceSettingPermission({ userWorkspaceId: 'uw-1', workspaceId: 'ws-1', setting }),
+        service.userHasWorkspaceSettingPermission({
+          userWorkspaceId: 'uw-1',
+          workspaceId: 'ws-1',
+          setting,
+        }),
       ).resolves.toBe(false);
       await expect(
-        service.userHasWorkspaceSettingPermission({ apiKeyId: 'key-1', workspaceId: 'ws-1', setting }),
+        service.userHasWorkspaceSettingPermission({
+          apiKeyId: 'key-1',
+          workspaceId: 'ws-1',
+          setting,
+        }),
       ).resolves.toBe(false);
-      expect(service.checkRolePermissions(ownerRole as never, setting)).toBe(false);
-      await expect(service.checkRolesPermissions({ shouldBypassPermissionChecks: true }, 'ws-1', setting)).resolves.toBe(false);
-      await expect(service.hasToolPermission({ shouldBypassPermissionChecks: true }, 'ws-1', setting)).resolves.toBe(false);
+      expect(service.checkRolePermissions(ownerRole as never, setting)).toBe(
+        false,
+      );
+      await expect(
+        service.checkRolesPermissions(
+          { shouldBypassPermissionChecks: true },
+          'ws-1',
+          setting,
+        ),
+      ).resolves.toBe(false);
+      await expect(
+        service.hasToolPermission(
+          { shouldBypassPermissionChecks: true },
+          'ws-1',
+          setting,
+        ),
+      ).resolves.toBe(false);
     }
     await expect(
       service.userHasWorkspaceSettingPermission({
@@ -145,26 +194,43 @@ describe.each([
   });
 
   it('AI resolvers (SettingsPermissionGuard AI / AI_SETTINGS) answer a neutral NOT_FOUND, also during workspace creation', async () => {
-    for (const flag of [PermissionFlagType.AI, PermissionFlagType.AI_SETTINGS]) {
+    for (const flag of [
+      PermissionFlagType.AI,
+      PermissionFlagType.AI_SETTINGS,
+    ]) {
       await expect(runSettingsGuard(flag)).rejects.toThrow(NotFoundError);
-      await expect(runSettingsGuard(flag)).rejects.toThrow('This feature is not available.');
-      await expect(runSettingsGuard(flag, WorkspaceActivationStatus.PENDING_CREATION)).rejects.toThrow(NotFoundError);
+      await expect(runSettingsGuard(flag)).rejects.toThrow(
+        'This feature is not available.',
+      );
+      await expect(
+        runSettingsGuard(flag, WorkspaceActivationStatus.PENDING_CREATION),
+      ).rejects.toThrow(NotFoundError);
     }
-    await expect(runSettingsGuard(PermissionFlagType.API_KEYS_AND_WEBHOOKS)).resolves.toBe(true);
+    await expect(
+      runSettingsGuard(PermissionFlagType.API_KEYS_AND_WEBHOOKS),
+    ).resolves.toBe(true);
   });
 
   it('MCP and the MCP server card answer HTTP 404', () => {
     const guard = new GrowthOsAiEnabledGuard();
 
-    expect(() => guard.canActivate({ getType: () => 'http' } as never)).toThrow(NotFoundException);
-    expect(() => guard.canActivate({ getType: () => 'graphql' } as never)).toThrow(NotFoundError);
+    expect(() => guard.canActivate({ getType: () => 'http' } as never)).toThrow(
+      NotFoundException,
+    );
+    expect(() =>
+      guard.canActivate({ getType: () => 'graphql' } as never),
+    ).toThrow(NotFoundError);
   });
 
   it('the public API catalog lists no MCP entry', () => {
-    const catalog = buildApiCatalog('https://x.test', { includeMcp: isGrowthOsAiEnabled() });
+    const catalog = buildApiCatalog('https://x.test', {
+      includeMcp: isGrowthOsAiEnabled(),
+    });
 
     expect(JSON.stringify(catalog)).not.toMatch(/mcp/i);
-    expect(catalog.linkset.map((entry) => entry.anchor)).toContain(`https://x.test/${ApiPath.Rest}`);
+    expect(catalog.linkset.map((entry) => entry.anchor)).toContain(
+      `https://x.test/${ApiPath.Rest}`,
+    );
   });
 });
 
@@ -173,19 +239,34 @@ describe('GROWTH_OS_AI_ENABLED=true: upstream AI behaviour', () => {
 
   it('flags are not masked; permission checks and guards follow the role again', async () => {
     expect(isGrowthOsAiEnabled()).toBe(true);
-    expect(maskGrowthOsAiPermissionFlags({ [PermissionFlagType.AI]: true })).toEqual({ [PermissionFlagType.AI]: true });
+    expect(
+      maskGrowthOsAiPermissionFlags({ [PermissionFlagType.AI]: true }),
+    ).toEqual({ [PermissionFlagType.AI]: true });
 
-    const { permissionFlags } = await makePermissionsService().getUserWorkspacePermissions({
-      userWorkspaceId: 'uw-1',
-      workspaceId: 'ws-1',
-    });
+    const { permissionFlags } =
+      await makePermissionsService().getUserWorkspacePermissions({
+        userWorkspaceId: 'uw-1',
+        workspaceId: 'ws-1',
+      });
 
     expect(permissionFlags[PermissionFlagType.AI]).toBe(true);
     expect(permissionFlags[PermissionFlagType.AI_SETTINGS]).toBe(true);
     await expect(runSettingsGuard(PermissionFlagType.AI)).resolves.toBe(true);
-    await expect(runSettingsGuard(PermissionFlagType.AI_SETTINGS)).resolves.toBe(true);
-    expect(new GrowthOsAiEnabledGuard().canActivate({ getType: () => 'http' } as never)).toBe(true);
-    expect(JSON.stringify(buildApiCatalog('https://x.test', { includeMcp: isGrowthOsAiEnabled() }))).toMatch(/mcp/);
+    await expect(
+      runSettingsGuard(PermissionFlagType.AI_SETTINGS),
+    ).resolves.toBe(true);
+    expect(
+      new GrowthOsAiEnabledGuard().canActivate({
+        getType: () => 'http',
+      } as never),
+    ).toBe(true);
+    expect(
+      JSON.stringify(
+        buildApiCatalog('https://x.test', {
+          includeMcp: isGrowthOsAiEnabled(),
+        }),
+      ),
+    ).toMatch(/mcp/);
   });
 });
 
@@ -198,8 +279,11 @@ describe('server admin on sign-up (upstream: the first user becomes instance adm
     };
 
     return (email: string) =>
-      (service as unknown as { shouldGrantServerAdminOnSignUp: (e: string) => Promise<boolean> })
-        .shouldGrantServerAdminOnSignUp(email);
+      (
+        service as unknown as {
+          shouldGrantServerAdminOnSignUp: (e: string) => Promise<boolean>;
+        }
+      ).shouldGrantServerAdminOnSignUp(email);
   };
 
   describe('GROWTH_OS_SERVER_ADMIN_EMAILS unset (default)', () => {
@@ -207,19 +291,34 @@ describe('server admin on sign-up (upstream: the first user becomes instance adm
 
     it('nobody becomes server admin, not even the first customer on a fresh instance', async () => {
       expect(getGrowthOsServerAdminBootstrapEmails()).toEqual([]);
-      await expect(makeSignInUp(0)('first.customer@example.com')).resolves.toBe(false);
+      await expect(makeSignInUp(0)('first.customer@example.com')).resolves.toBe(
+        false,
+      );
     });
   });
 
   describe('GROWTH_OS_SERVER_ADMIN_EMAILS set', () => {
-    withEnv('GROWTH_OS_SERVER_ADMIN_EMAILS', ' Ops@ScalePoint.example , second@x.test ');
+    withEnv(
+      'GROWTH_OS_SERVER_ADMIN_EMAILS',
+      ' Ops@ScalePoint.example , second@x.test ',
+    );
 
     it('only a listed address, only while no server admin exists', async () => {
-      expect(isGrowthOsServerAdminBootstrapEmail('ops@scalepoint.example')).toBe(true);
-      expect(isGrowthOsServerAdminBootstrapEmail('someone@else.test')).toBe(false);
-      await expect(makeSignInUp(0)('OPS@scalepoint.example')).resolves.toBe(true);
-      await expect(makeSignInUp(0)('customer@example.com')).resolves.toBe(false);
-      await expect(makeSignInUp(1)('ops@scalepoint.example')).resolves.toBe(false);
+      expect(
+        isGrowthOsServerAdminBootstrapEmail('ops@scalepoint.example'),
+      ).toBe(true);
+      expect(isGrowthOsServerAdminBootstrapEmail('someone@else.test')).toBe(
+        false,
+      );
+      await expect(makeSignInUp(0)('OPS@scalepoint.example')).resolves.toBe(
+        true,
+      );
+      await expect(makeSignInUp(0)('customer@example.com')).resolves.toBe(
+        false,
+      );
+      await expect(makeSignInUp(1)('ops@scalepoint.example')).resolves.toBe(
+        false,
+      );
     });
   });
 });

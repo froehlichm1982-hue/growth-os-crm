@@ -11,13 +11,22 @@ describe('account creation and the optional test clock', () => {
   });
 
   const run = async () => {
-    const request = jest.fn().mockResolvedValue({ account_id: 'acc_1', organisation_id: 'org_1' });
+    const request = jest
+      .fn()
+      .mockResolvedValue({ account_id: 'acc_1', organisation_id: 'org_1' });
     const entitlements = {
       getBillingAccount: jest.fn().mockResolvedValue(null),
-      getBillingContact: jest.fn().mockResolvedValue({ email: 'owner@example.com', workspaceName: 'Acme', locale: 'en' }),
+      getBillingContact: jest.fn().mockResolvedValue({
+        email: 'owner@example.com',
+        workspaceName: 'Acme',
+        locale: 'en',
+      }),
       saveBillingAccount: jest.fn().mockResolvedValue(undefined),
     };
-    const service = new GrowthOsBillingService({ isLive: () => true, request } as never, entitlements as never);
+    const service = new GrowthOsBillingService(
+      { isLive: () => true, request } as never,
+      entitlements as never,
+    );
 
     await service.ensureAccount('ws-1');
 
@@ -29,7 +38,11 @@ describe('account creation and the optional test clock', () => {
     const [method, path, body] = await run();
 
     expect([method, path]).toEqual(['POST', '/v1/accounts']);
-    expect(body).toMatchObject({ product: 'crm', external_user_id: 'ws-1', trial: true });
+    expect(body).toMatchObject({
+      product: 'crm',
+      external_user_id: 'ws-1',
+      trial: true,
+    });
     expect(body).not.toHaveProperty('test_clock');
   });
 
@@ -40,6 +53,10 @@ describe('account creation and the optional test clock', () => {
 
   it('sends test_clock:true when GROWTH_OS_BILLING_TEST_CLOCK=true', async () => {
     process.env.GROWTH_OS_BILLING_TEST_CLOCK = 'true';
-    expect((await run())[2]).toMatchObject({ product: 'crm', trial: true, test_clock: true });
+    expect((await run())[2]).toMatchObject({
+      product: 'crm',
+      trial: true,
+      test_clock: true,
+    });
   });
 });

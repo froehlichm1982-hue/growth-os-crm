@@ -55,7 +55,10 @@ export const resolveBillingReturnUrl = (value?: string): string => {
     const own = host === APP_HOST || host.endsWith(`.${APP_HOST}`);
     const loopback = ['localhost', '127.0.0.1'].includes(host);
 
-    if ((url.protocol === 'https:' && own) || (url.protocol === 'http:' && loopback)) {
+    if (
+      (url.protocol === 'https:' && own) ||
+      (url.protocol === 'http:' && loopback)
+    ) {
       return url.toString();
     }
   } catch {
@@ -84,7 +87,8 @@ export class GrowthOsBillingService {
 
     if (known || !this.client.isLive()) return known;
 
-    const contact = await this.entitlementService.getBillingContact(workspaceId);
+    const contact =
+      await this.entitlementService.getBillingContact(workspaceId);
     const result = await this.client.request('POST', '/v1/accounts', {
       product: 'crm',
       external_user_id: workspaceId,
@@ -119,7 +123,14 @@ export class GrowthOsBillingService {
   // same version ordering, so an older answer never overwrites a newer push.
   private async applyServiceState(
     accountId: string,
-    result: { version?: number; data?: unknown } | undefined,
+    result:
+      | {
+          version?: number;
+          data?: unknown;
+          serviceTime?: unknown;
+          service_time?: unknown;
+        }
+      | undefined,
   ) {
     if (!result?.data) return;
     const raw = JSON.stringify({
@@ -128,6 +139,8 @@ export class GrowthOsBillingService {
       version: result.version,
       createdAt: new Date().toISOString(),
       data: result.data,
+      // Passed on when the service adds its clock to the answer (validated like a push).
+      serviceTime: result.serviceTime ?? result.service_time ?? null,
     });
     const parsed = parseGrowthOsEntitlementEvent(raw);
 
@@ -149,7 +162,8 @@ export class GrowthOsBillingService {
     // A check that finds nothing to do (fresh, no account yet) does not use up the window.
     void this.reconcile(workspaceId)
       .then((outcome) => {
-        if (outcome === 'fresh' || outcome === 'no-account') this.lastReconcile.delete(workspaceId);
+        if (outcome === 'fresh' || outcome === 'no-account')
+          this.lastReconcile.delete(workspaceId);
       })
       .catch((error) => {
         this.logger.warn(`Reconcile failed for ${workspaceId}: ${error}`);
@@ -159,8 +173,10 @@ export class GrowthOsBillingService {
   async reconcile(workspaceId: string) {
     const syncedAt = await this.entitlementService.getSyncedAt(workspaceId);
 
-    if (syncedAt && Date.now() - syncedAt.getTime() < RECONCILE_WINDOW_MS) return 'fresh';
-    const account = await this.entitlementService.getBillingAccount(workspaceId);
+    if (syncedAt && Date.now() - syncedAt.getTime() < RECONCILE_WINDOW_MS)
+      return 'fresh';
+    const account =
+      await this.entitlementService.getBillingAccount(workspaceId);
 
     if (!account) return 'no-account'; // ensureAccountSoon creates it
 
@@ -182,17 +198,24 @@ export class GrowthOsBillingService {
   // a failed call leaves the stored values behind so the next plan read retries.
   async syncContact(workspaceId: string) {
     if (!this.client.isLive()) return 'mock';
-    const account = await this.entitlementService.getBillingAccount(workspaceId);
+    const account =
+      await this.entitlementService.getBillingAccount(workspaceId);
 
-    if (!account) return (await this.ensureAccount(workspaceId)) ? 'created' : 'no-contact';
+    if (!account)
+      return (await this.ensureAccount(workspaceId)) ? 'created' : 'no-contact';
 
-    const contact = await this.entitlementService.getBillingContact(workspaceId);
+    const contact =
+      await this.entitlementService.getBillingContact(workspaceId);
 
     if (!contact) return 'no-contact';
     const email = contact.email;
     const name = contact.workspaceName || contact.name || null;
 
-    if (account.email === email && (account.name ?? null) === name && account.locale === contact.locale) {
+    if (
+      account.email === email &&
+      (account.name ?? null) === name &&
+      account.locale === contact.locale
+    ) {
       return 'unchanged';
     }
 
@@ -206,8 +229,12 @@ export class GrowthOsBillingService {
 
     await this.entitlementService.saveBillingAccount({
       workspaceId,
-      accountId: typeof result?.account_id === 'string' ? result.account_id : account.accountId,
-      organisationId: (result?.organisation_id as string) ?? account.organisationId,
+      accountId:
+        typeof result?.account_id === 'string'
+          ? result.account_id
+          : account.accountId,
+      organisationId:
+        (result?.organisation_id as string) ?? account.organisationId,
       email,
       name,
       locale: contact.locale,
@@ -220,7 +247,9 @@ export class GrowthOsBillingService {
   // Never throws (an email change must not fail because billing is unreachable).
   syncContactBestEffort(workspaceId: string) {
     return this.syncContact(workspaceId).catch((error) => {
-      this.logger.warn(`Billing contact sync failed for ${workspaceId}: ${error}`);
+      this.logger.warn(
+        `Billing contact sync failed for ${workspaceId}: ${error}`,
+      );
 
       return 'failed';
     });
@@ -243,9 +272,11 @@ export class GrowthOsBillingService {
 
   // A user changed their email: every workspace where they are the billing contact follows.
   async syncContactForUser(userId: string) {
-    const workspaceIds = await this.entitlementService.getWorkspaceIdsOfUser(userId);
+    const workspaceIds =
+      await this.entitlementService.getWorkspaceIdsOfUser(userId);
 
-    for (const workspaceId of workspaceIds) await this.syncContactBestEffort(workspaceId);
+    for (const workspaceId of workspaceIds)
+      await this.syncContactBestEffort(workspaceId);
   }
 
   private readonly lastEnsureAttempt = new Map<string, number>();
@@ -265,7 +296,9 @@ export class GrowthOsBillingService {
   // Never throws: signup must not depend on the billing service being up.
   ensureAccountBestEffort(workspaceId: string) {
     return this.ensureAccount(workspaceId).catch((error) => {
-      this.logger.warn(`Billing account creation failed for ${workspaceId}: ${error}`);
+      this.logger.warn(
+        `Billing account creation failed for ${workspaceId}: ${error}`,
+      );
 
       return null;
     });
@@ -285,7 +318,9 @@ export class GrowthOsBillingService {
     }
 
     const returnUrl = resolveBillingReturnUrl(input.returnUrl);
-    const account = await this.ensureAccount(input.workspaceId).catch(() => null);
+    const account = await this.ensureAccount(input.workspaceId).catch(
+      () => null,
+    );
 
     if (input.kind === 'portal') {
       // Billing links go only through the signed /portal link (portal-link.md).
@@ -297,29 +332,37 @@ export class GrowthOsBillingService {
     try {
       if (input.kind === 'checkout') {
         const origin = new URL(returnUrl).origin;
-        const result = await this.client.request('POST', '/v1/checkout-sessions', {
-          product: 'crm',
-          external_user_id: input.workspaceId,
-          price_lookup_key: getGrowthOsLookupKey(input.plan, input.interval),
-          quantity: input.seats,
-          success_url: `${origin}/settings/billing?checkout=success`,
-          cancel_url: returnUrl,
-          ...(account?.email ? { email: account.email } : {}),
-          locale: account?.locale ?? 'en',
-        });
+        const result = await this.client.request(
+          'POST',
+          '/v1/checkout-sessions',
+          {
+            product: 'crm',
+            external_user_id: input.workspaceId,
+            price_lookup_key: getGrowthOsLookupKey(input.plan, input.interval),
+            quantity: input.seats,
+            success_url: `${origin}/settings/billing?checkout=success`,
+            cancel_url: returnUrl,
+            ...(account?.email ? { email: account.email } : {}),
+            locale: account?.locale ?? 'en',
+          },
+        );
 
         // No `mode` is sent. The answer's mode is checkout (hosted payment page), confirm
         // (the service's plan-change page, the org already has a subscription) or noop
         // (nothing to pay: url is our success_url). The customer is redirected to `url` in all three cases.
         if (typeof result?.url === 'string') return result.url;
       } else {
-        const result = await this.client.request('POST', '/v1/portal-sessions', {
-          product: 'crm',
-          external_user_id: input.workspaceId,
-          return_url: returnUrl,
-          flow: input.kind === 'cancel' ? 'cancel' : 'payment_method',
-          ...(input.reason ? { reason: input.reason } : {}),
-        });
+        const result = await this.client.request(
+          'POST',
+          '/v1/portal-sessions',
+          {
+            product: 'crm',
+            external_user_id: input.workspaceId,
+            return_url: returnUrl,
+            flow: input.kind === 'cancel' ? 'cancel' : 'payment_method',
+            ...(input.reason ? { reason: input.reason } : {}),
+          },
+        );
 
         if (typeof result?.url === 'string') return result.url;
       }
@@ -332,12 +375,16 @@ export class GrowthOsBillingService {
       ) {
         // The interval was switched inside a combined plan: only support can change that.
         throw new UserInputError(
-          account?.locale === 'de' ? INTERVAL_CONFLICT_MESSAGE_DE : INTERVAL_CONFLICT_MESSAGE_EN,
+          account?.locale === 'de'
+            ? INTERVAL_CONFLICT_MESSAGE_DE
+            : INTERVAL_CONFLICT_MESSAGE_EN,
         );
       }
       this.logger.warn(`Billing session (${input.kind}) failed: ${error}`);
     }
 
-    throw new UserInputError('Billing is unavailable right now. Please try again in a few minutes.');
+    throw new UserInputError(
+      'Billing is unavailable right now. Please try again in a few minutes.',
+    );
   }
 }

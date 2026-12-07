@@ -2,7 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { randomBytes } from 'crypto';
 
-import { AccountExistsEmail, accountExistsSubject, renderEmail } from 'twenty-emails';
+import {
+  AccountExistsEmail,
+  accountExistsSubject,
+  renderEmail,
+} from 'twenty-emails';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 
 import { compareHash } from 'src/engine/core-modules/auth/auth.util';
@@ -68,7 +72,9 @@ export class GrowthOsAccountExistsMailService {
   ) {}
 
   isEmailVerificationRequired() {
-    return this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED') === true;
+    return (
+      this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED') === true
+    );
   }
 
   // Tells the owner that someone tried to sign up with their address.

@@ -32,6 +32,8 @@ const ACCOUNT_TABLE = 'core."growthOsBillingAccount"';
 const CACHE_TTL_MS = 5_000;
 
 export type GrowthOsEntitlementUpdate = {
+  // Billing service clock at push time (display only, see growth-os-service-time.util.ts). Null = not sent.
+  serviceTime: Date | null;
   // growth-os-billing version counter (null: older mock events, ordered by createdAt).
   version: number | null;
   readOnly: boolean | null;
@@ -126,6 +128,9 @@ export class GrowthOsEntitlementService implements OnModuleInit {
         ADD COLUMN IF NOT EXISTS "cancelAtPeriodEnd" boolean NULL,
         ADD COLUMN IF NOT EXISTS "lookupKey" varchar(64) NULL,
         ADD COLUMN IF NOT EXISTS "syncedAt" timestamptz NULL`);
+    // rc5: billing service clock of the last applied push (display only; "updatedAt" = when it arrived).
+    await this.coreDataSource.query(`
+      ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS "serviceTime" timestamptz NULL`);
     await this.coreDataSource.query(`
       CREATE TABLE IF NOT EXISTS ${ACCOUNT_TABLE} (
         "workspaceId" uuid PRIMARY KEY REFERENCES core."workspace"("id") ON DELETE CASCADE,
@@ -146,9 +151,15 @@ export class GrowthOsEntitlementService implements OnModuleInit {
     this.cache.delete(workspaceId);
   }
 
-  async getStored(
-    workspaceId: string,
-  ): Promise<(GrowthOsStoredEntitlement & { lastEventId: string | null; lastEventAt: Date | null; customerRef: string | null; version: number | null }) | null> {
+  async getStored(workspaceId: string): Promise<
+    | (GrowthOsStoredEntitlement & {
+        lastEventId: string | null;
+        lastEventAt: Date | null;
+        customerRef: string | null;
+        version: number | null;
+      })
+    | null
+  > {
     const rows = await this.coreDataSource.query(
       `SELECT * FROM ${TABLE} WHERE "workspaceId" = $1`,
       [workspaceId],
@@ -448,8 +459,8 @@ export class GrowthOsEntitlementService implements OnModuleInit {
       `INSERT INTO ${TABLE} AS cur ("workspaceId", "plan", "status", "seats", "interval",
           "trialEndsAt", "currentPeriodEnd", "statusChangedAt", "customerRef",
           "featureOverrides", "aiMonthlyCap", "lastEventId", "lastEventAt", "rawHash",
-          "version", "readOnly", "graceUntil", "cancelAtPeriodEnd", "lookupKey")
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
+          "version", "readOnly", "graceUntil", "cancelAtPeriodEnd", "lookupKey", "serviceTime")
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
        ON CONFLICT ("workspaceId") DO UPDATE SET
           "plan" = EXCLUDED."plan", "status" = EXCLUDED."status",
           "seats" = EXCLUDED."seats", "interval" = EXCLUDED."interval",
@@ -467,7 +478,8 @@ export class GrowthOsEntitlementService implements OnModuleInit {
           "version" = EXCLUDED."version", "readOnly" = EXCLUDED."readOnly",
           "graceUntil" = EXCLUDED."graceUntil",
           "cancelAtPeriodEnd" = EXCLUDED."cancelAtPeriodEnd",
-          "lookupKey" = EXCLUDED."lookupKey", "updatedAt" = now()
+          "lookupKey" = EXCLUDED."lookupKey", "serviceTime" = EXCLUDED."serviceTime",
+          "updatedAt" = now()
         WHERE cur."lastEventId" IS DISTINCT FROM EXCLUDED."lastEventId"
           AND CASE
             WHEN EXCLUDED."version" IS NOT NULL AND cur."version" IS NOT NULL
@@ -485,7 +497,9 @@ export class GrowthOsEntitlementService implements OnModuleInit {
         update.currentPeriodEnd,
         update.eventCreatedAt,
         update.customerRef,
-        update.featureOverrides ? JSON.stringify(update.featureOverrides) : null,
+        update.featureOverrides
+          ? JSON.stringify(update.featureOverrides)
+          : null,
         update.aiMonthlyCap,
         update.eventId,
         update.eventCreatedAt,
@@ -495,6 +509,7 @@ export class GrowthOsEntitlementService implements OnModuleInit {
         update.graceUntil,
         update.cancelAtPeriodEnd,
         update.lookupKey,
+        update.serviceTime ?? null,
       ],
     );
 

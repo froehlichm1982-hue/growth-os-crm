@@ -16,7 +16,11 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 export const GROWTH_OS_SIGN_IN_MAX_FAILURES = 5;
 export const GROWTH_OS_SIGN_IN_LOCK_MS = 15 * 60 * 1000;
 
-type LockoutState = { failures: number; firstFailureAt: number; lockedUntil?: number };
+type LockoutState = {
+  failures: number;
+  firstFailureAt: number;
+  lockedUntil?: number;
+};
 
 @Injectable()
 export class GrowthOsSignInLockoutService {

@@ -41,10 +41,16 @@ describe('Growth OS password policy (min 8, max 128, breached list, no compositi
 
   it('rejects the email name inside the password', () => {
     expect(
-      growthOsGetPasswordProblem('lena.hartmann-2026', 'lena.hartmann@getnordlicht.example'),
+      growthOsGetPasswordProblem(
+        'lena.hartmann-2026',
+        'lena.hartmann@getnordlicht.example',
+      ),
     ).toBe('contains-email');
     expect(
-      growthOsGetPasswordProblem('fjord-lights-2026', 'lena.hartmann@getnordlicht.example'),
+      growthOsGetPasswordProblem(
+        'fjord-lights-2026',
+        'lena.hartmann@getnordlicht.example',
+      ),
     ).toBeNull();
   });
 
@@ -52,7 +58,9 @@ describe('Growth OS password policy (min 8, max 128, breached list, no compositi
     expect(() => growthOsAssertPasswordPolicy('short')).toThrow(
       'Password rejected: too-short',
     );
-    expect(() => growthOsAssertPasswordPolicy('Fjord-lights-2026')).not.toThrow();
+    expect(() =>
+      growthOsAssertPasswordPolicy('Fjord-lights-2026'),
+    ).not.toThrow();
   });
 });
 
@@ -128,7 +136,9 @@ describe('Growth OS sign-in lockout (5 failures → 15 minutes)', () => {
     const { cache, store } = makeCache();
     const service = new GrowthOsSignInLockoutService(cache);
 
-    await service.recordFailureAndThrow('a.b@example.com').catch(() => undefined);
+    await service
+      .recordFailureAndThrow('a.b@example.com')
+      .catch(() => undefined);
     await service.clear('a.b@example.com');
     expect(store.size).toBe(0);
   });

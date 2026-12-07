@@ -29,21 +29,32 @@ describe('billing client accepts every 2xx', () => {
     }) as never;
   };
 
-  it.each([200, 201, 202])('%i with a JSON body is a success', async (status) => {
-    answer(status, { account_id: 'acc_1', organisation_id: 'org_1' });
+  it.each([200, 201, 202])(
+    '%i with a JSON body is a success',
+    async (status) => {
+      answer(status, { account_id: 'acc_1', organisation_id: 'org_1' });
 
-    await expect(new GrowthOsBillingClient().request('POST', '/v1/accounts', { product: 'crm' })).resolves.toMatchObject({ account_id: 'acc_1' });
-  });
+      await expect(
+        new GrowthOsBillingClient().request('POST', '/v1/accounts', {
+          product: 'crm',
+        }),
+      ).resolves.toMatchObject({ account_id: 'acc_1' });
+    },
+  );
 
   it('204 is a success without a body', async () => {
     answer(204, undefined);
 
-    await expect(new GrowthOsBillingClient().request('POST', '/crm/seats', {})).resolves.toEqual({});
+    await expect(
+      new GrowthOsBillingClient().request('POST', '/crm/seats', {}),
+    ).resolves.toEqual({});
   });
 
   it.each([400, 409, 500])('%i is an error', async (status) => {
     answer(status, { error: 'nope' });
 
-    await expect(new GrowthOsBillingClient().request('POST', '/v1/accounts', {})).rejects.toMatchObject({ status, code: 'nope' });
+    await expect(
+      new GrowthOsBillingClient().request('POST', '/v1/accounts', {}),
+    ).rejects.toMatchObject({ status, code: 'nope' });
   });
 });

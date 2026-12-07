@@ -9,6 +9,7 @@ import {
   type GrowthOsFeature,
   type GrowthOsPlan,
 } from 'src/engine/core-modules/growth-os/growth-os-plan.constants';
+import { growthOsDisplayNow } from 'src/engine/core-modules/growth-os/utils/growth-os-service-time.util';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -60,6 +61,8 @@ export type GrowthOsStoredEntitlement = {
   // When the service last confirmed this row: last applied push / last reconcile read.
   updatedAt?: Date | null;
   syncedAt?: Date | null;
+  // Billing service clock of the last applied push (display only). Null/undefined = not sent.
+  serviceTime?: Date | null;
 };
 
 export type GrowthOsEffectiveEntitlement = {
@@ -72,6 +75,8 @@ export type GrowthOsEffectiveEntitlement = {
   isTrial: boolean;
   trialEndsAt: Date | null;
   trialDaysLeft: number | null;
+  // The service clock the display counts from, when it is not the wall clock (Stripe test clock); else null.
+  serviceTime: Date | null;
   graceEndsAt: Date | null;
   isReadOnly: boolean;
   cancelAtPeriodEnd: boolean;
@@ -198,6 +203,14 @@ export const computeEffectiveEntitlement = ({
         ? stored?.readOnly === true || localReadOnly
         : localReadOnly;
 
+  // Display only (days left): the billing service's clock when it sent one that is not the wall clock.
+  // Everything above (status, grace, read-only) stays on the wall clock and the service's fields.
+  const displayNow = growthOsDisplayNow({
+    serviceTime: stored?.serviceTime,
+    receivedAt: stored?.updatedAt,
+    wallNow: now,
+  });
+
   const definition = GROWTH_OS_PLAN_DEFINITIONS[effectivePlan];
   // A paid subscription exists for the workspace (Stripe side), whatever the access level is now:
   //   active, past_due (dunning, also when read-only after the grace) and unpaid: yes
@@ -238,8 +251,9 @@ export const computeEffectiveEntitlement = ({
     trialEndsAt,
     trialDaysLeft:
       status === 'trialing' && trialEndsAt
-        ? growthOsTrialDaysLeft(trialEndsAt, now)
+        ? growthOsTrialDaysLeft(trialEndsAt, displayNow)
         : null,
+    serviceTime: displayNow === now ? null : displayNow,
     graceEndsAt,
     isReadOnly,
     cancelAtPeriodEnd: stored?.cancelAtPeriodEnd === true,

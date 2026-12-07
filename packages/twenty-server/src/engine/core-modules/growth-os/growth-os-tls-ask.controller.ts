@@ -46,7 +46,10 @@ export class GrowthOsTlsAskController {
     @Query('domain') domain: string | undefined,
     @Req() request: Request,
   ) {
-    if (request.headers['x-forwarded-for'] || request.headers['x-forwarded-host']) {
+    if (
+      request.headers['x-forwarded-for'] ||
+      request.headers['x-forwarded-host']
+    ) {
       throw new NotFoundException();
     }
 

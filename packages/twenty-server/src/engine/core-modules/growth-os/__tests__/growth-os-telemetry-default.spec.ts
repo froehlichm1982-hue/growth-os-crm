@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 describe('no phone-home by default', () => {
-  const source = readFileSync(join(__dirname, '../../twenty-config/config-variables.ts'), 'utf8');
+  const source = readFileSync(
+    join(__dirname, '../../twenty-config/config-variables.ts'),
+    'utf8',
+  );
 
   it('TELEMETRY_ENABLED defaults to false', () => {
     expect(source).toMatch(/TELEMETRY_ENABLED = false;/);

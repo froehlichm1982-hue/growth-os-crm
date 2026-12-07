@@ -5,6 +5,7 @@ import {
   type GrowthOsBillingStatus,
   type GrowthOsFeature,
 } from 'src/engine/core-modules/growth-os/growth-os-plan.constants';
+import { parseGrowthOsServiceTime } from 'src/engine/core-modules/growth-os/utils/growth-os-service-time.util';
 
 const STATUSES: GrowthOsBillingStatus[] = [
   'trialing',
@@ -24,7 +25,14 @@ const toDate = (value: unknown): Date | null | 'invalid' => {
 
 export const parseGrowthOsEntitlementEvent = (
   rawBody: string,
-): { ok: true; update: GrowthOsEntitlementUpdate } | { ok: false; error: string } => {
+  wallNow: Date = new Date(),
+):
+  | {
+      ok: true;
+      update: GrowthOsEntitlementUpdate;
+      serviceTimeIgnored?: boolean;
+    }
+  | { ok: false; error: string } => {
   // oxlint-disable-next-line typescript/no-explicit-any
   let event: any;
 
@@ -50,14 +58,20 @@ export const parseGrowthOsEntitlementEvent = (
     return { ok: false, error: 'data.plan must be starter|growth|scale' };
   }
   if (!STATUSES.includes(data.status)) {
-    return { ok: false, error: `data.status must be one of ${STATUSES.join('|')}` };
+    return {
+      ok: false,
+      error: `data.status must be one of ${STATUSES.join('|')}`,
+    };
   }
   if (
     data.seats !== undefined &&
     data.seats !== null &&
     !(Number.isInteger(data.seats) && data.seats > 0)
   ) {
-    return { ok: false, error: 'data.seats must be a positive integer or null' };
+    return {
+      ok: false,
+      error: 'data.seats must be a positive integer or null',
+    };
   }
   if (
     data.interval !== undefined &&
@@ -83,6 +97,18 @@ export const parseGrowthOsEntitlementEvent = (
     return { ok: false, error: 'Invalid date' };
   }
 
+  // Optional service clock (top-level `serviceTime`, as growth-os-billing sends it with
+  // PUSH_SERVICE_TIME=crm; `service_time` and a copy inside `data` are accepted too). An unusable value is
+  // dropped, never a reason to refuse the push.
+  const rawServiceTime =
+    event.serviceTime ??
+    event.service_time ??
+    data.serviceTime ??
+    data.service_time;
+  const parsedServiceTime = parseGrowthOsServiceTime(rawServiceTime, wallNow);
+  const serviceTime =
+    parsedServiceTime === 'invalid' ? null : parsedServiceTime;
+
   let featureOverrides: Partial<Record<GrowthOsFeature, boolean>> | null = null;
 
   if (data.features && typeof data.features === 'object') {
@@ -96,12 +122,16 @@ export const parseGrowthOsEntitlementEvent = (
 
   const rawVersion = event.version ?? data.version;
   const version =
-    Number.isInteger(rawVersion) && rawVersion >= 0 ? (rawVersion as number) : null;
+    Number.isInteger(rawVersion) && rawVersion >= 0
+      ? (rawVersion as number)
+      : null;
 
   return {
     ok: true,
+    ...(parsedServiceTime === 'invalid' ? { serviceTimeIgnored: true } : {}),
     update: {
       version,
+      serviceTime,
       readOnly: typeof data.readOnly === 'boolean' ? data.readOnly : null,
       graceUntil,
       cancelAtPeriodEnd:

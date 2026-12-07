@@ -19,8 +19,7 @@ export const buildBillingPortalLink = (
     nowSeconds?: number;
   } = {},
 ): string => {
-  const secret =
-    options.secret ?? readGrowthOsBillingSecret() ?? '';
+  const secret = options.secret ?? readGrowthOsBillingSecret() ?? '';
 
   if (secret === '') {
     throw new Error('The billing module secret is not set');

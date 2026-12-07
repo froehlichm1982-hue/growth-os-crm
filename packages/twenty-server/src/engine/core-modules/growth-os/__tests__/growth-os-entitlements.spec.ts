@@ -144,7 +144,12 @@ describe('Growth OS webhook signature', () => {
     const header = signGrowthOsPayload(secret, body, 1_000);
 
     expect(
-      verifyGrowthOsSignature({ secret, rawBody: body, header, nowSeconds: 1_010 }),
+      verifyGrowthOsSignature({
+        secret,
+        rawBody: body,
+        header,
+        nowSeconds: 1_010,
+      }),
     ).toEqual({ ok: true });
   });
 
@@ -152,13 +157,28 @@ describe('Growth OS webhook signature', () => {
     const header = signGrowthOsPayload(secret, body, 1_000);
 
     expect(
-      verifyGrowthOsSignature({ secret: 'other', rawBody: body, header, nowSeconds: 1_000 }).ok,
+      verifyGrowthOsSignature({
+        secret: 'other',
+        rawBody: body,
+        header,
+        nowSeconds: 1_000,
+      }).ok,
     ).toBe(false);
     expect(
-      verifyGrowthOsSignature({ secret, rawBody: body + ' ', header, nowSeconds: 1_000 }).ok,
+      verifyGrowthOsSignature({
+        secret,
+        rawBody: body + ' ',
+        header,
+        nowSeconds: 1_000,
+      }).ok,
     ).toBe(false);
     expect(
-      verifyGrowthOsSignature({ secret, rawBody: body, header, nowSeconds: 2_000 }).ok,
+      verifyGrowthOsSignature({
+        secret,
+        rawBody: body,
+        header,
+        nowSeconds: 2_000,
+      }).ok,
     ).toBe(false);
     expect(
       verifyGrowthOsSignature({ secret: undefined, rawBody: body, header }).ok,
@@ -173,7 +193,13 @@ describe('Growth OS entitlement event parser', () => {
         id: 'evt_1',
         type: 'entitlement.updated',
         createdAt: '2026-11-25T10:00:00Z',
-        data: { workspaceId: WS, plan: 'growth', status: 'active', seats: 5, interval: 'year' },
+        data: {
+          workspaceId: WS,
+          plan: 'growth',
+          status: 'active',
+          seats: 5,
+          interval: 'year',
+        },
       }),
     );
 
@@ -183,11 +209,17 @@ describe('Growth OS entitlement event parser', () => {
   it('rejects unknown plans and event types', () => {
     expect(
       parseGrowthOsEntitlementEvent(
-        JSON.stringify({ id: 'e', type: 'entitlement.updated', data: { workspaceId: WS, plan: 'gold', status: 'active' } }),
+        JSON.stringify({
+          id: 'e',
+          type: 'entitlement.updated',
+          data: { workspaceId: WS, plan: 'gold', status: 'active' },
+        }),
       ).ok,
     ).toBe(false);
     expect(
-      parseGrowthOsEntitlementEvent(JSON.stringify({ id: 'e', type: 'invoice.paid' })).ok,
+      parseGrowthOsEntitlementEvent(
+        JSON.stringify({ id: 'e', type: 'invoice.paid' }),
+      ).ok,
     ).toBe(false);
   });
 });

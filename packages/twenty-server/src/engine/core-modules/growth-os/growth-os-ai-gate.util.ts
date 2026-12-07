@@ -52,9 +52,7 @@ export const maskGrowthOsAiPermissionFlags = <
 };
 
 // Neutral refusal: HTTP 404 on REST routes, NOT_FOUND on GraphQL. Names no plan or upgrade.
-export const createGrowthOsAiUnavailableError = (
-  contextType: string,
-): Error =>
+export const createGrowthOsAiUnavailableError = (contextType: string): Error =>
   contextType === 'http'
     ? new NotFoundException(GROWTH_OS_FEATURE_UNAVAILABLE_MESSAGE)
     : new NotFoundError(GROWTH_OS_FEATURE_UNAVAILABLE_MESSAGE);

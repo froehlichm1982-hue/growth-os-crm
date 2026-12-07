@@ -11,5 +11,4 @@ export class GrowthOsPlanLimitException extends ForbiddenException {
   }
 }
 
-export const GROWTH_OS_UPGRADE_HINT =
-  'Upgrade in Settings → Plan & Billing.';
+export const GROWTH_OS_UPGRADE_HINT = 'Upgrade in Settings → Plan & Billing.';

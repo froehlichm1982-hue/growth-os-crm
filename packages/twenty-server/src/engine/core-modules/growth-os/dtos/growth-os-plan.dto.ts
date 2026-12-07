@@ -22,6 +22,10 @@ export class GrowthOsPlanDTO {
   @Field(() => Int, { nullable: true })
   trialDaysLeft: number | null;
 
+  // Billing service clock the trial display counts from (Stripe test clock); null = real time.
+  @Field(() => Date, { nullable: true })
+  serviceTime: Date | null;
+
   @Field(() => Date, { nullable: true })
   graceEndsAt: Date | null;
 

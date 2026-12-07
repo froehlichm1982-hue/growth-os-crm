@@ -44,7 +44,8 @@ export const buildGrowthOsCatalog = (
   aiEnabled = getGrowthOsConfig().aiEnabled,
 ) => ({
   currency: 'EUR',
-  taxNote: 'Net prices per user. VAT is calculated at checkout; add your VAT ID there.',
+  taxNote:
+    'Net prices per user. VAT is calculated at checkout; add your VAT ID there.',
   trialDays: GROWTH_OS_TRIAL_DAYS,
   graceDays: GROWTH_OS_GRACE_DAYS,
   featureLabels: pickVisibleFeatures(GROWTH_OS_FEATURE_LABELS, aiEnabled),
@@ -108,6 +109,7 @@ export class GrowthOsPlanResolver {
       isTrial: entitlement.isTrial,
       trialEndsAt: entitlement.trialEndsAt,
       trialDaysLeft: entitlement.trialDaysLeft,
+      serviceTime: entitlement.serviceTime,
       graceEndsAt: entitlement.graceEndsAt,
       isReadOnly: entitlement.isReadOnly,
       cancelAtPeriodEnd: entitlement.cancelAtPeriodEnd,

@@ -31,21 +31,27 @@ const env = (key: string) => {
 };
 
 const SECRET_CACHE_MS = 30_000;
-let secretCache: { key: string; at: number; value: string | undefined } | null = null;
+let secretCache: { key: string; at: number; value: string | undefined } | null =
+  null;
 let warnedLooseMode = false;
 
 // Module secret: from a file (MODULE_CRM_WEBHOOK_SECRET_FILE) or from env. The value is
 // never logged; a file readable by group/other only triggers a warning (path, not value).
 export const readGrowthOsBillingSecret = (): string | undefined => {
   const file =
-    env('MODULE_CRM_WEBHOOK_SECRET_FILE') ?? env('GROWTH_OS_BILLING_SECRET_FILE');
+    env('MODULE_CRM_WEBHOOK_SECRET_FILE') ??
+    env('GROWTH_OS_BILLING_SECRET_FILE');
   const direct =
     env('MODULE_CRM_WEBHOOK_SECRET') ??
     env('GROWTH_OS_BILLING_WEBHOOK_SECRET') ??
     env('GROWTH_OS_BILLING_SECRET');
   const key = `${file ?? ''}|${direct ? 'env' : ''}`;
 
-  if (secretCache && secretCache.key === key && Date.now() - secretCache.at < SECRET_CACHE_MS) {
+  if (
+    secretCache &&
+    secretCache.key === key &&
+    Date.now() - secretCache.at < SECRET_CACHE_MS
+  ) {
     return secretCache.value;
   }
 
@@ -57,7 +63,9 @@ export const readGrowthOsBillingSecret = (): string | undefined => {
 
       if ((mode & 0o077) !== 0 && !warnedLooseMode) {
         warnedLooseMode = true;
-        console.warn(`[growth-os] ${file} is readable by group/other (mode ${mode.toString(8)}); expected 600`);
+        console.warn(
+          `[growth-os] ${file} is readable by group/other (mode ${mode.toString(8)}); expected 600`,
+        );
       }
       value = readFileSync(file, 'utf8').trim() || undefined;
     } catch {

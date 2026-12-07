@@ -3,6 +3,7 @@ import {
   Controller,
   HttpCode,
   HttpException,
+  Logger,
   NotFoundException,
   Post,
   Req,
@@ -86,6 +87,12 @@ export class GrowthOsBillingWebhookController {
     if (!parsed.ok) {
       throw new BadRequestException(parsed.error);
     }
+    if (parsed.serviceTimeIgnored) {
+      // The value itself is not logged; the push applies on the wall clock.
+      new Logger('GrowthOsBillingWebhook').warn(
+        `Ignored an unusable serviceTime in ${parsed.update.eventId} (not an ISO date-time within 3 years of now)`,
+      );
+    }
 
     try {
       return await this.apply(parsed.update);
@@ -96,10 +103,12 @@ export class GrowthOsBillingWebhookController {
     }
   }
 
-  private async apply(
-    update: GrowthOsEntitlementUpdate,
-  ) {
-    if (!(await this.growthOsEntitlementService.workspaceExists(update.workspaceId))) {
+  private async apply(update: GrowthOsEntitlementUpdate) {
+    if (
+      !(await this.growthOsEntitlementService.workspaceExists(
+        update.workspaceId,
+      ))
+    ) {
       throw new NotFoundException('Unknown workspace');
     }
 

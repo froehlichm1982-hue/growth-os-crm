@@ -38,7 +38,8 @@ export const growthOsGetPasswordProblem = (
   if (length > GROWTH_OS_PASSWORD_MAX_LENGTH) return 'too-long';
   if (growthOsIsCommonPassword(password)) return 'common';
 
-  const emailName = (email ?? '').split('@')[0]?.split('+')[0]?.toLowerCase() ?? '';
+  const emailName =
+    (email ?? '').split('@')[0]?.split('+')[0]?.toLowerCase() ?? '';
 
   if (emailName.length >= 3 && password.toLowerCase().includes(emailName)) {
     return 'contains-email';

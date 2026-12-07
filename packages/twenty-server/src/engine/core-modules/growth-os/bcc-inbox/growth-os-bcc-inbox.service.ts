@@ -53,8 +53,9 @@ export class GrowthOsBccInboxService {
     });
 
     return (
-      channels.find((channel) => isGrowthOsBccAddress(channel.handle, domain)) ??
-      null
+      channels.find((channel) =>
+        isGrowthOsBccAddress(channel.handle, domain),
+      ) ?? null
     );
   }
 
