@@ -26,6 +26,7 @@ import { getNativeModelCapabilities } from 'src/engine/metadata-modules/ai/ai-mo
 import { AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { type AiModelBenchmark } from 'src/engine/metadata-modules/ai/ai-models/types/ai-model-benchmark.type';
 import { type AiModelConfig } from 'src/engine/metadata-modules/ai/ai-models/types/ai-model-config.type';
+import { isGrowthOsAiEnabled } from 'src/engine/core-modules/growth-os/growth-os.config';
 
 @Injectable()
 export class ClientConfigService {
@@ -147,6 +148,8 @@ export class ClientConfigService {
       return isDefined(model) ? [{ tier, modelId: model.modelId }] : [];
     });
 
+    const isAiEnabled = isGrowthOsAiEnabled();
+
     const clientConfig: ClientConfig = {
       appVersion: this.twentyConfigService.get('APP_VERSION'),
       billing: {
@@ -170,8 +173,9 @@ export class ClientConfigService {
           },
         ],
       },
-      aiModels,
-      aiModelTiers,
+      // Growth OS: no AI models are announced while AI is off.
+      aiModels: isAiEnabled ? aiModels : [],
+      aiModelTiers: isAiEnabled ? aiModelTiers : [],
       authProviders: {
         google: this.twentyConfigService.get('AUTH_GOOGLE_ENABLED'),
         magicLink: false,
@@ -281,9 +285,10 @@ export class ClientConfigService {
       isWorkspaceSchemaDDLLocked: this.twentyConfigService.get(
         'WORKSPACE_SCHEMA_DDL_LOCKED',
       ),
-      isOnboardingAiChatEnabled: this.twentyConfigService.get(
-        'IS_ONBOARDING_AI_CHAT_ENABLED',
-      ),
+      isOnboardingAiChatEnabled:
+        isAiEnabled &&
+        this.twentyConfigService.get('IS_ONBOARDING_AI_CHAT_ENABLED'),
+      isAiEnabled,
       enterpriseInstanceType:
         this.twentyConfigService.get('ENTERPRISE_INSTANCE_TYPE') ??
         ENTERPRISE_INSTANCE_TYPE.PRODUCTION,

@@ -6,7 +6,11 @@ const MCP_DOCS_URL = `${DOCUMENTATION_BASE_URL}/user-guide/ai/capabilities/mcp`;
 
 // service-desc points at each host's live OpenAPI, which is generated per
 // workspace and so includes that workspace's custom objects.
-export const buildApiCatalog = (baseUrl: string) => ({
+// Growth OS: the MCP entry is listed only with GROWTH_OS_AI_ENABLED=true (includeMcp).
+export const buildApiCatalog = (
+  baseUrl: string,
+  { includeMcp = true }: { includeMcp?: boolean } = {},
+) => ({
   linkset: [
     {
       anchor: `${baseUrl}/${ApiPath.Rest}`,
@@ -38,15 +42,19 @@ export const buildApiCatalog = (baseUrl: string) => ({
       anchor: `${baseUrl}/${ApiPath.GraphQL}`,
       'service-doc': [{ href: API_DOCS_URL, type: 'text/html' }],
     },
-    {
-      anchor: `${baseUrl}/${ApiPath.Mcp}`,
-      'service-desc': [
-        {
-          href: `${baseUrl}/${ApiPath.WellKnown}/mcp/server-card.json`,
-          type: 'application/json',
-        },
-      ],
-      'service-doc': [{ href: MCP_DOCS_URL, type: 'text/html' }],
-    },
+    ...(includeMcp
+      ? [
+          {
+            anchor: `${baseUrl}/${ApiPath.Mcp}`,
+            'service-desc': [
+              {
+                href: `${baseUrl}/${ApiPath.WellKnown}/mcp/server-card.json`,
+                type: 'application/json',
+              },
+            ],
+            'service-doc': [{ href: MCP_DOCS_URL, type: 'text/html' }],
+          },
+        ]
+      : []),
   ],
 });

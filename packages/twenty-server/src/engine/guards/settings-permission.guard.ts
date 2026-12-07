@@ -12,6 +12,11 @@ import { type PermissionFlagType } from 'twenty-shared/constants';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import {
+  createGrowthOsAiUnavailableError,
+  isGrowthOsAiPermissionFlagBlocked,
+} from 'src/engine/core-modules/growth-os/growth-os-ai-gate.util';
+
+import {
   PermissionsException,
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
@@ -26,6 +31,12 @@ export const SettingsPermissionGuard = (
     constructor(private readonly permissionsService: PermissionsService) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
+      // Growth OS: AI is refused with a neutral "not available" while GROWTH_OS_AI_ENABLED is off,
+      // before the workspace-creation bypass below (that bypass would let the setup chat through).
+      if (isGrowthOsAiPermissionFlagBlocked(requiredPermission)) {
+        throw createGrowthOsAiUnavailableError(context.getType());
+      }
+
       const ctx = GqlExecutionContext.create(context);
       const workspaceId = ctx.getContext().req.workspace.id;
       const userWorkspaceId = ctx.getContext().req.userWorkspaceId;

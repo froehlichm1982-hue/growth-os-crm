@@ -399,6 +399,11 @@ export class ClientConfig {
   @Field(() => Boolean)
   isOnboardingAiChatEnabled: boolean;
 
+  // Growth OS: the one AI switch for the front end (GROWTH_OS_AI_ENABLED, exactly 'true').
+  // false = no AI anywhere in the UI (sidebar mode, settings, Ask AI, commands, workflow AI step, MCP).
+  @Field(() => Boolean)
+  isAiEnabled: boolean;
+
   @Field(() => String)
   enterpriseInstanceType: string;
 

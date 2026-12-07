@@ -73,6 +73,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { getDomainFromEmailOrThrow } from 'src/utils/get-domain-from-email-or-throw';
 import { isWorkEmail } from 'src/utils/is-work-email';
+import { isGrowthOsServerAdminBootstrapEmail } from 'src/engine/core-modules/growth-os/growth-os.config';
 
 @Injectable()
 // oxlint-disable-next-line twenty/inject-workspace-repository
@@ -526,6 +527,20 @@ export class SignInUpService {
     return hasProvisionedSignUpDestination(availableWorkspacesForSignUp);
   }
 
+  // Growth OS: upstream makes the first user who signs up an instance (server) admin, with the
+  // admin panel and impersonation of every workspace. On a multi-tenant instance that is a
+  // customer. Only an address listed in GROWTH_OS_SERVER_ADMIN_EMAILS may get it, and only
+  // while there is no server admin yet; with the list empty (default) nobody gets it.
+  private async shouldGrantServerAdminOnSignUp(
+    email: string | undefined,
+  ): Promise<boolean> {
+    if (!isGrowthOsServerAdminBootstrapEmail(email)) {
+      return false;
+    }
+
+    return !(await this.hasServerAdmin());
+  }
+
   private async hasServerAdmin(): Promise<boolean> {
     const adminCount = await this.userRepository.count({
       where: { canAccessFullAdminPanel: true },
@@ -719,7 +734,8 @@ export class SignInUpService {
       );
     }
 
-    const shouldGrantServerAdmin = !(await this.hasServerAdmin());
+    const shouldGrantServerAdmin =
+      await this.shouldGrantServerAdminOnSignUp(email);
 
     const isWorkEmailFound = isWorkEmail(email);
 
@@ -900,7 +916,9 @@ export class SignInUpService {
 
     await this.assertSignUpWithoutWorkspaceAllowed(newUserParams.email);
 
-    const shouldGrantServerAdmin = !(await this.hasServerAdmin());
+    const shouldGrantServerAdmin = await this.shouldGrantServerAdminOnSignUp(
+      newUserParams.email,
+    );
 
     return this.saveNewUser(
       await this.computePartialUserFromUserPayload(newUserParams, authParams),

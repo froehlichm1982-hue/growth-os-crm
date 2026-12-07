@@ -4,6 +4,8 @@ import { resolveInput } from 'twenty-shared/utils';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
+import { isGrowthOsAiEnabled } from 'src/engine/core-modules/growth-os/growth-os.config';
+import { GROWTH_OS_FEATURE_UNAVAILABLE_MESSAGE } from 'src/engine/core-modules/growth-os/growth-os-plan.constants';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { AgentAsyncExecutorService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-async-executor.service';
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
@@ -42,6 +44,11 @@ export class AiAgentWorkflowAction implements WorkflowAction {
     context,
     runInfo,
   }: WorkflowActionInput): Promise<WorkflowActionOutput> {
+    // Growth OS: no AI step runs while GROWTH_OS_AI_ENABLED is off.
+    if (!isGrowthOsAiEnabled()) {
+      return { error: GROWTH_OS_FEATURE_UNAVAILABLE_MESSAGE };
+    }
+
     const step = findStepOrThrow({
       stepId: currentStepId,
       steps,

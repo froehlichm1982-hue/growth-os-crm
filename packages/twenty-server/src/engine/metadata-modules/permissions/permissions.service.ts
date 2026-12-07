@@ -12,6 +12,10 @@ import { Repository } from 'typeorm';
 import { ApiKeyRoleService } from 'src/engine/core-modules/api-key/services/api-key-role.service';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import {
+  isGrowthOsAiPermissionFlagBlocked,
+  maskGrowthOsAiPermissionFlags,
+} from 'src/engine/core-modules/growth-os/growth-os-ai-gate.util';
+import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
@@ -106,7 +110,8 @@ export class PermissionsService {
     const objectsPermissions = rolesPermissions[roleOfUserWorkspace.id] ?? {};
 
     return {
-      permissionFlags,
+      // Growth OS: AI and AI_SETTINGS are never granted while GROWTH_OS_AI_ENABLED is off.
+      permissionFlags: maskGrowthOsAiPermissionFlags(permissionFlags),
       objectsPermissions,
     };
   }
@@ -157,6 +162,10 @@ export class PermissionsService {
     apiKeyId?: string;
     applicationId?: string;
   }): Promise<boolean> {
+    if (isGrowthOsAiPermissionFlagBlocked(setting)) {
+      return false;
+    }
+
     if (isDefined(apiKeyId)) {
       const roleId = await this.apiKeyRoleService.getRoleIdForApiKeyId(
         apiKeyId,
@@ -296,6 +305,10 @@ export class PermissionsService {
     role: RoleEntity,
     setting: PermissionFlagType,
   ): boolean {
+    if (isGrowthOsAiPermissionFlagBlocked(setting)) {
+      return false;
+    }
+
     const hasBasePermission = this.isToolPermission(setting)
       ? role.canAccessAllTools
       : role.canUpdateAllSettings;
@@ -388,6 +401,10 @@ export class PermissionsService {
     workspaceId: string,
     setting: PermissionFlagType,
   ): Promise<boolean> {
+    if (isGrowthOsAiPermissionFlagBlocked(setting)) {
+      return false;
+    }
+
     try {
       const result = await this.getRolesFromPermissionConfig(
         rolePermissionConfig,
@@ -419,6 +436,10 @@ export class PermissionsService {
     workspaceId: string,
     flag: PermissionFlagType,
   ): Promise<boolean> {
+    if (isGrowthOsAiPermissionFlagBlocked(flag)) {
+      return false;
+    }
+
     try {
       const result = await this.getRolesFromPermissionConfig(
         rolePermissionConfig,

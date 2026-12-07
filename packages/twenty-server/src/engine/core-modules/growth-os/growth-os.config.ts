@@ -14,6 +14,9 @@
 // GROWTH_OS_AI_MONTHLY_CAP          AI requests per workspace per month on Scale (default 500)
 // GROWTH_OS_ENTITLEMENTS_DISABLED   true = no gates (instance admin / dev escape hatch)
 // GROWTH_OS_BILLING_TEST_CLOCK      true = send test_clock:true when creating accounts (billing TEST runs only; default off)
+// GROWTH_OS_AI_ENABLED              exactly 'true' = AI offered (Scale line, upstream AI chat/settings/MCP). Anything else: AI hidden and refused
+// GROWTH_OS_SERVER_ADMIN_EMAILS     comma list; only these may become instance (server) admin on sign-up, and only while none exists.
+//                                   Empty (default) = nobody: upstream would make the FIRST customer who signs up a server admin.
 
 import { readFileSync, statSync } from 'node:fs';
 
@@ -74,6 +77,22 @@ export const resetGrowthOsBillingSecretCache = () => {
   warnedLooseMode = false;
 };
 
+// Exactly 'true' turns AI on. Read on every call (cheap, no file access) so tests can switch it.
+export const isGrowthOsAiEnabled = (): boolean =>
+  env('GROWTH_OS_AI_ENABLED') === 'true';
+
+export const getGrowthOsServerAdminBootstrapEmails = (): string[] =>
+  (env('GROWTH_OS_SERVER_ADMIN_EMAILS') ?? '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter((email) => email !== '');
+
+export const isGrowthOsServerAdminBootstrapEmail = (
+  email: string | undefined | null,
+): boolean =>
+  typeof email === 'string' &&
+  getGrowthOsServerAdminBootstrapEmails().includes(email.trim().toLowerCase());
+
 export const getGrowthOsConfig = () => ({
   webhookSecret: readGrowthOsBillingSecret(),
   billingProvider:
@@ -95,7 +114,7 @@ export const getGrowthOsConfig = () => ({
       : GROWTH_OS_DEFAULT_AI_MONTHLY_CAP,
   entitlementsDisabled: env('GROWTH_OS_ENTITLEMENTS_DISABLED') === 'true',
   // Off until AI is actually offered: no AI anywhere in the UI or catalog, AI requests refused.
-  aiEnabled: env('GROWTH_OS_AI_ENABLED') === 'true',
+  aiEnabled: isGrowthOsAiEnabled(),
   // Real-service test runs only (BILLING-TEST-RUN.md): ask growth-os-billing to put NEW accounts on a Stripe test clock.
   // The service ignores it unless it runs in test mode with ALLOW_TEST_CLOCK_API=true. Unset in production.
   billingTestClock: env('GROWTH_OS_BILLING_TEST_CLOCK') === 'true',

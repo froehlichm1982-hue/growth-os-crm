@@ -3,6 +3,8 @@ import { Controller, Get, Header, Req, UseGuards } from '@nestjs/common';
 import { type Request } from 'express';
 import { ApiPath } from 'twenty-shared/types';
 
+import { GrowthOsAiEnabledGuard } from 'src/engine/core-modules/growth-os/growth-os-ai-gate.util';
+import { isGrowthOsAiEnabled } from 'src/engine/core-modules/growth-os/growth-os.config';
 import { buildApiCatalog } from 'src/engine/core-modules/well-known/utils/build-api-catalog.util';
 import { buildMcpServerCard } from 'src/engine/core-modules/well-known/utils/build-mcp-server-card.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -19,7 +21,8 @@ export class WellKnownController {
   constructor(private readonly twentyConfigService: TwentyConfigService) {}
 
   @Get('mcp/server-card.json')
-  @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  // Growth OS: no MCP while GROWTH_OS_AI_ENABLED is off (404).
+  @UseGuards(GrowthOsAiEnabledGuard, PublicEndpointGuard, NoPermissionGuard)
   @Header('Cache-Control', DISCOVERY_CACHE_CONTROL)
   getMcpServerCard(@Req() request: Request) {
     const version =
@@ -42,6 +45,12 @@ export class WellKnownController {
   )
   @Header('Cache-Control', DISCOVERY_CACHE_CONTROL)
   getApiCatalog(@Req() request: Request): string {
-    return JSON.stringify(buildApiCatalog(getRequestBaseUrl(request)), null, 2);
+    return JSON.stringify(
+      buildApiCatalog(getRequestBaseUrl(request), {
+        includeMcp: isGrowthOsAiEnabled(),
+      }),
+      null,
+      2,
+    );
   }
 }
