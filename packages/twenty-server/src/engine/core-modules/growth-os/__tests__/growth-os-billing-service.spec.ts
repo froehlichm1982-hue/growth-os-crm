@@ -198,6 +198,8 @@ describe('version ordering of pushes', () => {
         if (sql.includes('SELECT * FROM')) {
           return [{ workspaceId: WS, status: 'active', version: storedVersion, lastEventId: 'evt_old', lastEventAt: new Date('2026-11-20T10:00:00Z'), statusChangedAt: null }];
         }
+        // the guarded upsert returns the row it wrote
+        if (sql.includes('INSERT INTO')) return [{ workspaceId: WS }];
 
         return [];
       }),

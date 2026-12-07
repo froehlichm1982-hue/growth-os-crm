@@ -419,6 +419,7 @@ export class GrowthOsEntitlementService implements OnModuleInit {
   ): Promise<'applied' | 'duplicate' | 'stale'> {
     const existing = await this.getStored(update.workspaceId);
 
+    // Fast path; the guarded upsert below is what makes it safe under concurrency.
     if (existing?.lastEventId === update.eventId) return 'duplicate';
 
     // Version counter first (growth-os-billing), event time for older senders.
@@ -435,13 +436,12 @@ export class GrowthOsEntitlementService implements OnModuleInit {
       return 'stale';
     }
 
-    const statusChangedAt =
-      existing && existing.status === update.status && existing.statusChangedAt
-        ? existing.statusChangedAt
-        : update.eventCreatedAt;
-
-    await this.coreDataSource.query(
-      `INSERT INTO ${TABLE} ("workspaceId", "plan", "status", "seats", "interval",
+    // Two pushes (a retry racing the first delivery, or a push racing a reconcile read) can pass
+    // the checks above at the same time. One statement decides: the row is written only if it is
+    // still not this event and not newer than this push, so concurrent deliveries never throw on
+    // the primary key and an older one never overwrites a newer one.
+    const rows: { workspaceId: string }[] = await this.coreDataSource.query(
+      `INSERT INTO ${TABLE} AS cur ("workspaceId", "plan", "status", "seats", "interval",
           "trialEndsAt", "currentPeriodEnd", "statusChangedAt", "customerRef",
           "featureOverrides", "aiMonthlyCap", "lastEventId", "lastEventAt", "rawHash",
           "version", "readOnly", "graceUntil", "cancelAtPeriodEnd", "lookupKey")
@@ -451,7 +451,9 @@ export class GrowthOsEntitlementService implements OnModuleInit {
           "seats" = EXCLUDED."seats", "interval" = EXCLUDED."interval",
           "trialEndsAt" = EXCLUDED."trialEndsAt",
           "currentPeriodEnd" = EXCLUDED."currentPeriodEnd",
-          "statusChangedAt" = EXCLUDED."statusChangedAt",
+          "statusChangedAt" = CASE
+            WHEN cur."status" = EXCLUDED."status" AND cur."statusChangedAt" IS NOT NULL
+              THEN cur."statusChangedAt" ELSE EXCLUDED."statusChangedAt" END,
           "customerRef" = EXCLUDED."customerRef",
           "featureOverrides" = EXCLUDED."featureOverrides",
           "aiMonthlyCap" = EXCLUDED."aiMonthlyCap",
@@ -461,7 +463,14 @@ export class GrowthOsEntitlementService implements OnModuleInit {
           "version" = EXCLUDED."version", "readOnly" = EXCLUDED."readOnly",
           "graceUntil" = EXCLUDED."graceUntil",
           "cancelAtPeriodEnd" = EXCLUDED."cancelAtPeriodEnd",
-          "lookupKey" = EXCLUDED."lookupKey", "updatedAt" = now()`,
+          "lookupKey" = EXCLUDED."lookupKey", "updatedAt" = now()
+        WHERE cur."lastEventId" IS DISTINCT FROM EXCLUDED."lastEventId"
+          AND CASE
+            WHEN EXCLUDED."version" IS NOT NULL AND cur."version" IS NOT NULL
+              THEN EXCLUDED."version" >= cur."version"
+            ELSE cur."lastEventAt" IS NULL OR cur."lastEventAt" <= EXCLUDED."lastEventAt"
+          END
+       RETURNING cur."workspaceId"`,
       [
         update.workspaceId,
         update.plan,
@@ -470,7 +479,7 @@ export class GrowthOsEntitlementService implements OnModuleInit {
         update.interval,
         update.trialEndsAt,
         update.currentPeriodEnd,
-        statusChangedAt,
+        update.eventCreatedAt,
         update.customerRef,
         update.featureOverrides ? JSON.stringify(update.featureOverrides) : null,
         update.aiMonthlyCap,
@@ -487,7 +496,12 @@ export class GrowthOsEntitlementService implements OnModuleInit {
 
     this.invalidate(update.workspaceId);
 
-    return 'applied';
+    if (Array.isArray(rows) && rows.length > 0) return 'applied';
+
+    // Lost the race: the concurrent delivery was this same event, or a newer one won.
+    const current = await this.getStored(update.workspaceId);
+
+    return current?.lastEventId === update.eventId ? 'duplicate' : 'stale';
   }
 
   // ---- billing account (growth-os-billing) -----------------------------------
