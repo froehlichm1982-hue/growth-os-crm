@@ -2,7 +2,7 @@
 # Growth OS CRM deploy. DRY RUN BY DEFAULT: prints what it would do and changes nothing.
 #   ./deploy.sh                 dry run (also runs the pre-flight)
 #   ./deploy.sh --apply         build, back up, start the stack (SEND_EMAILS stays false)
-#   ./deploy.sh --apply --image growth-os-crm:rc1-15cc1ed
+#   ./deploy.sh --apply --image growth-os-crm:rc1-3e249f7
 #                               NO BUILD: use an image that was built elsewhere and loaded with docker load
 #                               (same as GROWTH_OS_CRM_SKIP_BUILD=1 [GROWTH_OS_CRM_IMAGE=<tag>]); fails if the image is not local
 #   ./deploy.sh --go-live [--image <tag>]   flip SEND_EMAILS=true in crm.env and recreate server+worker (Markus' GO)

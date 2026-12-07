@@ -29,7 +29,7 @@ Note: "nobody uses the old UI" is Markus' statement, not something I could check
 | Portal Caddy: its own blocks for `portal.` and `oldorff.portal.` (exact FQDNs: **verify**) | OS Lead |
 | **Stopping `/opt/spv-crm` or running `docker compose down` there takes the portal fully down.** Stopping anything in that stack needs Markus' explicit GO | OS Lead |
 | Other users of `crm.`: billing env `MODULE_CRM_WEBHOOK_URL`, `MODULE_CRM_WELCOME_URL`, `MODULE_CRM_RETURN_HOSTS`, `catalog.py:61` (`crm./welcome`); `growth-os-connect` `emails/gos/src/modules.mjs:7`; `ops/healthcheck.py` (`spv.crm`/`oldorff.crm` `healthz` + 5 containers); backup scripts against `twenty-db-1`; site and mail templates (`/settings/billing`, `/verify-email`, `/reset-password`, `/welcome`, `/magic`, logos). No n8n, no Twenty webhooks | OS Lead |
-| Server size: CX23 with 1.24 GB free. Build needs about 8 GB free, the running stack 4 to 6 GB | sizing doc |
+| Server size: CX23 with 1.24 GB free. The image is built off the server and loaded (about 1.2 GB disk); the running stack needs 4 to 6 GB RAM (CX33 = 8 GB RAM, not disk); disk free 11 GB on 7 Dec | sizing doc |
 | New stack (this release): compose project `growth-os-crm`, network `growth-os-crm_net`, volumes `crm-db` `crm-redis` `crm-local-data` (project-prefixed), own `db`/`redis` containers, loopback port **3110**, no `container_name`, no external network | `deploy/` |
 
 ## 2. What A2 changes and what it does not
@@ -47,7 +47,7 @@ The portal never talks to `crm.`: it reaches the old server through the compose 
 
 ## 3. Pre-cutover checklist (OS Lead, all read only unless stated; nothing starts before the CX33 resize)
 
-1. **CX33 resize done**, `free -m` shows at least 6 GB available **with the old stack and the portal running**. **Build the image off-peak and watch memory**, or build elsewhere and `docker save | docker load`: an out-of-memory kill during the build must not hit the portal. Never run `docker system prune` / `docker image prune` on that host while the portal runs.
+1. **CX33 resize done**, `free -m` shows at least 6 GB available **with the old stack and the portal running**. **The image is built elsewhere and loaded** (`gunzip -c <file>.tar.gz | docker load`, then `deploy.sh --apply --image <tag>`; see DEPLOY-READINESS.md "Image"), so there is no build on that host: an out-of-memory kill during the build must not hit the portal. Never run `docker system prune` / `docker image prune` on that host while the portal runs.
 2. **Caddy facts:** `caddy adapt --config /etc/caddy/Caddyfile --pretty > /root/cutover/caddy-before.json` and the exact FQDNs and `tls` lines of the two portal blocks:
    - Is `on_demand` set in any portal block? (see section 4, decision rule)
    - Is a portal host matched by the `*.crm.` block (i.e. is it a one-label host under `crm.`)? If a portal host were served by the wildcard block, A2 would send it to the new stack: it must be an explicit block (the plan assumes it is).
