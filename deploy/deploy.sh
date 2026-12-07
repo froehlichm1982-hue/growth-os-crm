@@ -14,17 +14,18 @@ MODE=dry; IMAGE_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --apply) MODE=apply ;; --go-live) MODE=golive ;; --rollback) MODE=rollback ;;
-    --image) [ -n "${2:-}" ] || { echo "--image needs a tag, e.g. --image growth-os-crm:rc1-15cc1ed"; exit 2; }; IMAGE_ARG="$2"; shift ;;
+    --image) [ -n "${2:-}" ] || { echo "--image needs a tag, e.g. --image growth-os-crm:rc1-3e249f7"; exit 2; }; IMAGE_ARG="$2"; shift ;;
     --image=*) IMAGE_ARG="${1#--image=}" ;;
     *) echo "unknown option $1"; exit 2 ;;
   esac; shift
 done
+ENV_FILE="${CRM_ENV:-./crm.env}"; SECRETS_FILE="${CRM_SECRETS_ENV:-./crm.secrets.env}"
 # no-build mode: --image <tag> or GROWTH_OS_CRM_SKIP_BUILD=1 (tag from GROWTH_OS_CRM_IMAGE, default growth-os-crm:rc1)
 SKIP_BUILD=0
 if [ -n "$IMAGE_ARG" ]; then export GROWTH_OS_CRM_IMAGE="$IMAGE_ARG"; SKIP_BUILD=1; fi
 [ "${GROWTH_OS_CRM_SKIP_BUILD:-0}" = "1" ] && SKIP_BUILD=1
-IMAGE_TAG="${GROWTH_OS_CRM_IMAGE:-growth-os-crm:rc1}"
-ENV_FILE="${CRM_ENV:-./crm.env}"; SECRETS_FILE="${CRM_SECRETS_ENV:-./crm.secrets.env}"
+ENV_IMAGE="$(grep -E '^GROWTH_OS_CRM_IMAGE=' "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- || true)"   # compose reads the same key from crm.env
+IMAGE_TAG="${GROWTH_OS_CRM_IMAGE:-${ENV_IMAGE:-growth-os-crm:rc1}}"
 DC="docker compose -p growth-os-crm --env-file $ENV_FILE --env-file $SECRETS_FILE -f docker-compose.yml"
 run() { if [ "$MODE" = dry ]; then echo "DRY-RUN  $*"; else echo "+ $*"; "$@"; fi; }
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -41,7 +42,9 @@ case "$MODE" in
     cp "$ENV_FILE" "$ENV_FILE.pre-go.$STAMP"
     sed -i 's/^SEND_EMAILS=.*/SEND_EMAILS=true/' "$ENV_FILE"
     ./preflight.sh --go || { cp "$ENV_FILE.pre-go.$STAMP" "$ENV_FILE"; echo "GO preflight failed, SEND_EMAILS reverted"; exit 1; }
-    GO_NB=""; if [ "$SKIP_BUILD" = 1 ]; then docker image inspect "$IMAGE_TAG" >/dev/null 2>&1 || { echo "ERROR: image $IMAGE_TAG not on this host; pass the same --image as for --apply"; exit 1; }; GO_NB="--no-build"; fi
+    GO_NB=""  # never build at GO: use the loaded image whenever it exists (and insist on it in no-build mode)
+    if docker image inspect "$IMAGE_TAG" >/dev/null 2>&1; then GO_NB="--no-build"
+    elif [ "$SKIP_BUILD" = 1 ]; then echo "ERROR: image $IMAGE_TAG not on this host; pass the same --image as for --apply"; exit 1; fi
     run $DC up -d $GO_NB --force-recreate server worker
     ./smoke.sh "$(grep -E '^SERVER_URL=' "$ENV_FILE" | cut -d= -f2-)" "$(grep -E '^GROWTH_OS_BILLING_URL=' "$ENV_FILE" | cut -d= -f2-)" || true
     exit 0 ;;
@@ -55,7 +58,7 @@ echo "== 3 image =="
 if [ "$SKIP_BUILD" = 1 ]; then
   # compose uses GROWTH_OS_CRM_IMAGE for server and worker; --no-build below keeps compose from building it
   if docker image inspect "$IMAGE_TAG" >/dev/null 2>&1; then echo "no-build mode: using local image $IMAGE_TAG ($(docker image inspect -f '{{.Id}}' "$IMAGE_TAG" | cut -c1-19))"
-  elif [ "$MODE" = apply ]; then echo "ERROR: image $IMAGE_TAG is not on this host. Load it first: gunzip -c growth-os-crm-rc1-15cc1ed.tar.gz | docker load  (see GO-DAY-CHECKLIST.md)"; exit 1
+  elif [ "$MODE" = apply ]; then echo "ERROR: image $IMAGE_TAG is not on this host. Load it first: gunzip -c <image-file>.tar.gz | docker load  (see GO-DAY-CHECKLIST.md)"; exit 1
   else echo "DRY-RUN  WARN image $IMAGE_TAG is not on this host yet; --apply would stop here (docker load it first)"; fi
   UP_BUILD="--no-build"
 else

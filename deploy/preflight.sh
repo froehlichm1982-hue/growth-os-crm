@@ -94,5 +94,26 @@ echo "$COMPOSE_BODY" | grep -qE 'container_name:|external: *true|twenty_default|
 [ -e .env ] && fail "deploy/.env exists: compose would read it implicitly; use crm.env and crm.secrets.env only" || ok "no implicit deploy/.env"
 cat docker-compose.yml "$ENV_FILE" | grep -v '^[[:space:]]*#' | grep -q "/opt/spv-crm" && fail "the stack must not reference /opt/spv-crm" || ok "no reference to /opt/spv-crm"
 
+# disk: the image is built elsewhere and loaded here (DEPLOY-READINESS.md "Image"). Free space on the docker root must cover the image
+# (uncompressed, as stored by docker) + 2 GB; after the load at least 4 GB should remain (warn). Image size: from the loaded image,
+# else CRM_IMAGE_BYTES (default: growth-os-crm:rc1-3e249f7 = 1171220157 bytes). Use `gunzip -c file | docker load` (no temp tar).
+IMG="${GROWTH_OS_CRM_IMAGE:-$(val GROWTH_OS_CRM_IMAGE "$ENV_FILE")}"; IMG="${IMG:-growth-os-crm:rc1}"
+DROOT="$(docker info -f '{{.DockerRootDir}}' 2>/dev/null)"; DROOT="${DROOT:-/var/lib/docker}"; [ -d "$DROOT" ] || DROOT="$(dirname "$DROOT")"
+FREE="$(df -B1 --output=avail "$DROOT" 2>/dev/null | tail -1 | tr -d ' ')"
+GB=1073741824
+if [ -z "$FREE" ]; then warn "could not read free disk space of $DROOT"
+else
+  if SIZE="$(docker image inspect -f '{{.Size}}' "$IMG" 2>/dev/null)" && [ -n "$SIZE" ]; then
+    LOADED=1; AFTER="$FREE"; ok "image $IMG is loaded ($((SIZE/1048576)) MiB)"
+  else
+    LOADED=0; SIZE="${CRM_IMAGE_BYTES:-1171220157}"; AFTER=$((FREE-SIZE))
+    if [ "$FREE" -lt $((SIZE+2*GB)) ]; then fail "disk: $((FREE/1048576)) MiB free on $DROOT, need image ($((SIZE/1048576)) MiB) + 2 GiB before docker load"
+    else ok "disk: $((FREE/1048576)) MiB free on $DROOT, enough to load the image ($((SIZE/1048576)) MiB) + 2 GiB"; fi
+  fi
+  if [ "$LOADED" = 1 ] && [ "$FREE" -lt $((2*GB)) ]; then fail "disk: only $((FREE/1048576)) MiB free on $DROOT with the image loaded (need 2 GiB)"
+  elif [ "$AFTER" -lt $((4*GB)) ]; then warn "disk: about $((AFTER/1048576)) MiB will be free on $DROOT after the load (below 4 GiB): watch the portal DB, clean up only with Markus' GO"
+  else ok "disk: about $((AFTER/1048576)) MiB free after the image is loaded (4 GiB or more)"; fi
+fi
+
 echo "preflight: $fails FAIL"
 [ "$fails" -eq 0 ]
