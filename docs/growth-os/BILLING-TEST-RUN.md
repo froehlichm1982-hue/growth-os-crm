@@ -143,7 +143,7 @@ One continuous flow on workspace A, then the side cases. Do not reorder the main
 | Step | Do | Result | Clock |
 |---|---|---|---|
 | T20 | B: sign up; pay Growth in A (or B), let a payment fail in the other | both pushes reach the one webhook URL; each shows only on its own workspace | **clock** (failed payment) |
-| T21 | D: `./billing-test-run.sh t21 <W>`; then delete the account row in the CRM DB and click Upgrade | 200 and same `account_id`; the CRM gets its row back, trial dates as the service has them | |
+| T21 | D: `./billing-test-run.sh t21 <W> [<accountId from core."growthOsBillingAccount">]` (posts twice); then delete the account row in the CRM DB and click Upgrade | any 2xx (the service answers 201 every time) and the same `account_id` on both calls (and = the CRM's stored id), `trial_ends_at` unchanged; the CRM gets its row back, trial dates as the service has them | |
 | T29 | D: change owner email (use the verification link), rename the workspace | service log `POST /v1/accounts` 200, same `account_id`, no second trial, no `trial_started` mail; next billing mail to the new address | |
 | T25 | C (fresh signup): buy with ≤ 2 days + 1 h of trial left (advance the clock first) | push `active` at once; no "billing starts" note | **clock** |
 | T26 | another card-free signup: advance past trial end, no purchase; then past the grace | `trialing` with past `trialEndsAt` and `graceUntil` → "Trial ended · Starter limits until <date>", writable; after grace `canceled` + `readOnly:true`; checkout from there → `active`, writable | **clock** |

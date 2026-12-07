@@ -9,7 +9,7 @@
 // Billing API (module-authenticated):  POST /v1/accounts · GET /v1/entitlements ·
 //   POST /v1/checkout-sessions · POST /v1/portal-sessions · POST /v1/seats ·
 //   POST /v1/accounts/{external_user_id}/cancel · GET /portal · GET /healthz
-//   (checkout-sessions answers mode checkout|confirm|noop, or 409 interval_conflict; accounts: 201 new / 200 existing)
+//   (checkout-sessions answers mode checkout|confirm|noop, or 409 interval_conflict; accounts: 201 for a new AND an existing account, like the real service: main.py create_account)
 // Stub controls (stand-in for Stripe + time; loopback only):
 //   POST /__stub/checkout/{id}/pay · POST /__stub/{ext}/fail-payment · /recover ·
 //   /advance {days} · POST /l/{token} (cancel confirmation page) · GET /__stub/log ·
@@ -362,7 +362,8 @@ const handler = async (req: IncomingMessage, res: ServerResponse) => {
           if (b.locale) a.locale = b.locale;
         }
 
-        return send(res, existing ? 200 : 201, { account_id: a.id, organisation_id: a.org, ...entResponse(a) });
+        // The real service answers 201 on every call (also for an existing account): the CRM must accept any 2xx.
+        return send(res, 201, { account_id: a.id, organisation_id: a.org, ...entResponse(a) });
       }
       if (path === '/v1/entitlements') {
         const a = accounts.get(ext);

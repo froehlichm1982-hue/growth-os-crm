@@ -3,7 +3,7 @@
 # For OS Lead, on the server, against the TEST-mode growth-os-billing service. It never prints the module secret and
 # never touches the payment provider directly. Calls that change state at the service are marked (writes).
 #
-#   export BILLING=https://billing.scalepoint-ventures.com   CRM=https://crm.scalepoint-ventures.com
+#   export BILLING=https://billing.scalepoint-ventures.com   CRM=https://go.crm.scalepoint-ventures.com   # live host (option C)
 #   export SECRET_FILE=/path/to/crm-module-secret            # the 600 file with the CRM module secret
 #   export RESULTS=./billing-test-results.tsv                # where `record` appends (default shown)
 #
@@ -11,13 +11,14 @@
 #   ./billing-test-run.sh t9                         T9  the CRM webhook refuses unsigned, stale and wrongly signed pushes (401 each)
 #   ./billing-test-run.sh ent <workspace-id>         T2/T3/T24/...  signed GET /v1/entitlements, compact (read only)
 #   ./billing-test-run.sh t7 '<portal url>'          T7  recompute the signature of the "Manage billing" link and check its parts
-#   ./billing-test-run.sh t21 <workspace-id>         T21 POST /v1/accounts again: must answer 200 and the same account_id (writes, idempotent)
+#   ./billing-test-run.sh t21 <workspace-id> [<account-id>]  T21 POST /v1/accounts twice: any 2xx (the service answers 201 every time),
+#                                                    the same account_id both times, = <account-id> (from the CRM DB) if given (writes, idempotent)
 #   ./billing-test-run.sh tick                       POST /internal/tick {"product":"crm"} after advancing a test clock (writes; test mode only)
 #   ./billing-test-run.sh record <ID> PASS|FAIL|SKIP "note"     append one result (ID such as T10, T22b, M1, P1)
 #   ./billing-test-run.sh summary                    results so far and which cases have none yet
 set -u
 BILLING="${BILLING:-https://billing.scalepoint-ventures.com}"; BILLING="${BILLING%/}"
-CRM="${CRM:-https://crm.scalepoint-ventures.com}"; CRM="${CRM%/}"
+CRM="${CRM:-https://go.crm.scalepoint-ventures.com}"; CRM="${CRM%/}"
 RESULTS="${RESULTS:-./billing-test-results.tsv}"
 ALL_IDS="T1 T2 T3 T4 T5 T5b T6 T7 T8 T9 T10 T11 T12 T13 T14 T15 T16 T17 T18 T19 T20 T21 T22 T22b T22c T23 T24 T25 T26 T27 T28 T29 M1 M2 M3 M4 M5 P1 P2 P3 P4 A1"
 
@@ -103,15 +104,31 @@ sys.exit(1 if bad else 0)
 PY
     ;;
   t21)
-    need_secret; W="${1:?workspace id}"
+    need_secret; W="${1:?workspace id}"; WANT="${2:-}"
     B="{\"product\":\"crm\",\"external_user_id\":\"$W\",\"trial\":true}"
-    tmp="$(mktemp)"; st="$(curl -sS -m 30 -o "$tmp" -w '%{http_code}' -X POST -H 'content-type: application/json' -H "X-Growth-OS-Signature: $(sig "$B")" -d "$B" "$BILLING/v1/accounts" 2>/dev/null || echo 000)"
-    acc="$(python3 -c 'import sys,json
+    # Contract (growth-os-billing docs/API.md, main.py create_account): 201 for a new AND an existing account.
+    # Success is any 2xx; idempotency is judged by the account_id and trial_ends_at, never by 200 vs 201.
+    post21() {
+      local tmp st; tmp="$(mktemp)"
+      st="$(curl -sS -m 30 -o "$tmp" -w '%{http_code}' -X POST -H 'content-type: application/json' -H "X-Growth-OS-Signature: $(sig "$B")" -d "$B" "$BILLING/v1/accounts" 2>/dev/null || echo 000)"
+      printf '%s %s\n' "$st" "$(python3 -c 'import sys,json
 try: d=json.load(open(sys.argv[1])); print(d.get("account_id"), d.get("organisation_id"), (d.get("entitlement") or {}).get("trial_ends_at"))
-except Exception: print("?")' "$tmp")"; rm -f "$tmp"
-    echo "status=$st account_id/organisation_id/trial_ends_at: $acc"
-    echo "compare account_id with: select \"accountId\" from core.\"growthOsBillingAccount\" where \"workspaceId\"='$W'"
-    [ "$st" = 200 ] && echo "PASS  T21 first half: 200 (an existing account is not created again)" || { echo "FAIL  T21: expected 200, got $st (201 means the account did not exist yet)"; exit 1; } ;;
+except Exception: print("? ? ?")' "$tmp")"; rm -f "$tmp"
+    }
+    read -r st1 acc1 org1 te1 <<< "$(post21)"; read -r st2 acc2 org2 te2 <<< "$(post21)"
+    echo "call 1: status=$st1 account_id=$acc1 organisation_id=$org1 trial_ends_at=$te1"
+    echo "call 2: status=$st2 account_id=$acc2 organisation_id=$org2 trial_ends_at=$te2"
+    is2xx() { case "$1" in 2[0-9][0-9]) return 0 ;; *) return 1 ;; esac; }
+    t21_ok=1
+    is2xx "$st1" && is2xx "$st2" && echo "PASS  T21 both calls answer 2xx ($st1, $st2)" || { echo "FAIL  T21 expected 2xx, got $st1 / $st2"; t21_ok=0; }
+    [ "$acc1" != "?" ] && [ "$acc1" != "None" ] && [ "$acc1" = "$acc2" ] && echo "PASS  T21 same account_id on the repeat ($acc1)" || { echo "FAIL  T21 account_id differs or missing ($acc1 / $acc2)"; t21_ok=0; }
+    [ "$te1" = "$te2" ] && echo "PASS  T21 trial_ends_at unchanged ($te1): no second trial" || { echo "FAIL  T21 trial_ends_at changed ($te1 -> $te2)"; t21_ok=0; }
+    if [ -n "$WANT" ]; then
+      [ "$acc1" = "$WANT" ] && echo "PASS  T21 account_id = the CRM's stored id" || { echo "FAIL  T21 account_id $acc1 != CRM's $WANT"; t21_ok=0; }
+    else
+      echo "compare account_id with: select \"accountId\" from core.\"growthOsBillingAccount\" where \"workspaceId\"='$W'  (or pass it as 2nd argument)"
+    fi
+    [ "$t21_ok" = 1 ] ;;
   tick)
     need_secret; B='{"product":"crm"}'
     tmp="$(mktemp)"; st="$(curl -sS -m 60 -o "$tmp" -w '%{http_code}' -X POST -H 'content-type: application/json' -H "X-Growth-OS-Signature: $(sig "$B")" -d "$B" "$BILLING/internal/tick" 2>/dev/null || echo 000)"
@@ -130,5 +147,5 @@ except Exception: print("?")' "$tmp")"; rm -f "$tmp"
       last="$(awk -F'\t' -v i="$id" '$2==i{r=$3} END{print r}' "$RESULTS")"; printf '%-5s %s\n' "$id" "${last:-(no result)}"
     done
     echo "PASS $(awk -F'\t' 'NR>1{l[$2]=$3} END{n=0;for(k in l)if(l[k]=="PASS")n++;print n}' "$RESULTS") · FAIL $(awk -F'\t' 'NR>1{l[$2]=$3} END{n=0;for(k in l)if(l[k]=="FAIL")n++;print n}' "$RESULTS") · SKIP $(awk -F'\t' 'NR>1{l[$2]=$3} END{n=0;for(k in l)if(l[k]=="SKIP")n++;print n}' "$RESULTS") of $(echo $ALL_IDS | wc -w) cases" ;;
-  *) sed -n 2,19p "$0"; exit 2 ;;
+  *) sed -n 2,20p "$0"; exit 2 ;;
 esac
