@@ -5,6 +5,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { t } from '@lingui/core/macro';
 import { i18n } from '@lingui/core';
 import {
+  getGrowthOsMeterCount,
+  getGrowthOsPipelineMeterLabel,
+  getGrowthOsUserMeterLabel,
+} from '~/growth-os/plan/growthOsPlanMeterLabels';
+import {
   GROWTH_OS_PLAN_AI_HIGHLIGHT,
   GROWTH_OS_PLAN_COPY,
 } from '~/growth-os/plan/growthOsPlanCopy';
@@ -226,11 +231,14 @@ const toneFor = (plan: GrowthOsPlanData) =>
       ? 'ok'
       : 'warn';
 
-const formatLimit = (value: number | null, unit: string) =>
-  value === null ? `Unlimited ${unit}` : `${value} ${unit}`;
-
 export const GrowthOsPlanPage = () => {
   const { plan, refetch } = useGrowthOsPlan();
+  const userCount = plan
+    ? getGrowthOsMeterCount(plan.seatsUsed, plan.seatsAllowed)
+    : 0;
+  const pipelineCount = plan
+    ? getGrowthOsMeterCount(plan.pipelines, plan.maxPipelines)
+    : 0;
   const nextInvoiceDate = formatGrowthOsInvoiceDate(
     plan ? getGrowthOsNextInvoiceAt(plan) : null,
   );
@@ -396,7 +404,7 @@ export const GrowthOsPlanPage = () => {
                       ? ''
                       : ` / ${plan.seatsAllowed}`}
                   </strong>
-                  {t`Users`}
+                  {getGrowthOsUserMeterLabel(userCount)}
                   {plan.pendingInvitations > 0
                     ? ` ${t`(+${plan.pendingInvitations} invited)`}`
                     : ''}
@@ -408,7 +416,7 @@ export const GrowthOsPlanPage = () => {
                       ? ''
                       : ` / ${plan.maxPipelines}`}
                   </strong>
-                  {t`Pipelines`}
+                  {getGrowthOsPipelineMeterLabel(pipelineCount)}
                 </StyledMeter>
                 <StyledMeter>
                   <strong>

@@ -50,6 +50,11 @@ F = [
     ('Next invoice on {nextInvoiceDate}', 'Nächste Rechnung am {nextInvoiceDate}'),
     ('{0}-day Growth trial, no card required. After the trial, unpaid workspaces keep Starter limits for 7 days and then become read-only; data is never deleted automatically and can always be exported. Billed by ScalePoint Ventures Oy.',
      '{0} Tage Growth-Testphase, ohne Karte. Nach der Testphase behalten unbezahlte Arbeitsbereiche 7 Tage lang die Starter-Limits und werden dann schreibgeschützt; Daten werden nie automatisch gelöscht und lassen sich jederzeit exportieren. Abrechnung durch ScalePoint Ventures Oy.'),
+    # rc6 plurals: plan meters and sidebar seat line (count-aware labels)
+    ('{pipelineCount, plural, one {Pipeline} other {Pipelines}}', '{pipelineCount, plural, one {Pipeline} other {Pipelines}}'),
+    ('{userCount, plural, one {User} other {Users}}', '{userCount, plural, one {Benutzer} other {Benutzer}}'),
+    ('{seatsAllowed, plural, one {{seatsUsed} of # seat in use} other {{seatsUsed} of # seats in use}}', '{seatsAllowed, plural, one {{seatsUsed} von # Platz belegt} other {{seatsUsed} von # Plätzen belegt}}'),
+    ('{seatsUsed, plural, one {# seat in use} other {# seats in use}}', '{seatsUsed, plural, one {# Platz belegt} other {# Plätze belegt}}'),
 ]
 for mid, mstr in F:
     setmsg(FRONT, mid, mstr, required=not mid.startswith('APIs & Webhooks') and not mid.startswith('Go to APIs'))

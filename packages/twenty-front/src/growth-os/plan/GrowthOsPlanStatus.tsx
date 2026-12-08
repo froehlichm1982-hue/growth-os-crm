@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 
@@ -29,10 +29,14 @@ export const GrowthOsPlanStatus = () => {
       : null;
   const seatLine =
     seatsAllowed !== null
-      ? t`${seatsUsed} of ${seatsAllowed} seats in use`
-      : seatsUsed === 1
-        ? t`1 seat in use`
-        : t`${seatsUsed} seats in use`;
+      ? plural(seatsAllowed, {
+          one: `${seatsUsed} of # seat in use`,
+          other: `${seatsUsed} of # seats in use`,
+        })
+      : plural(seatsUsed, {
+          one: '# seat in use',
+          other: '# seats in use',
+        });
 
   return (
     <div
