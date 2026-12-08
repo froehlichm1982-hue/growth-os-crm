@@ -22,6 +22,7 @@ import {
 } from 'src/engine/core-modules/growth-os/growth-os-plan.messages';
 import { messages as deMessages } from 'src/engine/core-modules/i18n/locales/generated/de-DE';
 import { messages as enMessages } from 'src/engine/core-modules/i18n/locales/generated/en';
+import { workspaceQueryRunnerGraphqlApiExceptionHandler } from 'src/engine/api/graphql/workspace-query-runner/utils/workspace-query-runner-graphql-api-exception-handler.util';
 import { convertExceptionToGraphQLError } from 'src/engine/utils/global-exception-handler.util';
 
 const makeI18n = (locale: string, messages: typeof enMessages): I18n => {
@@ -218,5 +219,32 @@ describe('GrowthOsPlanLimitException over GraphQL', () => {
       'Starter umfasst 1 Pipeline. Unbegrenzt viele Pipelines gibt es in Growth und Scale. Upgraden kannst du unter Einstellungen → Tarif & Abrechnung.',
     );
     expect(enError.extensions.userFriendlyMessage).toBe(exception.message);
+  });
+});
+
+describe('GrowthOsPlanLimitException on the workspace /graphql (record) path', () => {
+  it('becomes FORBIDDEN with the translatable message instead of an internal error', () => {
+    const exception = new GrowthOsPlanLimitException(
+      growthOsReadOnlyNoPlanMessage(),
+      'readOnly',
+    );
+    let thrown: unknown;
+
+    try {
+      workspaceQueryRunnerGraphqlApiExceptionHandler(exception);
+    } catch (error) {
+      thrown = error;
+    }
+
+    const graphqlError = thrown as ReturnType<
+      typeof convertExceptionToGraphQLError
+    >;
+
+    expect(graphqlError.extensions.code).toBe('FORBIDDEN');
+    expect(graphqlError.extensions.subCode).toBe(GROWTH_OS_PLAN_LIMIT_SUB_CODE);
+    expect(graphqlError.message).toMatch(/^This workspace is read-only/);
+    expect(de._(graphqlError.extensions.userFriendlyMessage)).toMatch(
+      /^Dieser Arbeitsbereich ist schreibgeschützt/,
+    );
   });
 });

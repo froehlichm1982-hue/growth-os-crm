@@ -11,6 +11,7 @@ import { WorkspaceQueryRunnerException } from 'src/engine/api/graphql/workspace-
 import { ApiKeyException } from 'src/engine/core-modules/api-key/exceptions/api-key.exception';
 import { apiKeyGraphqlApiExceptionHandler } from 'src/engine/core-modules/api-key/utils/api-key-graphql-api-exception-handler.util';
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
+import { GrowthOsPlanLimitException } from 'src/engine/core-modules/growth-os/growth-os-plan.exception';
 import { authGraphqlApiExceptionHandler } from 'src/engine/core-modules/auth/utils/auth-graphql-api-exception-handler.util';
 import { RecordTransformerException } from 'src/engine/core-modules/record-transformer/record-transformer.exception';
 import { recordTransformerGraphqlApiExceptionHandler } from 'src/engine/core-modules/record-transformer/utils/record-transformer-graphql-api-exception-handler.util';
@@ -25,6 +26,7 @@ import { recordShareGraphqlApiExceptionHandler } from 'src/engine/record-share/u
 import { TwentyOrmException } from 'src/engine/twenty-orm/exceptions/twenty-orm.exception';
 import { twentyOrmGraphqlApiExceptionHandler } from 'src/engine/twenty-orm/utils/twenty-orm-graphql-api-exception-handler.util';
 import { WorkflowQueryValidationException } from 'src/modules/workflow/common/exceptions/workflow-query-validation.exception';
+import { convertExceptionToGraphQLError } from 'src/engine/utils/global-exception-handler.util';
 import { workflowQueryValidationGraphqlApiExceptionHandler } from 'src/modules/workflow/common/utils/workflow-query-validation-graphql-api-exception-handler.util';
 
 export interface QueryFailedErrorWithCode extends QueryFailedError {
@@ -61,6 +63,10 @@ export const workspaceQueryRunnerGraphqlApiExceptionHandler = (
       return graphqlDirectExecutionToGraphqlApiExceptionHandler(error);
     case error instanceof WorkflowQueryValidationException:
       return workflowQueryValidationGraphqlApiExceptionHandler(error);
+    // Growth OS: plan limits / read-only become FORBIDDEN with the translatable
+    // userFriendlyMessage and subCode GROWTH_OS_PLAN_LIMIT (record writes).
+    case error instanceof GrowthOsPlanLimitException:
+      throw convertExceptionToGraphQLError(error);
     default:
       throw error;
   }
