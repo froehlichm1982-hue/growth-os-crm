@@ -14,6 +14,9 @@ enum SettingsPathPrefixes {
   Integration = `${AppBasePath.Settings}/${SettingsPath.Integrations}`,
   General = `${AppBasePath.Settings}/${SettingsPath.General}`,
   Community = `${AppBasePath.Settings}/${SettingsPath.Community}`,
+  Layout = `${AppBasePath.Settings}/${SettingsPath.Layout}`,
+  Applications = `${AppBasePath.Settings}/${SettingsPath.Applications}`,
+  Communications = `${AppBasePath.Settings}/${SettingsPath.WorkspaceCommunications}`,
 }
 
 const getPathnameOrPrefix = (pathname: string) => {
@@ -25,6 +28,8 @@ const getPathnameOrPrefix = (pathname: string) => {
   return pathname;
 };
 
+// Growth OS: tab titles repeat the settings nav label ("Plan & Billing",
+// "Accounts", "Apps", ...) so tab, nav and page heading agree.
 // Growth OS: without AI (GROWTH_OS_AI_ENABLED off) the APIs page has no MCP and is titled "APIs & Webhooks".
 export const getPageTitleFromPath = (
   pathname: string,
@@ -45,9 +50,9 @@ export const getPageTitleFromPath = (
     case SettingsPathPrefixes.Experience:
       return t`Experience - Settings`;
     case SettingsPathPrefixes.Accounts:
-      return t`Account - Settings`;
+      return t`Accounts - Settings`;
     case SettingsPathPrefixes.Billing:
-      return t`Billing - Settings`;
+      return t`Plan & Billing - Settings`;
     case SettingsPathPrefixes.Profile:
       return t`Profile - Settings`;
     case SettingsPathPrefixes.Members:
@@ -66,6 +71,12 @@ export const getPageTitleFromPath = (
       return t`General - Settings`;
     case SettingsPathPrefixes.Community:
       return t`Community - Settings`;
+    case SettingsPathPrefixes.Layout:
+      return t`Layout - Settings`;
+    case SettingsPathPrefixes.Applications:
+      return t`Apps - Settings`;
+    case SettingsPathPrefixes.Communications:
+      return t`Communication - Settings`;
     default:
       return GROWTH_OS_PRODUCT_NAME;
   }

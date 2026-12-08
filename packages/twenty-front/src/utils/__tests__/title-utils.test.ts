@@ -1,4 +1,5 @@
 import { i18n } from '@lingui/core';
+import { messages as deMessages } from '~/locales/generated/de-DE';
 import { messages as enMessages } from '~/locales/generated/en';
 import { getPageTitleFromPath } from '~/utils/title-utils';
 
@@ -26,25 +27,35 @@ describe('title-utils', () => {
       'Experience - Settings',
     );
     expect(getPageTitleFromPath('/settings/accounts')).toBe(
-      'Account - Settings',
+      'Accounts - Settings',
     );
     expect(getPageTitleFromPath('/settings/accounts/new')).toBe(
-      'Account - Settings',
+      'Accounts - Settings',
     );
     expect(getPageTitleFromPath('/settings/accounts/calendars')).toBe(
-      'Account - Settings',
+      'Accounts - Settings',
     );
     expect(
       getPageTitleFromPath('/settings/accounts/calendars/:accountUuid'),
-    ).toBe('Account - Settings');
+    ).toBe('Accounts - Settings');
     expect(getPageTitleFromPath('/settings/accounts/emails')).toBe(
-      'Account - Settings',
+      'Accounts - Settings',
     );
     expect(getPageTitleFromPath('/settings/accounts/emails/:accountUuid')).toBe(
-      'Account - Settings',
+      'Accounts - Settings',
+    );
+    expect(getPageTitleFromPath('/settings/billing')).toBe(
+      'Plan & Billing - Settings',
     );
     expect(getPageTitleFromPath('/settings/billing/plans')).toBe(
-      'Billing - Settings',
+      'Plan & Billing - Settings',
+    );
+    expect(getPageTitleFromPath('/settings/layout')).toBe('Layout - Settings');
+    expect(getPageTitleFromPath('/settings/applications')).toBe(
+      'Apps - Settings',
+    );
+    expect(getPageTitleFromPath('/settings/communications')).toBe(
+      'Communication - Settings',
     );
     expect(getPageTitleFromPath('/settings/members')).toBe(
       'Members - Settings',
@@ -70,5 +81,27 @@ describe('Growth OS: APIs page title follows GROWTH_OS_AI_ENABLED', () => {
     expect(
       getPageTitleFromPath('/settings/mcp-apis', { isAiEnabled: true }),
     ).toBe('MCP & APIs - Settings');
+  });
+});
+
+// rc7: the tab title repeats the settings nav label in German too.
+describe('Growth OS: German settings tab titles match the nav labels', () => {
+  beforeAll(() => {
+    i18n.load('de-DE', deMessages);
+    i18n.activate('de-DE');
+  });
+
+  afterAll(() => i18n.activate('en'));
+
+  it.each([
+    ['/settings/billing', 'Tarif & Abrechnung - Einstellungen'],
+    ['/settings/accounts/emails', 'Konten - Einstellungen'],
+    ['/settings/layout', 'Layout - Einstellungen'],
+    ['/settings/applications', 'Apps - Einstellungen'],
+    ['/settings/communications', 'Kommunikation - Einstellungen'],
+    ['/settings/members', 'Mitglieder - Einstellungen'],
+    ['/settings/mcp-apis', 'APIs & Webhooks - Einstellungen'],
+  ])('%s -> %s', (path, title) => {
+    expect(getPageTitleFromPath(path)).toBe(title);
   });
 });

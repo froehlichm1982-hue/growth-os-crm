@@ -55,6 +55,13 @@ F = [
     ('{userCount, plural, one {User} other {Users}}', '{userCount, plural, one {Benutzer} other {Benutzer}}'),
     ('{seatsAllowed, plural, one {{seatsUsed} of # seat in use} other {{seatsUsed} of # seats in use}}', '{seatsAllowed, plural, one {{seatsUsed} von # Platz belegt} other {{seatsUsed} von # Plätzen belegt}}'),
     ('{seatsUsed, plural, one {# seat in use} other {# seats in use}}', '{seatsUsed, plural, one {# Platz belegt} other {# Plätze belegt}}'),
+    # rc7: tab titles repeat the nav label; "See plans" button on plan-limit warnings
+    ('Plan & Billing - Settings', 'Tarif & Abrechnung - Einstellungen'),
+    ('Accounts - Settings', 'Konten - Einstellungen'),
+    ('Layout - Settings', 'Layout - Einstellungen'),
+    ('Apps - Settings', 'Apps - Einstellungen'),
+    ('Communication - Settings', 'Kommunikation - Einstellungen'),
+    ('See plans', 'Tarife ansehen'),
 ]
 for mid, mstr in F:
     setmsg(FRONT, mid, mstr, required=not mid.startswith('APIs & Webhooks') and not mid.startswith('Go to APIs'))
