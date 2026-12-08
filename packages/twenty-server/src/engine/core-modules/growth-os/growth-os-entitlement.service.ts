@@ -404,6 +404,23 @@ export class GrowthOsEntitlementService implements OnModuleInit {
     return rows[0]?.at ? new Date(rows[0].at) : null;
   }
 
+  // Display clock only: a reconcile answer with the same version as the stored push brings a newer
+  // serviceTime. "updatedAt" moves with it (it is the arrival time the wall-clock tolerance compares to;
+  // the confirmation time is GREATEST(updatedAt, syncedAt) and the reconcile sets syncedAt = now() anyway).
+  async refreshServiceTime(
+    workspaceId: string,
+    eventId: string,
+    serviceTime: Date | null,
+  ) {
+    await this.coreDataSource.query(
+      `UPDATE ${TABLE} SET "serviceTime" = $3::timestamptz, "updatedAt" = now()
+        WHERE "workspaceId" = $1 AND "lastEventId" = $2
+          AND "serviceTime" IS DISTINCT FROM $3::timestamptz`,
+      [workspaceId, eventId, serviceTime],
+    );
+    this.invalidate(workspaceId);
+  }
+
   async markSynced(workspaceId: string) {
     await this.coreDataSource.query(
       `UPDATE ${TABLE} SET "syncedAt" = now() WHERE "workspaceId" = $1`,

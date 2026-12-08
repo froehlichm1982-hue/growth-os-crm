@@ -5,7 +5,10 @@ import {
   type GrowthOsBillingStatus,
   type GrowthOsFeature,
 } from 'src/engine/core-modules/growth-os/growth-os-plan.constants';
-import { parseGrowthOsServiceTime } from 'src/engine/core-modules/growth-os/utils/growth-os-service-time.util';
+import {
+  parseGrowthOsBillingDateTime,
+  parseGrowthOsServiceTime,
+} from 'src/engine/core-modules/growth-os/utils/growth-os-service-time.util';
 
 const STATUSES: GrowthOsBillingStatus[] = [
   'trialing',
@@ -31,6 +34,8 @@ export const parseGrowthOsEntitlementEvent = (
       ok: true;
       update: GrowthOsEntitlementUpdate;
       serviceTimeIgnored?: boolean;
+      // Optional fields that were present but unusable and therefore dropped (names only).
+      ignoredFields?: string[];
     }
   | { ok: false; error: string } => {
   // oxlint-disable-next-line typescript/no-explicit-any
@@ -84,14 +89,21 @@ export const parseGrowthOsEntitlementEvent = (
 
   const createdAt = toDate(event.createdAt ?? event.created_at) ?? new Date();
   const trialEndsAt = toDate(data.trialEndsAt);
-  const currentPeriodEnd = toDate(data.currentPeriodEnd);
+  // Next billing date (display only on the plan page; the canceled-plan lapse also reads it, the
+  // service's graceUntil wins there). Strict like serviceTime: an unusable value is dropped (null), the
+  // push still applies.
+  const parsedPeriodEnd = parseGrowthOsBillingDateTime(
+    data.currentPeriodEnd,
+    wallNow,
+  );
+  const currentPeriodEnd =
+    parsedPeriodEnd === 'invalid' ? null : parsedPeriodEnd;
 
   const graceUntil = toDate(data.graceUntil);
 
   if (
     createdAt === 'invalid' ||
     trialEndsAt === 'invalid' ||
-    currentPeriodEnd === 'invalid' ||
     graceUntil === 'invalid'
   ) {
     return { ok: false, error: 'Invalid date' };
@@ -129,6 +141,14 @@ export const parseGrowthOsEntitlementEvent = (
   return {
     ok: true,
     ...(parsedServiceTime === 'invalid' ? { serviceTimeIgnored: true } : {}),
+    ...(parsedServiceTime === 'invalid' || parsedPeriodEnd === 'invalid'
+      ? {
+          ignoredFields: [
+            ...(parsedServiceTime === 'invalid' ? ['serviceTime'] : []),
+            ...(parsedPeriodEnd === 'invalid' ? ['currentPeriodEnd'] : []),
+          ],
+        }
+      : {}),
     update: {
       version,
       serviceTime,

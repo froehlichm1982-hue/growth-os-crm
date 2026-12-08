@@ -87,10 +87,10 @@ export class GrowthOsBillingWebhookController {
     if (!parsed.ok) {
       throw new BadRequestException(parsed.error);
     }
-    if (parsed.serviceTimeIgnored) {
-      // The value itself is not logged; the push applies on the wall clock.
+    if (parsed.ignoredFields?.length) {
+      // Field names only, never the values; the push applies without them.
       new Logger('GrowthOsBillingWebhook').warn(
-        `Ignored an unusable serviceTime in ${parsed.update.eventId} (not an ISO date-time within 3 years of now)`,
+        `Ignored unusable ${parsed.ignoredFields.join(', ')} in ${parsed.update.eventId} (not an ISO date-time with a zone within 3 years of now)`,
       );
     }
 

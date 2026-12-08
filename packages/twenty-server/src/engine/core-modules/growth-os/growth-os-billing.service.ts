@@ -144,7 +144,18 @@ export class GrowthOsBillingService {
     });
     const parsed = parseGrowthOsEntitlementEvent(raw);
 
-    if (parsed.ok) await this.entitlementService.applyUpdate(parsed.update);
+    if (!parsed.ok) return;
+    const outcome = await this.entitlementService.applyUpdate(parsed.update);
+
+    // Same version as the last push (nothing changed in the state): the answer's serviceTime is still the
+    // newer clock reading (GET /v1/entitlements carries it top-level), so keep the display clock current.
+    if (outcome === 'duplicate') {
+      await this.entitlementService.refreshServiceTime(
+        parsed.update.workspaceId,
+        parsed.update.eventId,
+        parsed.update.serviceTime,
+      );
+    }
   }
 
   private readonly lastReconcile = new Map<string, number>();

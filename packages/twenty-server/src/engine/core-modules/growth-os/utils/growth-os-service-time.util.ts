@@ -24,9 +24,9 @@ const isSaneServiceTime = (date: Date, wallNow: Date) =>
   Math.abs(date.getTime() - wallNow.getTime()) <=
     GROWTH_OS_SERVICE_TIME_MAX_SKEW_MS;
 
-// Push field -> Date. Absent/null -> null. Anything else that is not a sane ISO date-time is ignored
-// ('invalid'): the push itself still applies (the field is only a display hint).
-export const parseGrowthOsServiceTime = (
+// Strict date-time from the billing service (serviceTime, data.currentPeriodEnd): ISO 8601 with an
+// explicit zone and within 3 years of the CRM's clock. Absent/null -> null; anything else 'invalid'.
+export const parseGrowthOsBillingDateTime = (
   value: unknown,
   wallNow: Date,
 ): Date | null | 'invalid' => {
@@ -36,6 +36,10 @@ export const parseGrowthOsServiceTime = (
 
   return isSaneServiceTime(date, wallNow) ? date : 'invalid';
 };
+
+// Push field -> Date. Absent/null -> null. Anything else that is not a sane ISO date-time is ignored
+// ('invalid'): the push itself still applies (the field is only a display hint).
+export const parseGrowthOsServiceTime = parseGrowthOsBillingDateTime;
 
 // The "now" for the trial display. Wall clock unless a stored service time differs from the moment the
 // push was received by more than the tolerance (a Stripe test clock that was moved): then the frozen
