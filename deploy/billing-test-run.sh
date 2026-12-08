@@ -146,6 +146,6 @@ except Exception: print("? ? ?")' "$tmp")"; rm -f "$tmp"
     for id in $ALL_IDS; do
       last="$(awk -F'\t' -v i="$id" '$2==i{r=$3} END{print r}' "$RESULTS")"; printf '%-5s %s\n' "$id" "${last:-(no result)}"
     done
-    echo "PASS $(awk -F'\t' 'NR>1{l[$2]=$3} END{n=0;for(k in l)if(l[k]=="PASS")n++;print n}' "$RESULTS") · FAIL $(awk -F'\t' 'NR>1{l[$2]=$3} END{n=0;for(k in l)if(l[k]=="FAIL")n++;print n}' "$RESULTS") · SKIP $(awk -F'\t' 'NR>1{l[$2]=$3} END{n=0;for(k in l)if(l[k]=="SKIP")n++;print n}' "$RESULTS") of $(echo $ALL_IDS | wc -w) cases" ;;
+    echo "PASS $(awk -F'\t' 'NR>1{l[$2]=$3} END{n=0;for(k in l)if(l[k]=="PASS")n++;print n}' "$RESULTS") · FAIL $(awk -F'\t' 'NR>1{l[$2]=$3} END{n=0;for(k in l)if(l[k]=="FAIL")n++;print n}' "$RESULTS") · SKIP $(awk -F'\t' 'NR>1{l[$2]=$3} END{n=0;for(k in l)if(l[k]=="SKIP")n++;print n}' "$RESULTS") of $(echo "$ALL_IDS" | wc -w) cases" ;;
   *) sed -n 2,20p "$0"; exit 2 ;;
 esac

@@ -85,7 +85,7 @@ echo "== 6 wait for health =="
 if [ "$MODE" = apply ]; then
   for i in $(seq 1 60); do curl -fsS "http://127.0.0.1:${CRM_HTTP_PORT:-3110}/healthz" >/dev/null 2>&1 && { echo "healthy"; break; }; sleep 5; [ "$i" = 60 ] && { echo "NOT healthy: $DC logs --tail 100 server"; exit 1; }; done
 else echo "DRY-RUN  wait for http://127.0.0.1:${CRM_HTTP_PORT:-3110}/healthz"; fi
-SEND_NOW="$(grep -E '^SEND_EMAILS=' "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'"'" || true)"
+SEND_NOW="$(grep -E '^SEND_EMAILS=' "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"'" || true)"
 if [ "$MODE" = dry ]; then echo "Dry run finished. Nothing was changed. Use --apply."
 elif [ "$SEND_NOW" = true ]; then echo "Stack is up with SEND_EMAILS=true (mail live). Next: ./smoke.sh."
 else echo "Stack is up with SEND_EMAILS=${SEND_NOW:-unset} (no mail). Next: reverse proxy + DNS (OS Lead), then ./smoke.sh, then ./deploy.sh --go-live at Markus' GO."; fi
