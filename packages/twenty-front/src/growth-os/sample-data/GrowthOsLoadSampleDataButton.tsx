@@ -3,6 +3,7 @@ import { useMutation } from '@apollo/client/react';
 
 import { useSnackBar } from '@/ui/feedback/snack-bar-manager/hooks/useSnackBar';
 import { t } from '@lingui/core/macro';
+import { getGrowthOsErrorMessage } from '~/growth-os/plan/growthOsPlanLimitEvents';
 
 // Growth OS CRM: workspaces start empty; this loads the fictional EU demo set
 // (lead company "Nordlicht Analytics") on demand. Plain English copy.
@@ -36,10 +37,10 @@ export const GrowthOsLoadSampleDataButton = () => {
       window.setTimeout(() => window.location.reload(), 800);
     } catch (error) {
       enqueueErrorSnackBar({
-        message:
-          error instanceof Error
-            ? error.message
-            : t`Couldn’t load sample data. Try again.`,
+        message: getGrowthOsErrorMessage(
+          error,
+          t`Couldn’t load sample data. Try again.`,
+        ),
       });
     }
   };

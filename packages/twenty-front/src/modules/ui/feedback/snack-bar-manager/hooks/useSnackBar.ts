@@ -166,7 +166,7 @@ export const useSnackBar = () => {
           id: uuidv4(),
           message: errorMessage,
           dedupeKey: GROWTH_OS_PLAN_LIMIT_DEDUPE_KEY,
-          buttonLabel: 'See plans',
+          buttonLabel: t`See plans`,
           buttonTo: getSettingsPath(SettingsPath.Billing),
           duration: 8000,
           variant: SnackBarVariant.Warning,

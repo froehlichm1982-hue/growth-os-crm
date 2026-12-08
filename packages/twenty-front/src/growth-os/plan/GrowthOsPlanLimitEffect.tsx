@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect } from 'react';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
@@ -20,7 +21,7 @@ export const GrowthOsPlanLimitEffect = () => {
         message,
         options: {
           dedupeKey: GROWTH_OS_PLAN_LIMIT_DEDUPE_KEY,
-          buttonLabel: 'See plans',
+          buttonLabel: t`See plans`,
           buttonTo: getSettingsPath(SettingsPath.Billing),
           duration: 8000,
         },

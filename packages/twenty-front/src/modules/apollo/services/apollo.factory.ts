@@ -1,7 +1,8 @@
 import { ApolloClient, ApolloLink, type ErrorLike } from '@apollo/client';
 import {
   emitGrowthOsPlanLimit,
-  isGrowthOsPlanLimitMessage,
+  getGrowthOsGraphQLErrorText,
+  isGrowthOsPlanLimitGraphQLError,
 } from '~/growth-os/plan/growthOsPlanLimitEvents';
 import {
   CombinedGraphQLErrors,
@@ -223,12 +224,17 @@ export class ApolloFactory implements ApolloManager {
           }
           onErrorCb?.(error.errors);
           // Growth OS: surface plan limits / read-only blocks everywhere.
-          const growthOsPlanLimit = error.errors.find((graphQLError) =>
-            isGrowthOsPlanLimitMessage(graphQLError?.message),
+          // The text is in the user's locale (server userFriendlyMessage).
+          const growthOsPlanLimit = error.errors.find(
+            (graphQLError) =>
+              isDefined(graphQLError) &&
+              isGrowthOsPlanLimitGraphQLError(graphQLError),
           );
 
           if (isDefined(growthOsPlanLimit)) {
-            emitGrowthOsPlanLimit(growthOsPlanLimit.message);
+            emitGrowthOsPlanLimit(
+              getGrowthOsGraphQLErrorText(growthOsPlanLimit),
+            );
           }
           for (const graphQLError of error.errors) {
             if (isUnauthenticatedGraphQLError(graphQLError)) {

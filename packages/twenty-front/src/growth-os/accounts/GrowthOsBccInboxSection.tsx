@@ -9,6 +9,7 @@ import { Section } from 'twenty-ui/layout';
 import { themeCssVariables } from 'twenty-ui/theme-constants';
 import { H2Title } from 'twenty-ui/typography';
 import { GrowthOsSyncPlanNotice } from '~/growth-os/accounts/GrowthOsSyncPlanNotice';
+import { getGrowthOsErrorMessage } from '~/growth-os/plan/growthOsPlanLimitEvents';
 
 export const GROWTH_OS_BCC_INBOX_QUERY = gql`
   query GrowthOsBccInbox {
@@ -96,10 +97,10 @@ export const GrowthOsBccInboxSection = () => {
       enqueueSuccessSnackBar({ message: 'Your BCC address is ready.' });
     } catch (error) {
       enqueueErrorSnackBar({
-        message:
-          error instanceof Error
-            ? error.message
-            : 'Could not create the BCC address. Please try again.',
+        message: getGrowthOsErrorMessage(
+          error,
+          'Could not create the BCC address. Please try again.',
+        ),
       });
     }
   };

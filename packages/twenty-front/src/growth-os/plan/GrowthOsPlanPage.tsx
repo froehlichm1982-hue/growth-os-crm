@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { t } from '@lingui/core/macro';
 import { i18n } from '@lingui/core';
+import { getGrowthOsErrorMessage } from '~/growth-os/plan/growthOsPlanLimitEvents';
 import {
   getGrowthOsMeterCount,
   getGrowthOsPipelineMeterLabel,
@@ -285,10 +286,10 @@ export const GrowthOsPlanPage = () => {
       }
     } catch (error) {
       enqueueErrorSnackBar({
-        message:
-          error instanceof Error
-            ? error.message
-            : t`Couldn’t open billing. Try again in a moment.`,
+        message: getGrowthOsErrorMessage(
+          error,
+          t`Couldn’t open billing. Try again in a moment.`,
+        ),
       });
     }
   };
