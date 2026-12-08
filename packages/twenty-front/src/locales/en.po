@@ -1238,11 +1238,6 @@ msgstr "Access your workspace data from your favorite MCP client like Claude, Co
 msgid "Account"
 msgstr "Account"
 
-#. js-lingui-id: 9o6rjW
-#: src/utils/title-utils.ts
-msgid "Account - Settings"
-msgstr "Account - Settings"
-
 #. js-lingui-id: gW0DoU
 #: src/pages/settings/accounts/SettingsAccountsConfiguration.tsx
 msgid "Account added successfully. Sync started."
@@ -1262,6 +1257,11 @@ msgstr "Account Deletion"
 #: src/pages/settings/accounts/SettingsNewAccount.tsx
 msgid "Accounts"
 msgstr "Accounts"
+
+#. js-lingui-id: d6hyGS
+#: src/utils/title-utils.ts
+msgid "Accounts - Settings"
+msgstr "Accounts - Settings"
 
 #. js-lingui-id: BXMLsb
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
@@ -2922,6 +2922,11 @@ msgstr "Approved Domains"
 msgid "Apps"
 msgstr "Apps"
 
+#. js-lingui-id: MCpRY3
+#: src/utils/title-utils.ts
+msgid "Apps - Settings"
+msgstr "Apps - Settings"
+
 #. js-lingui-id: EzsAEI
 #: src/pages/settings/applications/tabs/SettingsApplicationsDeveloperTab.tsx
 msgid "Apps you're the developer of"
@@ -3523,11 +3528,6 @@ msgstr "Billed monthly"
 #: src/pages/settings/billing/SettingsUsageUserDetail.tsx
 msgid "Billing"
 msgstr "Billing"
-
-#. js-lingui-id: H9tDlj
-#: src/utils/title-utils.ts
-msgid "Billing - Settings"
-msgstr "Billing - Settings"
 
 #. js-lingui-id: dSjFxR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -4789,6 +4789,11 @@ msgstr "Comment"
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Communication"
 msgstr "Communication"
+
+#. js-lingui-id: l57Qbo
+#: src/utils/title-utils.ts
+msgid "Communication - Settings"
+msgstr "Communication - Settings"
 
 #. js-lingui-id: chL5IG
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -12149,6 +12154,11 @@ msgstr "layout"
 msgid "Layout"
 msgstr "Layout"
 
+#. js-lingui-id: WGycd6
+#: src/utils/title-utils.ts
+msgid "Layout - Settings"
+msgstr "Layout - Settings"
+
 #. js-lingui-id: W4nIBb
 #: src/modules/layout-customization/components/LayoutCustomizationBar.tsx
 msgid "Layout customization"
@@ -16108,6 +16118,11 @@ msgstr "Plan"
 msgid "Plan & Billing"
 msgstr "Plan & Billing"
 
+#. js-lingui-id: 0GDGXr
+#: src/utils/title-utils.ts
+msgid "Plan & Billing - Settings"
+msgstr "Plan & Billing - Settings"
+
 #. js-lingui-id: Nh9H81
 #. placeholder {0}: formatGrowthOsDate(plan.graceEndsAt)
 #: src/growth-os/plan/useGrowthOsPlan.ts
@@ -18288,6 +18303,12 @@ msgstr "See on marketplace"
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithCredentials.tsx
 msgid "See our"
 msgstr "See our"
+
+#. js-lingui-id: ruKb0q
+#: src/growth-os/plan/GrowthOsPlanLimitEffect.tsx
+#: src/modules/ui/feedback/snack-bar-manager/hooks/useSnackBar.ts
+msgid "See plans"
+msgstr "See plans"
 
 #. js-lingui-id: vn4aKq
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx

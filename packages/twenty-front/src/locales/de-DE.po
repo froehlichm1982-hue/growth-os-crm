@@ -1243,11 +1243,6 @@ msgstr "Greife auf deine Arbeitsbereichsdaten von deinem bevorzugten MCP-Client 
 msgid "Account"
 msgstr "Konto"
 
-#. js-lingui-id: 9o6rjW
-#: src/utils/title-utils.ts
-msgid "Account - Settings"
-msgstr "Konto - Einstellungen"
-
 #. js-lingui-id: gW0DoU
 #: src/pages/settings/accounts/SettingsAccountsConfiguration.tsx
 msgid "Account added successfully. Sync started."
@@ -1267,6 +1262,11 @@ msgstr "Kontolöschung"
 #: src/pages/settings/accounts/SettingsNewAccount.tsx
 msgid "Accounts"
 msgstr "Konten"
+
+#. js-lingui-id: d6hyGS
+#: src/utils/title-utils.ts
+msgid "Accounts - Settings"
+msgstr "Konten - Einstellungen"
 
 #. js-lingui-id: BXMLsb
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
@@ -2927,6 +2927,11 @@ msgstr "Genehmigte Domänen"
 msgid "Apps"
 msgstr "Apps"
 
+#. js-lingui-id: MCpRY3
+#: src/utils/title-utils.ts
+msgid "Apps - Settings"
+msgstr "Apps - Einstellungen"
+
 #. js-lingui-id: EzsAEI
 #: src/pages/settings/applications/tabs/SettingsApplicationsDeveloperTab.tsx
 msgid "Apps you're the developer of"
@@ -3528,11 +3533,6 @@ msgstr "Monatlich abgerechnet"
 #: src/pages/settings/billing/SettingsUsageUserDetail.tsx
 msgid "Billing"
 msgstr "Abrechnung"
-
-#. js-lingui-id: H9tDlj
-#: src/utils/title-utils.ts
-msgid "Billing - Settings"
-msgstr "Abrechnung - Einstellungen"
 
 #. js-lingui-id: dSjFxR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -4794,6 +4794,11 @@ msgstr "Kommentar"
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Communication"
 msgstr "Kommunikation"
+
+#. js-lingui-id: l57Qbo
+#: src/utils/title-utils.ts
+msgid "Communication - Settings"
+msgstr "Kommunikation - Einstellungen"
 
 #. js-lingui-id: chL5IG
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -12154,6 +12159,11 @@ msgstr "layout"
 msgid "Layout"
 msgstr "Layout"
 
+#. js-lingui-id: WGycd6
+#: src/utils/title-utils.ts
+msgid "Layout - Settings"
+msgstr "Layout - Einstellungen"
+
 #. js-lingui-id: W4nIBb
 #: src/modules/layout-customization/components/LayoutCustomizationBar.tsx
 msgid "Layout customization"
@@ -16113,6 +16123,11 @@ msgstr "Plan"
 msgid "Plan & Billing"
 msgstr "Tarif & Abrechnung"
 
+#. js-lingui-id: 0GDGXr
+#: src/utils/title-utils.ts
+msgid "Plan & Billing - Settings"
+msgstr "Tarif & Abrechnung - Einstellungen"
+
 #. js-lingui-id: Nh9H81
 #. placeholder {0}: formatGrowthOsDate(plan.graceEndsAt)
 #: src/growth-os/plan/useGrowthOsPlan.ts
@@ -18293,6 +18308,12 @@ msgstr "Auf dem Marktplatz ansehen"
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithCredentials.tsx
 msgid "See our"
 msgstr "Siehe unsere"
+
+#. js-lingui-id: ruKb0q
+#: src/growth-os/plan/GrowthOsPlanLimitEffect.tsx
+#: src/modules/ui/feedback/snack-bar-manager/hooks/useSnackBar.ts
+msgid "See plans"
+msgstr "Tarife ansehen"
 
 #. js-lingui-id: vn4aKq
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx

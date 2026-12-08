@@ -1243,11 +1243,6 @@ msgstr "从您喜爱的 MCP 客户端（例如 Claude、Codex 或 Cursor）访�
 msgid "Account"
 msgstr "账户"
 
-#. js-lingui-id: 9o6rjW
-#: src/utils/title-utils.ts
-msgid "Account - Settings"
-msgstr "账户 - 设置"
-
 #. js-lingui-id: gW0DoU
 #: src/pages/settings/accounts/SettingsAccountsConfiguration.tsx
 msgid "Account added successfully. Sync started."
@@ -1267,6 +1262,11 @@ msgstr "删除账户"
 #: src/pages/settings/accounts/SettingsNewAccount.tsx
 msgid "Accounts"
 msgstr "账户"
+
+#. js-lingui-id: d6hyGS
+#: src/utils/title-utils.ts
+msgid "Accounts - Settings"
+msgstr ""
 
 #. js-lingui-id: BXMLsb
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
@@ -2927,6 +2927,11 @@ msgstr "批准的域名"
 msgid "Apps"
 msgstr "应用"
 
+#. js-lingui-id: MCpRY3
+#: src/utils/title-utils.ts
+msgid "Apps - Settings"
+msgstr ""
+
 #. js-lingui-id: EzsAEI
 #: src/pages/settings/applications/tabs/SettingsApplicationsDeveloperTab.tsx
 msgid "Apps you're the developer of"
@@ -3528,11 +3533,6 @@ msgstr "按月计费"
 #: src/pages/settings/billing/SettingsUsageUserDetail.tsx
 msgid "Billing"
 msgstr "账单"
-
-#. js-lingui-id: H9tDlj
-#: src/utils/title-utils.ts
-msgid "Billing - Settings"
-msgstr "计费 - 设置"
 
 #. js-lingui-id: dSjFxR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -4794,6 +4794,11 @@ msgstr ""
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Communication"
 msgstr "通信"
+
+#. js-lingui-id: l57Qbo
+#: src/utils/title-utils.ts
+msgid "Communication - Settings"
+msgstr ""
 
 #. js-lingui-id: chL5IG
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -12131,6 +12136,11 @@ msgstr "布局"
 msgid "Layout"
 msgstr "布局"
 
+#. js-lingui-id: WGycd6
+#: src/utils/title-utils.ts
+msgid "Layout - Settings"
+msgstr ""
+
 #. js-lingui-id: W4nIBb
 #: src/modules/layout-customization/components/LayoutCustomizationBar.tsx
 msgid "Layout customization"
@@ -16090,6 +16100,11 @@ msgstr "计划"
 msgid "Plan & Billing"
 msgstr ""
 
+#. js-lingui-id: 0GDGXr
+#: src/utils/title-utils.ts
+msgid "Plan & Billing - Settings"
+msgstr ""
+
 #. js-lingui-id: Nh9H81
 #. placeholder {0}: formatGrowthOsDate(plan.graceEndsAt)
 #: src/growth-os/plan/useGrowthOsPlan.ts
@@ -18269,6 +18284,12 @@ msgstr "在应用市场查看"
 #. js-lingui-id: J9KzMI
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithCredentials.tsx
 msgid "See our"
+msgstr ""
+
+#. js-lingui-id: ruKb0q
+#: src/growth-os/plan/GrowthOsPlanLimitEffect.tsx
+#: src/modules/ui/feedback/snack-bar-manager/hooks/useSnackBar.ts
+msgid "See plans"
 msgstr ""
 
 #. js-lingui-id: vn4aKq
