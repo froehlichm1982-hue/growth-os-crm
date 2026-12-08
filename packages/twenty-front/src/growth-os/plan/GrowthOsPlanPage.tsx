@@ -28,6 +28,8 @@ import {
 } from '~/growth-os/plan/growthOsPlanGraphql';
 import {
   formatGrowthOsDate,
+  formatGrowthOsInvoiceDate,
+  getGrowthOsNextInvoiceAt,
   getGrowthOsStatusLine,
   GROWTH_OS_PLAN_LABELS,
   useGrowthOsPlan,
@@ -229,6 +231,9 @@ const formatLimit = (value: number | null, unit: string) =>
 
 export const GrowthOsPlanPage = () => {
   const { plan, refetch } = useGrowthOsPlan();
+  const nextInvoiceDate = formatGrowthOsInvoiceDate(
+    plan ? getGrowthOsNextInvoiceAt(plan) : null,
+  );
   const [interval, setInterval] = useState<'month' | 'year'>('month');
   const [requestSession, { loading }] = useMutation<{
     growthOsBillingSessionUrl: string;
@@ -332,6 +337,11 @@ export const GrowthOsPlanPage = () => {
                       {t`Dismiss`}
                     </button>
                   )}
+                </StyledNote>
+              )}
+              {nextInvoiceDate !== '' && (
+                <StyledNote tone="info" data-testid="growth-os-next-invoice">
+                  {t`Next invoice on ${nextInvoiceDate}`}
                 </StyledNote>
               )}
               {plan.cancelAtPeriodEnd && !plan.isReadOnly && (

@@ -45,6 +45,38 @@ export const formatGrowthOsDate = (iso: string | null) =>
       )
     : '';
 
+// Next invoice date: EN "19 Jan 2027", DE "19.01.2027", always the Europe/Berlin calendar day.
+export const formatGrowthOsInvoiceDate = (iso: string | null) =>
+  iso
+    ? i18n.locale?.startsWith('de')
+      ? new Date(iso).toLocaleDateString('de-DE', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          timeZone: GROWTH_OS_DISPLAY_TIME_ZONE,
+        })
+      : new Date(iso).toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          timeZone: GROWTH_OS_DISPLAY_TIME_ZONE,
+        })
+    : '';
+
+// The next billing date (currentPeriodEnd from the billing service) for a running paid plan. Hidden
+// during any trial (also a plan bought during the trial), when the plan is cancelled at the period end
+// (the page says "full access until" instead), when read-only, and when the service sent none.
+// Display only.
+export const getGrowthOsNextInvoiceAt = (plan: GrowthOsPlanData) =>
+  plan.status === 'active' &&
+  !plan.isTrial &&
+  plan.hasSubscription &&
+  !plan.cancelAtPeriodEnd &&
+  !plan.isReadOnly &&
+  plan.currentPeriodEnd
+    ? plan.currentPeriodEnd
+    : null;
+
 export const getGrowthOsStatusLine = (plan: GrowthOsPlanData) => {
   const label = GROWTH_OS_PLAN_LABELS[plan.plan];
 

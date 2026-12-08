@@ -47,6 +47,7 @@ F = [
     ('{0} trial', '{0}-Testphase'),
     ('{label} trial · {0} days left', '{label}-Testphase · noch {0} Tage'),
     ('{label} trial · 1 day left', '{label}-Testphase · noch 1 Tag'),
+    ('Next invoice on {nextInvoiceDate}', 'Nächste Rechnung am {nextInvoiceDate}'),
     ('{0}-day Growth trial, no card required. After the trial, unpaid workspaces keep Starter limits for 7 days and then become read-only; data is never deleted automatically and can always be exported. Billed by ScalePoint Ventures Oy.',
      '{0} Tage Growth-Testphase, ohne Karte. Nach der Testphase behalten unbezahlte Arbeitsbereiche 7 Tage lang die Starter-Limits und werden dann schreibgeschützt; Daten werden nie automatisch gelöscht und lassen sich jederzeit exportieren. Abrechnung durch ScalePoint Ventures Oy.'),
 ]
