@@ -282,7 +282,7 @@ describe('GROWTH_OS_AI_ENABLED=true (AI on, later)', () => {
     await expect(service.assertFeature('ws', 'ai')).rejects.toMatchObject({
       response: {
         limit: 'ai',
-        message: expect.stringContaining('AI features is included in Scale'),
+        message: expect.stringContaining('AI features are included in Scale'),
       },
     });
   });

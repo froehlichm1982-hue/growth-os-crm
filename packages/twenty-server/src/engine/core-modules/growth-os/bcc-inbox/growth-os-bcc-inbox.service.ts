@@ -21,6 +21,7 @@ import {
 } from 'src/engine/core-modules/growth-os/bcc-inbox/growth-os-bcc-inbox.utils';
 import { type GrowthOsBccInboxDTO } from 'src/engine/core-modules/growth-os/bcc-inbox/dtos/growth-os-bcc-inbox.dto';
 import { GrowthOsPlanLimitException } from 'src/engine/core-modules/growth-os/growth-os-plan.exception';
+import { growthOsBccInboxNotConfiguredMessage } from 'src/engine/core-modules/growth-os/growth-os-plan.messages';
 import { GrowthOsEntitlementService } from 'src/engine/core-modules/growth-os/growth-os-entitlement.service';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { MessageChannelMetadataService } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.service';
@@ -92,7 +93,7 @@ export class GrowthOsBccInboxService {
 
     if (!isGrowthOsInboundConfigured()) {
       throw new GrowthOsPlanLimitException(
-        'The BCC inbox is not set up on this server yet. Please contact support@scalepoint-ventures.com.',
+        growthOsBccInboxNotConfiguredMessage(),
         'bccInboxNotConfigured',
       );
     }

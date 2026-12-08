@@ -7,9 +7,6 @@ import { DataSource } from 'typeorm';
 import { GrowthOsBillingClient } from 'src/engine/core-modules/growth-os/growth-os-billing.client';
 import { getGrowthOsConfig } from 'src/engine/core-modules/growth-os/growth-os.config';
 import {
-  GROWTH_OS_FEATURE_LABELS,
-  GROWTH_OS_FEATURE_MIN_PLAN,
-  GROWTH_OS_FEATURE_UNAVAILABLE_MESSAGE,
   isGrowthOsAiFeature,
   GROWTH_OS_PLAN_DEFINITIONS,
   type GrowthOsBillingInterval,
@@ -17,11 +14,17 @@ import {
   type GrowthOsFeature,
   type GrowthOsPlan,
 } from 'src/engine/core-modules/growth-os/growth-os-plan.constants';
+import { GrowthOsPlanLimitException } from 'src/engine/core-modules/growth-os/growth-os-plan.exception';
 import {
-  GROWTH_OS_UPGRADE_HINT,
-  growthOsCount,
-  GrowthOsPlanLimitException,
-} from 'src/engine/core-modules/growth-os/growth-os-plan.exception';
+  growthOsAiCapMessage,
+  growthOsCustomFieldLimitMessage,
+  growthOsFeatureNotInPlanMessage,
+  growthOsFeatureUnavailableMessage,
+  growthOsPipelineLimitMessage,
+  growthOsReadOnlyNoPlanMessage,
+  growthOsReadOnlyPaymentFailedMessage,
+  growthOsSeatLimitMessage,
+} from 'src/engine/core-modules/growth-os/growth-os-plan.messages';
 import {
   computeEffectiveEntitlement,
   type GrowthOsEffectiveEntitlement,
@@ -254,8 +257,8 @@ export class GrowthOsEntitlementService implements OnModuleInit {
     if (entitlement.isReadOnly) {
       throw new GrowthOsPlanLimitException(
         entitlement.status === 'past_due'
-          ? 'This workspace is read-only because the last payment failed. Update your payment method in Settings → Plan & Billing to keep editing. You can still view and export your data.'
-          : 'This workspace is read-only because it has no active plan. Choose a plan in Settings → Plan & Billing to keep editing. You can still view and export your data.',
+          ? growthOsReadOnlyPaymentFailedMessage()
+          : growthOsReadOnlyNoPlanMessage(),
         'readOnly',
       );
     }
@@ -274,7 +277,7 @@ export class GrowthOsEntitlementService implements OnModuleInit {
     // AI off (GROWTH_OS_AI_ENABLED unset/false): refused on every plan, no upgrade hint.
     if (isGrowthOsAiFeature(feature) && !getGrowthOsConfig().aiEnabled) {
       throw new GrowthOsPlanLimitException(
-        GROWTH_OS_FEATURE_UNAVAILABLE_MESSAGE,
+        growthOsFeatureUnavailableMessage(),
         'featureUnavailable',
       );
     }
@@ -284,10 +287,11 @@ export class GrowthOsEntitlementService implements OnModuleInit {
     if (await this.isFeatureEnabled(workspaceId, feature)) return;
 
     const entitlement = await this.getEntitlement(workspaceId);
-    const requiredPlan = GROWTH_OS_FEATURE_MIN_PLAN[feature];
-
     throw new GrowthOsPlanLimitException(
-      `${GROWTH_OS_FEATURE_LABELS[feature]} ${feature === 'customObjects' || feature === 'workflows' || feature === 'customRoles' ? 'are' : 'is'} included in ${this.planLabel(requiredPlan)}${requiredPlan === 'growth' ? ' and Scale' : ''}. Your workspace is on ${this.planLabel(entitlement.effectivePlan)}. ${GROWTH_OS_UPGRADE_HINT}`,
+      growthOsFeatureNotInPlanMessage(
+        feature,
+        this.planLabel(entitlement.effectivePlan),
+      ),
       feature,
     );
   }
@@ -310,7 +314,11 @@ export class GrowthOsEntitlementService implements OnModuleInit {
 
     if (taken + additionalSeats > entitlement.seatsAllowed) {
       throw new GrowthOsPlanLimitException(
-        `Your ${this.planLabel(entitlement.effectivePlan)} plan includes ${growthOsCount(entitlement.seatsAllowed, 'seat', 'seats')} and ${taken} ${taken === 1 ? 'is' : 'are'} already taken (members and pending invitations). Add seats or upgrade in Settings → Plan & Billing.`,
+        growthOsSeatLimitMessage({
+          planLabel: this.planLabel(entitlement.effectivePlan),
+          seatsAllowed: entitlement.seatsAllowed,
+          taken,
+        }),
         'seats',
       );
     }
@@ -334,7 +342,10 @@ export class GrowthOsEntitlementService implements OnModuleInit {
 
     if (pipelines >= entitlement.maxPipelines) {
       throw new GrowthOsPlanLimitException(
-        `${this.planLabel(entitlement.effectivePlan)} includes ${growthOsCount(entitlement.maxPipelines, 'pipeline', 'pipelines')}. Unlimited pipelines are included in Growth and Scale. ${GROWTH_OS_UPGRADE_HINT}`,
+        growthOsPipelineLimitMessage({
+          planLabel: this.planLabel(entitlement.effectivePlan),
+          maxPipelines: entitlement.maxPipelines,
+        }),
         'pipelines',
       );
     }
@@ -362,7 +373,10 @@ export class GrowthOsEntitlementService implements OnModuleInit {
 
     if (existing + newFields > entitlement.maxCustomFieldsPerObject) {
       throw new GrowthOsPlanLimitException(
-        `${this.planLabel(entitlement.effectivePlan)} includes ${growthOsCount(entitlement.maxCustomFieldsPerObject, 'custom field', 'custom fields')} per object. Unlimited custom fields are included in Growth and Scale. ${GROWTH_OS_UPGRADE_HINT}`,
+        growthOsCustomFieldLimitMessage({
+          planLabel: this.planLabel(entitlement.effectivePlan),
+          maxCustomFields: entitlement.maxCustomFieldsPerObject,
+        }),
         'customFields',
       );
     }
@@ -386,7 +400,7 @@ export class GrowthOsEntitlementService implements OnModuleInit {
 
     if (rows.length === 0) {
       throw new GrowthOsPlanLimitException(
-        `This workspace has used its ${growthOsCount(entitlement.aiMonthlyCap, 'AI request', 'AI requests')} for this month. The allowance resets on the 1st. Contact support to raise it.`,
+        growthOsAiCapMessage(entitlement.aiMonthlyCap),
         'aiCap',
       );
     }

@@ -143,6 +143,22 @@ export const convertExceptionToGraphQLError = (
   return convertExceptionToGraphql(exception);
 };
 
+const getGrowthOsHttpExceptionExtensions = (exception: HttpException) => {
+  const { userFriendlyMessage, subCode } = exception as HttpException & {
+    userFriendlyMessage?: unknown;
+    subCode?: unknown;
+  };
+
+  if (!isDefined(userFriendlyMessage) && !isDefined(subCode)) {
+    return undefined;
+  }
+
+  return {
+    ...(isDefined(userFriendlyMessage) && { userFriendlyMessage }),
+    ...(typeof subCode === 'string' && { subCode }),
+  };
+};
+
 const convertHttpExceptionToGraphql = (exception: HttpException) => {
   const status = exception.getStatus();
   let error: BaseGraphQLError;
@@ -151,8 +167,15 @@ const convertHttpExceptionToGraphql = (exception: HttpException) => {
     // @ts-expect-error legacy noImplicitAny
     const message = exception.getResponse()['message'] ?? exception.message;
 
+    // Growth OS: an HttpException may carry a translatable userFriendlyMessage
+    // (and a subCode) that the GraphQL error handler renders in the user's locale.
+    const growthOsExtensions = getGrowthOsHttpExceptionExtensions(exception);
+
     // @ts-expect-error legacy noImplicitAny
-    error = new graphQLPredefinedExceptions[exception.getStatus()](message);
+    error = new graphQLPredefinedExceptions[exception.getStatus()](
+      message,
+      growthOsExtensions,
+    );
   } else {
     error = new BaseGraphQLError(
       'Internal Server Error',

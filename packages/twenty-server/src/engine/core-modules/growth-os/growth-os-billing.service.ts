@@ -13,6 +13,11 @@ import {
   type GrowthOsBillingInterval,
   type GrowthOsPlan,
 } from 'src/engine/core-modules/growth-os/growth-os-plan.constants';
+import { GROWTH_OS_MESSAGE_SUB_CODE } from 'src/engine/core-modules/growth-os/growth-os-plan.exception';
+import {
+  growthOsBillingUnavailableMessage,
+  growthOsIntervalConflictMessage,
+} from 'src/engine/core-modules/growth-os/growth-os-plan.messages';
 import { buildBillingPortalLink } from 'src/engine/core-modules/growth-os/utils/billing-portal-link.util';
 import { parseGrowthOsEntitlementEvent } from 'src/engine/core-modules/growth-os/utils/parse-growth-os-entitlement-event.util';
 
@@ -389,6 +394,10 @@ export class GrowthOsBillingService {
           account?.locale === 'de'
             ? INTERVAL_CONFLICT_MESSAGE_DE
             : INTERVAL_CONFLICT_MESSAGE_EN,
+          {
+            userFriendlyMessage: growthOsIntervalConflictMessage(),
+            subCode: GROWTH_OS_MESSAGE_SUB_CODE,
+          },
         );
       }
       this.logger.warn(`Billing session (${input.kind}) failed: ${error}`);
@@ -396,6 +405,10 @@ export class GrowthOsBillingService {
 
     throw new UserInputError(
       'Billing is unavailable right now. Please try again in a few minutes.',
+      {
+        userFriendlyMessage: growthOsBillingUnavailableMessage(),
+        subCode: GROWTH_OS_MESSAGE_SUB_CODE,
+      },
     );
   }
 }
