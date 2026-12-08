@@ -90,6 +90,10 @@ The webhook endpoint is the same in both modes.
 
 **Service time (rc5).** A push may carry a top-level `serviceTime` (ISO 8601 UTC, sent by the service with `PUSH_SERVICE_TIME=crm`; in test mode the Stripe test clock time). When it is set and differs from the push's arrival by more than 10 minutes, the trial days shown (`trialDaysLeft`, plan page, sidebar trial card) and the banner's grace day count use it, in Europe/Berlin calendar days; `growthOsPlan.serviceTime` returns it (null = real time). It never decides access: trial expiry, grace and read-only stay on the wall clock and the service's `status` / `graceUntil` / `readOnly`. Invalid or implausible values (no zone, not ISO, more than 3 years from now) are ignored, the push still applies. Stored in `growthOsPlanEntitlement.serviceTime`, replaced by every push.
 
+**Reconcile and service time (rc6).** `GET /v1/entitlements` carries `serviceTime` top-level too (service docs/API.md "Service time"). A reconcile answer with a newer version is applied like a push (with its `serviceTime`); one with the same version as the stored push only refreshes the stored `serviceTime`.
+
+**Next invoice (rc6).** `data.currentPeriodEnd` (ISO 8601 with a zone, e.g. `2027-01-19T22:06:56Z`, within 3 years of now) is stored and returned as `growthOsPlan.currentPeriodEnd`. An unusable value is dropped (null) with a warning naming the field; the push still applies. The plan page shows "Next invoice on 19 Jan 2027" (DE "Nächste Rechnung am 19.01.2027", Europe/Berlin day) only for an `active` paid plan that is not in a trial, not cancelled at the period end and not read-only, and only when the date is set. Display only: trial, grace, read-only, seats and features do not use it (the canceled-plan lapse already read it before rc6; the service's `graceUntil` wins there).
+
 ## Signup and account creation
 
 Workspace activation (`WorkspaceService.activateWorkspace`) calls `POST /v1/accounts`
