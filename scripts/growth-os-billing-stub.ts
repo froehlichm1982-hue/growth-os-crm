@@ -50,6 +50,8 @@ type Account = {
   // PUSH_SERVICE_TIME=crm on the real service: pushes carry top-level serviceTime (its clock).
   // 'clock' = the stub clock (real + advance offset, like a Stripe test clock), or a fixed raw value.
   serviceTime?: { mode: 'clock' } | { mode: 'value'; value: unknown };
+  // Raw data.currentPeriodEnd override for the next pushes (tests of the CRM's validation).
+  periodEndRaw?: { value: unknown };
 };
 const accounts = new Map<string, Account>(); // key = ext (workspace id)
 const checkouts = new Map<string, { ext: string; lookupKey: string; qty: number; successUrl: string }>();
@@ -92,12 +94,15 @@ const entitlementData = (a: Account) => {
   return {
     workspaceId: a.ext, plan: a.plan ?? 'starter', status,
     seats: a.seats > 0 ? a.seats : null, interval: a.interval,
-    trialEndsAt: iso(a.trialEndsAt), currentPeriodEnd: iso(a.periodEnd),
+    trialEndsAt: iso(a.trialEndsAt), currentPeriodEnd: a.periodEndRaw ? a.periodEndRaw.value : iso(a.periodEnd),
     customerRef: a.org, readOnly: a.readOnly, cancelAtPeriodEnd: a.cancelAtPeriodEnd,
     graceUntil: iso(a.graceUntil), lookupKey: a.lookupKey,
   };
 };
+const serviceTimeOf = (a: Account) => (a.serviceTime ? { serviceTime: a.serviceTime.mode === 'clock' ? iso(now()) : a.serviceTime.value } : {});
+// Like the service (docs/API.md "Service time"): with PUSH_SERVICE_TIME the GET answer carries serviceTime top-level too.
 const entResponse = (a: Account) => ({
+  ...serviceTimeOf(a),
   version: a.version,
   data: entitlementData(a),
   entitlement: { status: a.status, plan: a.plan, seats: a.seats, read_only: a.readOnly, cancel_at_period_end: a.cancelAtPeriodEnd, grace_until: iso(a.graceUntil), lookup_key: a.lookupKey, version: a.version },
@@ -106,7 +111,7 @@ const entResponse = (a: Account) => ({
 const push = async (a: Account, opts: { version?: number; eventId?: string } = {}) => {
   const version = opts.version ?? ++a.version;
   const eventId = opts.eventId ?? `evt_gos_${a.id}_${version}`;
-  const serviceTime = a.serviceTime ? { serviceTime: a.serviceTime.mode === 'clock' ? iso(now()) : a.serviceTime.value } : {};
+  const serviceTime = serviceTimeOf(a);
   const body = JSON.stringify({ id: eventId, type: 'entitlement.updated', version, createdAt: iso(now()), ...serviceTime, data: entitlementData(a) });
   const { t, mac } = sign(body);
   let httpStatus: number | string;
@@ -208,7 +213,7 @@ const handler = async (req: IncomingMessage, res: ServerResponse) => {
 
       return send(res, 200, { ok: true, redirect: c.successUrl, push: r });
     }
-    m = path.match(/^\/__stub\/([^/]+)\/(fail-payment|recover|advance|replay-last|push-stale|combined|expire-trial|end-grace|trial-left|silent|service-time)$/);
+    m = path.match(/^\/__stub\/([^/]+)\/(fail-payment|recover|advance|replay-last|push-stale|combined|expire-trial|end-grace|trial-left|silent|service-time|period-end)$/);
     if (m) {
       const a = accounts.get(decodeURIComponent(m[1]));
 
@@ -230,11 +235,20 @@ const handler = async (req: IncomingMessage, res: ServerResponse) => {
       }
       // `service-time {mode: 'clock'|'off'} | {value}`: switch the serviceTime push field on/off for this
       // account (like PUSH_SERVICE_TIME=crm), then push (the stub clock moves with /advance).
+      // `period-end {value}`: send this raw data.currentPeriodEnd from now on (`{reset: true}`: the real one), then push.
+      if (m[2] === 'period-end') {
+        if (b.reset) delete a.periodEndRaw;
+        else a.periodEndRaw = { value: b.value };
+
+        return send(res, 200, { ok: true, push: await push(a) });
+      }
       if (m[2] === 'service-time') {
         if (b.mode === 'off') delete a.serviceTime;
         else if (b.mode === 'clock') a.serviceTime = { mode: 'clock' };
         else if ('value' in b) a.serviceTime = { mode: 'value', value: b.value };
         else return send(res, 400, { error: 'unknown_mode' });
+        // `silent: true`: only the GET /v1/entitlements answer shows the new clock (no push, same version).
+        if (b.silent) return send(res, 200, { ok: true, silent: true, version: a.version });
 
         return send(res, 200, { ok: true, push: await push(a) });
       }
