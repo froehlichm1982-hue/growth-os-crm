@@ -12,3 +12,10 @@ export class GrowthOsPlanLimitException extends ForbiddenException {
 }
 
 export const GROWTH_OS_UPGRADE_HINT = 'Upgrade in Settings → Plan & Billing.';
+
+// Server limit messages are English only: "1 pipeline", "3 pipelines".
+export const growthOsCount = (
+  count: number,
+  singular: string,
+  plural: string,
+) => `${count} ${count === 1 ? singular : plural}`;

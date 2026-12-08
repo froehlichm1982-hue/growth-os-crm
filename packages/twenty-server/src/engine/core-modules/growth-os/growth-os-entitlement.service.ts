@@ -19,6 +19,7 @@ import {
 } from 'src/engine/core-modules/growth-os/growth-os-plan.constants';
 import {
   GROWTH_OS_UPGRADE_HINT,
+  growthOsCount,
   GrowthOsPlanLimitException,
 } from 'src/engine/core-modules/growth-os/growth-os-plan.exception';
 import {
@@ -309,7 +310,7 @@ export class GrowthOsEntitlementService implements OnModuleInit {
 
     if (taken + additionalSeats > entitlement.seatsAllowed) {
       throw new GrowthOsPlanLimitException(
-        `Your ${this.planLabel(entitlement.effectivePlan)} plan includes ${entitlement.seatsAllowed} seat${entitlement.seatsAllowed === 1 ? '' : 's'} and ${taken} ${taken === 1 ? 'is' : 'are'} already taken (members and pending invitations). Add seats or upgrade in Settings → Plan & Billing.`,
+        `Your ${this.planLabel(entitlement.effectivePlan)} plan includes ${growthOsCount(entitlement.seatsAllowed, 'seat', 'seats')} and ${taken} ${taken === 1 ? 'is' : 'are'} already taken (members and pending invitations). Add seats or upgrade in Settings → Plan & Billing.`,
         'seats',
       );
     }
@@ -333,7 +334,7 @@ export class GrowthOsEntitlementService implements OnModuleInit {
 
     if (pipelines >= entitlement.maxPipelines) {
       throw new GrowthOsPlanLimitException(
-        `${this.planLabel(entitlement.effectivePlan)} includes ${entitlement.maxPipelines} pipeline. Unlimited pipelines are included in Growth and Scale. ${GROWTH_OS_UPGRADE_HINT}`,
+        `${this.planLabel(entitlement.effectivePlan)} includes ${growthOsCount(entitlement.maxPipelines, 'pipeline', 'pipelines')}. Unlimited pipelines are included in Growth and Scale. ${GROWTH_OS_UPGRADE_HINT}`,
         'pipelines',
       );
     }
@@ -361,7 +362,7 @@ export class GrowthOsEntitlementService implements OnModuleInit {
 
     if (existing + newFields > entitlement.maxCustomFieldsPerObject) {
       throw new GrowthOsPlanLimitException(
-        `${this.planLabel(entitlement.effectivePlan)} includes ${entitlement.maxCustomFieldsPerObject} custom fields per object. Unlimited custom fields are included in Growth and Scale. ${GROWTH_OS_UPGRADE_HINT}`,
+        `${this.planLabel(entitlement.effectivePlan)} includes ${growthOsCount(entitlement.maxCustomFieldsPerObject, 'custom field', 'custom fields')} per object. Unlimited custom fields are included in Growth and Scale. ${GROWTH_OS_UPGRADE_HINT}`,
         'customFields',
       );
     }
@@ -385,7 +386,7 @@ export class GrowthOsEntitlementService implements OnModuleInit {
 
     if (rows.length === 0) {
       throw new GrowthOsPlanLimitException(
-        `This workspace has used its ${entitlement.aiMonthlyCap} AI requests for this month. The allowance resets on the 1st. Contact support to raise it.`,
+        `This workspace has used its ${growthOsCount(entitlement.aiMonthlyCap, 'AI request', 'AI requests')} for this month. The allowance resets on the 1st. Contact support to raise it.`,
         'aiCap',
       );
     }
