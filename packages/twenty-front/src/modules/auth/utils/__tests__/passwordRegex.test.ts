@@ -9,9 +9,11 @@ describe('PASSWORD_REGEX', () => {
     expect(PASSWORD_REGEX.test(invalidPassword)).toBe(false);
   });
 
-  it('should match passwords with at most 50 characters', () => {
-    const validPassword = 'a'.repeat(50);
-    const invalidPassword = 'a'.repeat(51);
+  // Growth OS CRM product standard §4.1: 8–128 characters (matches the
+  // server PASSWORD_REGEX in auth.util.ts).
+  it('should match passwords with at most 128 characters', () => {
+    const validPassword = 'a'.repeat(128);
+    const invalidPassword = 'a'.repeat(129);
 
     expect(PASSWORD_REGEX.test(validPassword)).toBe(true);
     expect(PASSWORD_REGEX.test(invalidPassword)).toBe(false);

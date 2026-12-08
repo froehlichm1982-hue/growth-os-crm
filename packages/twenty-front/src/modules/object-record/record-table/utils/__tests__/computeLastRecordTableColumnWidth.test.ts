@@ -1,5 +1,7 @@
 import { computeLastRecordTableColumnWidth } from '@/object-record/record-table/utils/computeLastRecordTableColumnWidth';
 
+// Growth OS: the drag-and-drop column is 24px (WCAG 2.2 target size, was 12;
+// see PATCHES.md), so the fixed left columns are 12px wider than upstream.
 describe('computeLastRecordTableColumnWidth', () => {
   it('returns 0 when the table is narrower than the total content width', () => {
     const recordFields = [{ size: 100 }, { size: 100 }];
@@ -24,7 +26,7 @@ describe('computeLastRecordTableColumnWidth', () => {
       isCheckboxColumnHidden: false,
     });
 
-    expect(lastColumnWidth).toBe(25);
+    expect(lastColumnWidth).toBe(13);
   });
 
   it('excludes drag-and-drop and checkbox widths from the calculation when both columns are hidden', () => {
@@ -46,7 +48,7 @@ describe('computeLastRecordTableColumnWidth', () => {
     const { lastColumnWidth: lastColumnWidthWithOverride } =
       computeLastRecordTableColumnWidth({
         recordFields,
-        tableWidth: 300,
+        tableWidth: 312,
         firstColumnWidthOverride: 72,
         isDragColumnHidden: false,
         isCheckboxColumnHidden: false,
@@ -55,7 +57,7 @@ describe('computeLastRecordTableColumnWidth', () => {
     const { lastColumnWidth: lastColumnWidthWithoutOverride } =
       computeLastRecordTableColumnWidth({
         recordFields,
-        tableWidth: 300,
+        tableWidth: 312,
         isDragColumnHidden: false,
         isCheckboxColumnHidden: false,
       });

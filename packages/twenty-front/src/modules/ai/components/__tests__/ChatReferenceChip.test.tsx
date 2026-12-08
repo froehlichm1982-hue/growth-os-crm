@@ -18,6 +18,7 @@ import {
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { setTestViewsInMetadataStore } from '~/testing/utils/setTestViewsInMetadataStore';
+import { isAiEnabledState } from '@/client-config/states/isAiEnabledState';
 
 const openRoutedPageInSidePanelMock = jest.fn();
 const openRecordInSidePanelMock = jest.fn();
@@ -180,17 +181,22 @@ const renderWithReferences = (
     initialPath = '/objects/companies',
     isNavigationEnabled = true,
     isWorkspaceSetupChat = false,
+    isAiEnabled = false,
   }: {
     permissionFlags?: PermissionFlagType[];
     views?: ViewWithRelations[];
     initialPath?: string;
     isNavigationEnabled?: boolean;
     isWorkspaceSetupChat?: boolean;
+    isAiEnabled?: boolean;
   } = {},
 ) => {
   const Wrapper = getJestMetadataAndApolloMocksWrapper({
     apolloMocks: [skillsApolloMock],
     onInitializeJotaiStore: (store) => {
+      // Growth OS: AI settings permissions only exist when the server opts in
+      // (GROWTH_OS_AI_ENABLED); customers run with it off.
+      store.set(isAiEnabledState.atom, isAiEnabled);
       setTestViewsInMetadataStore(store, views);
       store.set(currentUserWorkspaceState.atom, {
         permissionFlags,
@@ -232,13 +238,24 @@ describe('ChatReferenceChip', () => {
   it.each(referenceCases)(
     'should link a $reference.kind reference to $href',
     ({ reference, href }) => {
-      renderWithReferences(<ChatReferenceChip reference={reference} />);
+      renderWithReferences(<ChatReferenceChip reference={reference} />, {
+        isAiEnabled: true,
+      });
 
       expect(
         screen.getByText(reference.displayName).closest('a'),
       ).toHaveAttribute('href', href);
     },
   );
+
+  it('should render a skill chip without a link while AI is disabled', () => {
+    renderWithReferences(
+      <ChatReferenceChip reference={findCase('skill').reference} />,
+    );
+
+    expect(screen.getByText('Workflow building').closest('a')).toBeNull();
+    expect(screen.getByTestId('chip')).toBeInTheDocument();
+  });
 
   it.each(
     referenceCases.filter((testCase) => isDefined(testCase.permissionFlag)),
@@ -264,6 +281,7 @@ describe('ChatReferenceChip', () => {
     ({ reference, href }) => {
       renderWithReferences(<ChatReferenceChip reference={reference} />, {
         initialPath: '/chat',
+        isAiEnabled: true,
       });
 
       clickChip(reference.displayName);

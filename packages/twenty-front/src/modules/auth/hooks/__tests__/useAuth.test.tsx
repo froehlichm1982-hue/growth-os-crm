@@ -207,7 +207,11 @@ describe('useAuth', () => {
       result.current.signOut();
     });
 
-    expect(sessionStorage.length).toBe(0);
+    // Everything from the session is cleared; Growth OS only leaves the
+    // one-shot "you're signed out" hint for the sign-in page (§4 logout).
+    expect(sessionStorage.getItem('lingering-key')).toBeNull();
+    expect(sessionStorage.length).toBe(1);
+    expect(sessionStorage.getItem('growth-os-signed-out')).toBe('1');
     expect(getDefaultStore().get(currentWorkspaceState.atom)).toBeNull();
     expect(getDefaultStore().get(currentUserState.atom)).toBeNull();
   });

@@ -42,12 +42,21 @@ describe('DragDropItemSortableCell', () => {
     expect(getSortableRoot()).not.toHaveAttribute('tabindex', '0');
   });
 
-  it('exposes the sortable root as a button when dragging is enabled', async () => {
+  // growth-os (PATCHES.md, a11y round 2): an enabled cell is role="group",
+  // not a button, so cells holding buttons are no button-in-button (axe
+  // nested-interactive). It stays a focusable dnd-kit draggable.
+  it('exposes the sortable root as a focusable draggable group when dragging is enabled', async () => {
     renderSortableCell({ disabled: false });
 
     await waitFor(() => {
-      expect(getSortableRoot()).toHaveAttribute('role', 'button');
+      expect(getSortableRoot()).toHaveAttribute('aria-disabled', 'false');
     });
+    expect(getSortableRoot()).toHaveAttribute('role', 'group');
+    expect(getSortableRoot()).toHaveAttribute(
+      'aria-roledescription',
+      'draggable',
+    );
+    expect(getSortableRoot()).toHaveAttribute('tabindex', '0');
   });
 
   it('restores the drag affordances when dragging is enabled again', async () => {
@@ -71,9 +80,9 @@ describe('DragDropItemSortableCell', () => {
     );
 
     await waitFor(() => {
-      expect(getSortableRoot()).toHaveAttribute('role', 'button');
+      expect(getSortableRoot()).toHaveAttribute('aria-disabled', 'false');
     });
+    expect(getSortableRoot()).toHaveAttribute('role', 'group');
     expect(getSortableRoot()).toHaveAttribute('tabindex', '0');
-    expect(getSortableRoot()).toHaveAttribute('aria-disabled', 'false');
   });
 });

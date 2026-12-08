@@ -4,6 +4,7 @@ import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { onboardingConfigState } from '@/client-config/states/onboardingConfigState';
@@ -39,16 +40,20 @@ const onboardingConfig: OnboardingConfig = {
   installAppsCreditsRewardPerApp: 1,
 };
 
+// Growth OS: the onboarding layout renders inside the kit auth shell
+// (GrowthOsAuthShell), which reads the route, so the test needs a router.
 const Wrapper = ({ children }: { children: ReactNode }) => (
-  <MockedProvider mocks={[]}>
-    <JotaiProvider store={jotaiStore}>
-      <SnackBarComponentInstanceContext.Provider
-        value={{ instanceId: 'snack-bar-manager' }}
-      >
-        <I18nProvider i18n={i18n}>{children}</I18nProvider>
-      </SnackBarComponentInstanceContext.Provider>
-    </JotaiProvider>
-  </MockedProvider>
+  <MemoryRouter initialEntries={['/onboarding']}>
+    <MockedProvider mocks={[]}>
+      <JotaiProvider store={jotaiStore}>
+        <SnackBarComponentInstanceContext.Provider
+          value={{ instanceId: 'snack-bar-manager' }}
+        >
+          <I18nProvider i18n={i18n}>{children}</I18nProvider>
+        </SnackBarComponentInstanceContext.Provider>
+      </JotaiProvider>
+    </MockedProvider>
+  </MemoryRouter>
 );
 
 describe('OnboardingStepLayout', () => {
