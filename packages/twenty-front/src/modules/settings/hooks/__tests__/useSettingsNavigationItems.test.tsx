@@ -126,7 +126,10 @@ describe('useSettingsNavigationItems', () => {
     expect(workspaceSection?.items.some((item) => !item.isHidden)).toBe(true);
   });
 
-  it('should hide billing navigation when billing is disabled', () => {
+  // Growth OS CRM: the upstream Billing page (isBillingEnabled, Stripe in this app) is replaced by the
+  // Growth OS "Plan & Billing" page, which is always there for workspace admins: billing itself runs in
+  // growth-os-billing, so the upstream billing flag (false in this deployment) must not hide it.
+  it('shows Plan & Billing although upstream billing is disabled', () => {
     (usePermissionFlagMap as jest.Mock).mockImplementation(() => ({
       [PermissionFlagType.WORKSPACE]: true,
       [PermissionFlagType.WORKSPACE_MEMBERS]: true,
@@ -141,20 +144,16 @@ describe('useSettingsNavigationItems', () => {
       wrapper: Wrapper,
     });
 
-    const workspaceSection = result.current.find(
-      (section) => section.label === 'Workspace',
-    );
-    const billingItem = workspaceSection?.items.find(
-      (item) => item.label === 'Billing',
-    );
+    const billingItem = result.current
+      .find((section) => section.label === 'Workspace')
+      ?.items.find((item) => item.label === 'Plan & Billing');
 
-    expect(billingItem?.isHidden).toBe(true);
+    expect(billingItem?.isHidden).toBe(false);
     expect(billingItem?.path).toBe(SettingsPath.Billing);
   });
 
-  it('should hide billing navigation until billing config is loaded', () => {
+  it('shows Plan & Billing before the upstream billing config is loaded', () => {
     jotaiStore.set(billingState.atom, null);
-
     (usePermissionFlagMap as jest.Mock).mockImplementation(() => ({
       [PermissionFlagType.WORKSPACE]: true,
       [PermissionFlagType.WORKSPACE_MEMBERS]: true,
@@ -169,12 +168,26 @@ describe('useSettingsNavigationItems', () => {
       wrapper: Wrapper,
     });
 
-    const workspaceSection = result.current.find(
-      (section) => section.label === 'Workspace',
-    );
-    const billingItem = workspaceSection?.items.find(
-      (item) => item.label === 'Billing',
-    );
+    const billingItem = result.current
+      .find((section) => section.label === 'Workspace')
+      ?.items.find((item) => item.label === 'Plan & Billing');
+
+    expect(billingItem?.isHidden).toBe(false);
+  });
+
+  it('hides Plan & Billing without the workspace permission', () => {
+    (usePermissionFlagMap as jest.Mock).mockImplementation(() => ({
+      [PermissionFlagType.WORKSPACE]: false,
+      [PermissionFlagType.WORKSPACE_MEMBERS]: true,
+    }));
+
+    const { result } = renderHook(() => useSettingsNavigationItems(), {
+      wrapper: Wrapper,
+    });
+
+    const billingItem = result.current
+      .find((section) => section.label === 'Workspace')
+      ?.items.find((item) => item.label === 'Plan & Billing');
 
     expect(billingItem?.isHidden).toBe(true);
   });
