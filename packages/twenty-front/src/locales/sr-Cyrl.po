@@ -13813,6 +13813,12 @@ msgstr "Следеће"
 msgid "Next charge {totalRenewDate}. Invoice amount may vary if you add members or credits between periods"
 msgstr "Следећа наплата {totalRenewDate}. Износ на фактури може да варира ако додате чланове или кредите између обрачунских периода"
 
+#. js-lingui-id: lkQGYV
+#: src/growth-os/plan/__tests__/nextInvoice.test.ts
+#: src/growth-os/plan/GrowthOsPlanPage.tsx
+msgid "Next invoice on {nextInvoiceDate}"
+msgstr ""
+
 #. js-lingui-id: 8+lM81
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
 msgid "Next period"
