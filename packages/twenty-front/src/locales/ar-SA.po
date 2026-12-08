@@ -697,6 +697,11 @@ msgstr "تمت إزالة صلاحية {permissionLabel}"
 msgid "{permissionLabel} Permission removed"
 msgstr "تمت إزالة صلاحية {permissionLabel}"
 
+#. js-lingui-id: pPMfTS
+#: src/growth-os/plan/growthOsPlanMeterLabels.ts
+msgid "{pipelineCount, plural, one {Pipeline} other {Pipelines}}"
+msgstr ""
+
 #. js-lingui-id: HpUf/k
 #: src/modules/object-record/record-merge/components/MergeSettingsTab.tsx
 msgid "{positionLabel} record holds priority"
@@ -750,14 +755,14 @@ msgstr "سيتم تعيين {roleTargetName} إلى الدور \"{newRoleName}\"
 msgid "{scopeCount} scopes"
 msgstr "{scopeCount} نطاقات"
 
-#. js-lingui-id: TaUM+g
+#. js-lingui-id: GOo8pb
 #: src/growth-os/plan/GrowthOsPlanStatus.tsx
-msgid "{seatsUsed} of {seatsAllowed} seats in use"
+msgid "{seatsAllowed, plural, one {{seatsUsed} of # seat in use} other {{seatsUsed} of # seats in use}}"
 msgstr ""
 
-#. js-lingui-id: 5dui3o
+#. js-lingui-id: nzSl6j
 #: src/growth-os/plan/GrowthOsPlanStatus.tsx
-msgid "{seatsUsed} seats in use"
+msgid "{seatsUsed, plural, one {# seat in use} other {# seats in use}}"
 msgstr ""
 
 #. js-lingui-id: iL/HBr
@@ -853,6 +858,11 @@ msgstr "{unitCount, plural, zero {لا سنوات} one {سنة واحدة} two {
 #. js-lingui-id: 5eC9uo
 #: src/growth-os/plan/GrowthOsSeatsStepper.tsx
 msgid "{usedSeats} in use. You can’t go below the people in your workspace. Changes are prorated on the next invoice."
+msgstr ""
+
+#. js-lingui-id: nz2vdV
+#: src/growth-os/plan/growthOsPlanMeterLabels.ts
+msgid "{userCount, plural, one {User} other {Users}}"
 msgstr ""
 
 #. js-lingui-id: YdwR4T
@@ -980,11 +990,6 @@ msgstr "إعادة محاولة واحدة"
 #: src/modules/settings/applications/hooks/useComputeApplicationContentForLayoutAndLogic.ts
 msgid "1 scope"
 msgstr "نطاق واحد"
-
-#. js-lingui-id: 3tk/X8
-#: src/growth-os/plan/GrowthOsPlanStatus.tsx
-msgid "1 seat in use"
-msgstr ""
 
 #. js-lingui-id: W/OU4i
 #: src/modules/settings/applications/hooks/useComputeApplicationContentForLayoutAndLogic.ts
@@ -16078,11 +16083,6 @@ msgstr ""
 msgid "Pipeline, contacts and the next step for every deal, in one place. Set up in minutes, no card needed."
 msgstr ""
 
-#. js-lingui-id: KQ93w+
-#: src/growth-os/plan/GrowthOsPlanPage.tsx
-msgid "Pipelines"
-msgstr ""
-
 #. js-lingui-id: hx1ePY
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsNumber.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsText.tsx
@@ -22580,7 +22580,6 @@ msgid "User Usage"
 msgstr "استخدام المستخدم"
 
 #. js-lingui-id: Sxm8rQ
-#: src/growth-os/plan/GrowthOsPlanPage.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Users"

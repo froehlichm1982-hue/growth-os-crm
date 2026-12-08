@@ -697,6 +697,11 @@ msgstr "{permissionLabel} Berechtigung entfernt"
 msgid "{permissionLabel} Permission removed"
 msgstr "{permissionLabel} Berechtigung entfernt"
 
+#. js-lingui-id: pPMfTS
+#: src/growth-os/plan/growthOsPlanMeterLabels.ts
+msgid "{pipelineCount, plural, one {Pipeline} other {Pipelines}}"
+msgstr "{pipelineCount, plural, one {Pipeline} other {Pipelines}}"
+
 #. js-lingui-id: HpUf/k
 #: src/modules/object-record/record-merge/components/MergeSettingsTab.tsx
 msgid "{positionLabel} record holds priority"
@@ -750,15 +755,15 @@ msgstr "{roleTargetName} wird die Rolle \"{newRoleName}\" zugewiesen."
 msgid "{scopeCount} scopes"
 msgstr "{scopeCount} Berechtigungen"
 
-#. js-lingui-id: TaUM+g
+#. js-lingui-id: GOo8pb
 #: src/growth-os/plan/GrowthOsPlanStatus.tsx
-msgid "{seatsUsed} of {seatsAllowed} seats in use"
-msgstr "{seatsUsed} von {seatsAllowed} Plätzen belegt"
+msgid "{seatsAllowed, plural, one {{seatsUsed} of # seat in use} other {{seatsUsed} of # seats in use}}"
+msgstr "{seatsAllowed, plural, one {{seatsUsed} von # Platz belegt} other {{seatsUsed} von # Plätzen belegt}}"
 
-#. js-lingui-id: 5dui3o
+#. js-lingui-id: nzSl6j
 #: src/growth-os/plan/GrowthOsPlanStatus.tsx
-msgid "{seatsUsed} seats in use"
-msgstr "{seatsUsed} Plätze belegt"
+msgid "{seatsUsed, plural, one {# seat in use} other {# seats in use}}"
+msgstr "{seatsUsed, plural, one {# Platz belegt} other {# Plätze belegt}}"
 
 #. js-lingui-id: iL/HBr
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingAudioPlayer.tsx
@@ -854,6 +859,11 @@ msgstr "{unitCount, plural, one {Jahr} other {Jahre}}"
 #: src/growth-os/plan/GrowthOsSeatsStepper.tsx
 msgid "{usedSeats} in use. You can’t go below the people in your workspace. Changes are prorated on the next invoice."
 msgstr "{usedSeats} belegt. Weniger Plätze als Personen in deinem Arbeitsbereich geht nicht. Änderungen werden anteilig auf der nächsten Rechnung verrechnet."
+
+#. js-lingui-id: nz2vdV
+#: src/growth-os/plan/growthOsPlanMeterLabels.ts
+msgid "{userCount, plural, one {User} other {Users}}"
+msgstr "{userCount, plural, one {Benutzer} other {Benutzer}}"
 
 #. js-lingui-id: YdwR4T
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -980,11 +990,6 @@ msgstr "1 Wiederholungsversuch"
 #: src/modules/settings/applications/hooks/useComputeApplicationContentForLayoutAndLogic.ts
 msgid "1 scope"
 msgstr "1 Berechtigung"
-
-#. js-lingui-id: 3tk/X8
-#: src/growth-os/plan/GrowthOsPlanStatus.tsx
-msgid "1 seat in use"
-msgstr "1 Platz belegt"
 
 #. js-lingui-id: W/OU4i
 #: src/modules/settings/applications/hooks/useComputeApplicationContentForLayoutAndLogic.ts
@@ -16078,11 +16083,6 @@ msgstr "Pipeline · Termin"
 msgid "Pipeline, contacts and the next step for every deal, in one place. Set up in minutes, no card needed."
 msgstr "Pipeline, Kontakte und der nächste Schritt für jeden Deal, an einem Ort. In wenigen Minuten eingerichtet, ohne Karte."
 
-#. js-lingui-id: KQ93w+
-#: src/growth-os/plan/GrowthOsPlanPage.tsx
-msgid "Pipelines"
-msgstr "Pipelines"
-
 #. js-lingui-id: hx1ePY
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsNumber.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsText.tsx
@@ -22580,7 +22580,6 @@ msgid "User Usage"
 msgstr "Verbrauch des Benutzers"
 
 #. js-lingui-id: Sxm8rQ
-#: src/growth-os/plan/GrowthOsPlanPage.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Users"
