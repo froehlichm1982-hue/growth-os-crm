@@ -93,6 +93,16 @@ msgstr "Campos de {fieldType} não podem ter um valor padrão."
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
 
+#. js-lingui-id: tB5X5d
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "{planLabel} includes {maxCustomFields, plural, one {# custom field} other {# custom fields}} per object. Unlimited custom fields are included in Growth and Scale. Upgrade in Settings → Plan & Billing."
+msgstr ""
+
+#. js-lingui-id: vmwuSl
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "{planLabel} includes {maxPipelines, plural, one {# pipeline} other {# pipelines}}. Unlimited pipelines are included in Growth and Scale. Upgrade in Settings → Plan & Billing."
+msgstr ""
+
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -654,6 +664,11 @@ msgstr "IA"
 msgid "AI agent step execution failed."
 msgstr "A execução da etapa do agente de IA falhou."
 
+#. js-lingui-id: qyE1xV
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "AI features are included in Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr ""
+
 #. js-lingui-id: AtTsau
 #: src/engine/metadata-modules/view/constants/index-view-name.constant.ts
 msgctxt "view.name"
@@ -803,6 +818,11 @@ msgstr "Outro aplicativo neste espaço de trabalho já registrou um sinalizador 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Another timeline activity type already handles this action, object, and target relation"
 msgstr "Outro tipo de atividade da linha do tempo já lida com esta ação, objeto e relação de destino"
+
+#. js-lingui-id: kiOeAL
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "API & webhooks is included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr ""
 
 #. js-lingui-id: fRWsMD
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -1195,6 +1215,11 @@ msgstr "Cco"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Billing"
 msgstr "Faturação"
+
+#. js-lingui-id: +0Lkd2
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Billing is unavailable right now. Please try again in a few minutes."
+msgstr ""
 
 #. js-lingui-id: /q4AFh
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2680,6 +2705,16 @@ msgstr "Domínios personalizados estão desativados para este espaço de trabalh
 msgid "Custom object is missing a label identifier field."
 msgstr "O objeto personalizado está sem um campo identificador de rótulo."
 
+#. js-lingui-id: Owvycw
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Custom objects are included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr ""
+
+#. js-lingui-id: mfH3SE
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Custom roles are included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr ""
+
 #. js-lingui-id: 7VVv8j
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Custom timeline activity type cannot be reset to default."
@@ -3298,6 +3333,11 @@ msgstr "E-mail"
 msgctxt "pageLayoutWidget.title"
 msgid "Email"
 msgstr "E-mail"
+
+#. js-lingui-id: Yp1k+i
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Email & calendar sync is included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr ""
 
 #. js-lingui-id: AcnTuz
 #: src/engine/core-modules/user/services/user.service.ts
@@ -9864,6 +9904,16 @@ msgstr "A entrada de chave-valor da aplicação não pôde ser guardada. Tente n
 msgid "The application's production dependencies are too large to install. Move packages that are not imported by its logic functions (UI libraries, dev tooling) out of \"dependencies\"."
 msgstr "As dependências de produção do aplicativo são grandes demais para serem instaladas. Mova os pacotes que não são importados pelas funções de lógica (bibliotecas de UI, ferramentas de desenvolvimento) para fora de \"dependencies\"."
 
+#. js-lingui-id: I2uWkW
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "The BCC inbox is not set up on this server yet. Please contact support@scalepoint-ventures.com."
+msgstr ""
+
+#. js-lingui-id: LVHzRs
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "The billing interval can’t be changed here because your plan is combined with another Growth OS product. Please contact support@scalepoint-ventures.com and we will switch it for you."
+msgstr ""
+
 #. js-lingui-id: KHtcGn
 #: src/modules/calendar/calendar-event-creation-manager/exceptions/calendar-event-creation.exception.ts
 msgid "The calendar provider rejected the event creation request."
@@ -10517,6 +10567,11 @@ msgstr "Este endpoint já não está disponível em /s/. Use, em vez disso, o UR
 msgid "This evaluation target could not be found."
 msgstr "Este destino de avaliação não pôde ser encontrado."
 
+#. js-lingui-id: u9sIYQ
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "This feature is not available."
+msgstr ""
+
 #. js-lingui-id: hsi+jf
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "This feature is not enabled."
@@ -10803,6 +10858,21 @@ msgstr "Esta versão da aplicação já está instalada neste espaço de trabalh
 #: src/engine/core-modules/billing/constants/subscription-inactive-reason-user-friendly-message.constant.ts
 msgid "This workspace has no active subscription."
 msgstr "Este espaço de trabalho não tem uma assinatura ativa."
+
+#. js-lingui-id: toR66g
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "This workspace has used its {aiMonthlyCap, plural, one {# AI request} other {# AI requests}} for this month. The allowance resets on the 1st. Contact support to raise it."
+msgstr ""
+
+#. js-lingui-id: LqbNyK
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "This workspace is read-only because it has no active plan. Choose a plan in Settings → Plan & Billing to keep editing. You can still view and export your data."
+msgstr ""
+
+#. js-lingui-id: FgUrKr
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "This workspace is read-only because the last payment failed. Update your payment method in Settings → Plan & Billing to keep editing. You can still view and export your data."
+msgstr ""
 
 #. js-lingui-id: ChHeV3
 #: src/engine/core-modules/billing/constants/subscription-inactive-reason-user-friendly-message.constant.ts
@@ -12441,6 +12511,11 @@ msgctxt "objectMetadata.labelPlural"
 msgid "Workflows"
 msgstr "Fluxos de trabalho"
 
+#. js-lingui-id: x7i2y1
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Workflows are included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr ""
+
 #. js-lingui-id: W5Wgz6
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -12882,6 +12957,11 @@ msgstr "Você deve estar autenticado para gerenciar a lista de bloqueio."
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "Você deve estar autenticado para realizar esta ação."
+
+#. js-lingui-id: cw6KpA
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Your {planLabel} plan includes {seatsAllowed, plural, one {# seat} other {# seats}} and {taken, plural, one {# is} other {# are}} already taken (members and pending invitations). Add seats or upgrade in Settings → Plan & Billing."
+msgstr ""
 
 #. js-lingui-id: 8pqpv/
 #: src/engine/core-modules/graphql/hooks/use-graphql-error-handler.hook.ts

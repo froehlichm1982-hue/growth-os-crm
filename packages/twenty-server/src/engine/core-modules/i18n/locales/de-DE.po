@@ -93,6 +93,16 @@ msgstr "{fieldType} Felder dürfen keinen Standardwert haben."
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
 
+#. js-lingui-id: tB5X5d
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "{planLabel} includes {maxCustomFields, plural, one {# custom field} other {# custom fields}} per object. Unlimited custom fields are included in Growth and Scale. Upgrade in Settings → Plan & Billing."
+msgstr "{planLabel} umfasst {maxCustomFields, plural, one {# eigenes Feld} other {# eigene Felder}} pro Objekt. Unbegrenzt viele eigene Felder gibt es in Growth und Scale. Upgraden kannst du unter Einstellungen → Tarif & Abrechnung."
+
+#. js-lingui-id: vmwuSl
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "{planLabel} includes {maxPipelines, plural, one {# pipeline} other {# pipelines}}. Unlimited pipelines are included in Growth and Scale. Upgrade in Settings → Plan & Billing."
+msgstr "{planLabel} umfasst {maxPipelines, plural, one {# Pipeline} other {# Pipelines}}. Unbegrenzt viele Pipelines gibt es in Growth und Scale. Upgraden kannst du unter Einstellungen → Tarif & Abrechnung."
+
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -654,6 +664,11 @@ msgstr "KI"
 msgid "AI agent step execution failed."
 msgstr "Ausführung des KI-Agent-Schritts fehlgeschlagen."
 
+#. js-lingui-id: qyE1xV
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "AI features are included in Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr "KI-Funktionen sind in Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. Upgraden kannst du unter Einstellungen → Tarif & Abrechnung."
+
 #. js-lingui-id: AtTsau
 #: src/engine/metadata-modules/view/constants/index-view-name.constant.ts
 msgctxt "view.name"
@@ -803,6 +818,11 @@ msgstr "Eine andere Anwendung in diesem Workspace hat bereits ein Berechtigungs-
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Another timeline activity type already handles this action, object, and target relation"
 msgstr "Ein anderer Timeline-Aktivitätstyp verarbeitet bereits diese Aktion, dieses Objekt und diese Zielbeziehung"
+
+#. js-lingui-id: kiOeAL
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "API & webhooks is included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr "API & Webhooks sind in Growth und Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. Upgraden kannst du unter Einstellungen → Tarif & Abrechnung."
 
 #. js-lingui-id: fRWsMD
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -1195,6 +1215,11 @@ msgstr "Bcc"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Billing"
 msgstr "Abrechnung"
+
+#. js-lingui-id: +0Lkd2
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Billing is unavailable right now. Please try again in a few minutes."
+msgstr "Die Abrechnung ist gerade nicht verfügbar. Bitte versuch es in ein paar Minuten noch einmal."
 
 #. js-lingui-id: /q4AFh
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2680,6 +2705,16 @@ msgstr "Benutzerdefinierte Domänen sind für diesen Arbeitsbereich deaktiviert.
 msgid "Custom object is missing a label identifier field."
 msgstr "Beim benutzerdefinierten Objekt fehlt ein Label-Identifikatorfeld."
 
+#. js-lingui-id: Owvycw
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Custom objects are included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr "Eigene Objekte sind in Growth und Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. Upgraden kannst du unter Einstellungen → Tarif & Abrechnung."
+
+#. js-lingui-id: mfH3SE
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Custom roles are included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr "Eigene Rollen sind in Growth und Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. Upgraden kannst du unter Einstellungen → Tarif & Abrechnung."
+
 #. js-lingui-id: 7VVv8j
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Custom timeline activity type cannot be reset to default."
@@ -3298,6 +3333,11 @@ msgstr "E-Mail"
 msgctxt "pageLayoutWidget.title"
 msgid "Email"
 msgstr "E-Mail"
+
+#. js-lingui-id: Yp1k+i
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Email & calendar sync is included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr "E-Mail- & Kalender-Sync ist in Growth und Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. Upgraden kannst du unter Einstellungen → Tarif & Abrechnung."
 
 #. js-lingui-id: AcnTuz
 #: src/engine/core-modules/user/services/user.service.ts
@@ -9864,6 +9904,16 @@ msgstr "Der Key-Value-Eintrag der Anwendung konnte nicht gespeichert werden. Bit
 msgid "The application's production dependencies are too large to install. Move packages that are not imported by its logic functions (UI libraries, dev tooling) out of \"dependencies\"."
 msgstr "Die Produktionsabhängigkeiten der Anwendung sind zu groß, um installiert zu werden. Verschiebe Pakete, die nicht von den Logikfunktionen der Anwendung importiert werden (UI-Bibliotheken, Dev-Tools), aus den \"dependencies\"."
 
+#. js-lingui-id: I2uWkW
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "The BCC inbox is not set up on this server yet. Please contact support@scalepoint-ventures.com."
+msgstr "Der BCC-Posteingang ist auf diesem Server noch nicht eingerichtet. Schreib uns an support@scalepoint-ventures.com."
+
+#. js-lingui-id: LVHzRs
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "The billing interval can’t be changed here because your plan is combined with another Growth OS product. Please contact support@scalepoint-ventures.com and we will switch it for you."
+msgstr "Das Abrechnungsintervall lässt sich hier nicht ändern, weil dein Tarif mit einem weiteren Growth-OS-Produkt kombiniert ist. Schreib uns an support@scalepoint-ventures.com, dann stellen wir es für dich um."
+
 #. js-lingui-id: KHtcGn
 #: src/modules/calendar/calendar-event-creation-manager/exceptions/calendar-event-creation.exception.ts
 msgid "The calendar provider rejected the event creation request."
@@ -10517,6 +10567,11 @@ msgstr "Dieser Endpunkt ist unter /s/ nicht mehr verfügbar. Verwende stattdesse
 msgid "This evaluation target could not be found."
 msgstr "Dieses Bewertungsziel konnte nicht gefunden werden."
 
+#. js-lingui-id: u9sIYQ
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "This feature is not available."
+msgstr "Diese Funktion ist nicht verfügbar."
+
 #. js-lingui-id: hsi+jf
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "This feature is not enabled."
@@ -10803,6 +10858,21 @@ msgstr "Diese Version der Anwendung ist bereits in diesem Arbeitsbereich install
 #: src/engine/core-modules/billing/constants/subscription-inactive-reason-user-friendly-message.constant.ts
 msgid "This workspace has no active subscription."
 msgstr "Dieser Arbeitsbereich hat kein aktives Abonnement."
+
+#. js-lingui-id: toR66g
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "This workspace has used its {aiMonthlyCap, plural, one {# AI request} other {# AI requests}} for this month. The allowance resets on the 1st. Contact support to raise it."
+msgstr "Dieser Arbeitsbereich hat {aiMonthlyCap, plural, one {seine # KI-Anfrage} other {seine # KI-Anfragen}} für diesen Monat verbraucht. Das Kontingent wird am 1. zurückgesetzt. Wende dich an den Support, um es zu erhöhen."
+
+#. js-lingui-id: LqbNyK
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "This workspace is read-only because it has no active plan. Choose a plan in Settings → Plan & Billing to keep editing. You can still view and export your data."
+msgstr "Dieser Arbeitsbereich ist schreibgeschützt, weil er keinen aktiven Tarif hat. Wähl unter Einstellungen → Tarif & Abrechnung einen Tarif, um weiter zu bearbeiten. Ansehen und exportieren kannst du deine Daten weiterhin."
+
+#. js-lingui-id: FgUrKr
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "This workspace is read-only because the last payment failed. Update your payment method in Settings → Plan & Billing to keep editing. You can still view and export your data."
+msgstr "Dieser Arbeitsbereich ist schreibgeschützt, weil die letzte Zahlung fehlgeschlagen ist. Aktualisiere deine Zahlungsmethode unter Einstellungen → Tarif & Abrechnung, um weiter zu bearbeiten. Ansehen und exportieren kannst du deine Daten weiterhin."
 
 #. js-lingui-id: ChHeV3
 #: src/engine/core-modules/billing/constants/subscription-inactive-reason-user-friendly-message.constant.ts
@@ -12441,6 +12511,11 @@ msgctxt "objectMetadata.labelPlural"
 msgid "Workflows"
 msgstr "Workflows"
 
+#. js-lingui-id: x7i2y1
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Workflows are included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing."
+msgstr "Workflows sind in Growth und Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. Upgraden kannst du unter Einstellungen → Tarif & Abrechnung."
+
 #. js-lingui-id: W5Wgz6
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -12882,6 +12957,11 @@ msgstr "Du musst authentifiziert sein, um die Blockliste zu verwalten."
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "Du musst authentifiziert sein, um diese Aktion auszuführen."
+
+#. js-lingui-id: cw6KpA
+#: src/engine/core-modules/growth-os/growth-os-plan.messages.ts
+msgid "Your {planLabel} plan includes {seatsAllowed, plural, one {# seat} other {# seats}} and {taken, plural, one {# is} other {# are}} already taken (members and pending invitations). Add seats or upgrade in Settings → Plan & Billing."
+msgstr "Dein Tarif {planLabel} umfasst {seatsAllowed, plural, one {# Platz} other {# Plätze}}, und {taken, plural, one {# ist} other {# sind}} bereits belegt (Mitglieder und offene Einladungen). Füg Plätze hinzu oder upgrade unter Einstellungen → Tarif & Abrechnung."
 
 #. js-lingui-id: 8pqpv/
 #: src/engine/core-modules/graphql/hooks/use-graphql-error-handler.hook.ts

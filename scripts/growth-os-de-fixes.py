@@ -100,3 +100,42 @@ OPP = [
 for old, new in OPP:
     print('server', old, subst_msgstr(SERVER, old, new))
 setmsg(SERVER, "That email and password don’t match.", "E-Mail-Adresse und Passwort passen nicht zusammen.", required=False)
+
+# rc7: customer-visible Growth OS server messages (plan limits, seats, read-only), rendered in the
+# user's locale by the GraphQL error handler (growth-os-plan.messages.ts).
+UPG = 'Upgraden kannst du unter Einstellungen → Tarif & Abrechnung.'
+SM = [
+    ('This workspace is read-only because the last payment failed. Update your payment method in Settings → Plan & Billing to keep editing. You can still view and export your data.',
+     'Dieser Arbeitsbereich ist schreibgeschützt, weil die letzte Zahlung fehlgeschlagen ist. Aktualisiere deine Zahlungsmethode unter Einstellungen → Tarif & Abrechnung, um weiter zu bearbeiten. Ansehen und exportieren kannst du deine Daten weiterhin.'),
+    ('This workspace is read-only because it has no active plan. Choose a plan in Settings → Plan & Billing to keep editing. You can still view and export your data.',
+     'Dieser Arbeitsbereich ist schreibgeschützt, weil er keinen aktiven Tarif hat. Wähl unter Einstellungen → Tarif & Abrechnung einen Tarif, um weiter zu bearbeiten. Ansehen und exportieren kannst du deine Daten weiterhin.'),
+    ('This feature is not available.', 'Diese Funktion ist nicht verfügbar.'),
+    ('Email & calendar sync is included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing.',
+     'E-Mail- & Kalender-Sync ist in Growth und Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. ' + UPG),
+    ('Workflows are included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing.',
+     'Workflows sind in Growth und Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. ' + UPG),
+    ('Custom objects are included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing.',
+     'Eigene Objekte sind in Growth und Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. ' + UPG),
+    ('Custom roles are included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing.',
+     'Eigene Rollen sind in Growth und Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. ' + UPG),
+    ('API & webhooks is included in Growth and Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing.',
+     'API & Webhooks sind in Growth und Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. ' + UPG),
+    ('AI features are included in Scale. Your workspace is on {currentPlan}. Upgrade in Settings → Plan & Billing.',
+     'KI-Funktionen sind in Scale enthalten. Dein Arbeitsbereich nutzt {currentPlan}. ' + UPG),
+    ('Your {planLabel} plan includes {seatsAllowed, plural, one {# seat} other {# seats}} and {taken, plural, one {# is} other {# are}} already taken (members and pending invitations). Add seats or upgrade in Settings → Plan & Billing.',
+     'Dein Tarif {planLabel} umfasst {seatsAllowed, plural, one {# Platz} other {# Plätze}}, und {taken, plural, one {# ist} other {# sind}} bereits belegt (Mitglieder und offene Einladungen). Füg Plätze hinzu oder upgrade unter Einstellungen → Tarif & Abrechnung.'),
+    ('{planLabel} includes {maxPipelines, plural, one {# pipeline} other {# pipelines}}. Unlimited pipelines are included in Growth and Scale. Upgrade in Settings → Plan & Billing.',
+     '{planLabel} umfasst {maxPipelines, plural, one {# Pipeline} other {# Pipelines}}. Unbegrenzt viele Pipelines gibt es in Growth und Scale. ' + UPG),
+    ('{planLabel} includes {maxCustomFields, plural, one {# custom field} other {# custom fields}} per object. Unlimited custom fields are included in Growth and Scale. Upgrade in Settings → Plan & Billing.',
+     '{planLabel} umfasst {maxCustomFields, plural, one {# eigenes Feld} other {# eigene Felder}} pro Objekt. Unbegrenzt viele eigene Felder gibt es in Growth und Scale. ' + UPG),
+    ('This workspace has used its {aiMonthlyCap, plural, one {# AI request} other {# AI requests}} for this month. The allowance resets on the 1st. Contact support to raise it.',
+     'Dieser Arbeitsbereich hat {aiMonthlyCap, plural, one {seine # KI-Anfrage} other {seine # KI-Anfragen}} für diesen Monat verbraucht. Das Kontingent wird am 1. zurückgesetzt. Wende dich an den Support, um es zu erhöhen.'),
+    ('The BCC inbox is not set up on this server yet. Please contact support@scalepoint-ventures.com.',
+     'Der BCC-Posteingang ist auf diesem Server noch nicht eingerichtet. Schreib uns an support@scalepoint-ventures.com.'),
+    ('Billing is unavailable right now. Please try again in a few minutes.',
+     'Die Abrechnung ist gerade nicht verfügbar. Bitte versuch es in ein paar Minuten noch einmal.'),
+    ('The billing interval can’t be changed here because your plan is combined with another Growth OS product. Please contact support@scalepoint-ventures.com and we will switch it for you.',
+     'Das Abrechnungsintervall lässt sich hier nicht ändern, weil dein Tarif mit einem weiteren Growth-OS-Produkt kombiniert ist. Schreib uns an support@scalepoint-ventures.com, dann stellen wir es für dich um.'),
+]
+for mid, mstr in SM:
+    setmsg(SERVER, mid, mstr)
