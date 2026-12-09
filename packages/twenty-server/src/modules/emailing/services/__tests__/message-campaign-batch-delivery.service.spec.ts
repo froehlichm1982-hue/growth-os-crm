@@ -1,3 +1,5 @@
+import 'src/engine/core-modules/email/__tests__/real-timers-before-email-imports';
+
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { EMAIL_DOCUMENT_SCHEMA_VERSION } from 'twenty-shared/utils';

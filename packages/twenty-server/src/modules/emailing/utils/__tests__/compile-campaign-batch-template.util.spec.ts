@@ -1,3 +1,5 @@
+import 'src/engine/core-modules/email/__tests__/real-timers-before-email-imports';
+
 import { EMAIL_DOCUMENT_SCHEMA_VERSION } from 'twenty-shared/utils';
 
 import { applyReplacementTags } from 'src/engine/core-modules/emailing-domain/utils/apply-replacement-tags.util';
