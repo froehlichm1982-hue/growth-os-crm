@@ -1,5 +1,5 @@
 import { NumberFormat } from '@/localization/constants/NumberFormat';
-import { detectNumberFormat } from '@/localization/utils/detection/detectNumberFormat';
+import { formatNumberSettingsSystemPreview } from '@/localization/utils/formatNumberSettingsSystemPreview';
 import { Select } from '@/ui/input/components/Select';
 import { useLingui } from '@lingui/react/macro';
 import { formatNumber as utilFormatNumber } from '~/utils/format/formatNumber';
@@ -13,14 +13,11 @@ export const NumberFormatSelect = ({
   onChange,
   value,
 }: NumberFormatSelectProps) => {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
 
-  const systemNumberFormat = NumberFormat[detectNumberFormat()];
-
-  const systemNumberFormatLabel = utilFormatNumber(1234.56, {
-    format: systemNumberFormat,
-    decimals: 2,
-  });
+  const systemNumberFormatLabel = formatNumberSettingsSystemPreview(
+    i18n.locale,
+  );
   const commasAndDotExample = utilFormatNumber(1234.56, {
     format: NumberFormat.COMMAS_AND_DOT,
     decimals: 2,
