@@ -11,6 +11,8 @@ import { hasAnySoftDeleteFilterOnViewComponentSelector } from '@/object-record/r
 import { RecordIndexEmptyStateDisplay } from '@/object-record/record-index/components/RecordIndexEmptyStateDisplay';
 import { getEmptyStateSubTitle } from '@/object-record/record-table/empty-state/utils/getEmptyStateSubTitle';
 import { getEmptyStateTitle } from '@/object-record/record-table/empty-state/utils/getEmptyStateTitle';
+import { formatObjectLabelForSentence } from '@/object-record/record-table/empty-state/utils/formatObjectLabelForSentence';
+import { getRecordIndexEmptyStateVariant } from '@/object-record/record-index/utils/getRecordIndexEmptyStateVariant';
 import { useCreateNewIndexRecord } from '@/object-record/record-table/hooks/useCreateNewIndexRecord';
 import { canCreateRecordsForObjectMetadataItem } from '@/object-record/utils/canCreateRecordsForObjectMetadataItem';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
@@ -46,7 +48,7 @@ export const RecordIndexEmptyState = ({
   onGoToSettings,
   width,
 }: RecordIndexEmptyStateProps) => {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
 
   const objectLabelSingular = useObjectLabel(objectMetadataItem);
 
@@ -72,20 +74,27 @@ export const RecordIndexEmptyState = ({
     setCurrentRecordFilterGroups([]);
     setAnyFieldFilterValue('');
   };
-  const objectLabelPlural = objectMetadataItem.labelPlural.toLowerCase();
+  // Growth OS: German keeps nouns capitalized ("Keine Unternehmen …").
+  const objectLabelPlural = formatObjectLabelForSentence(
+    objectMetadataItem.labelPlural,
+    i18n.locale,
+  );
 
   // Growth OS: the table's own failed load shows the card at once.
-  const listLoadError = useAtomStateValue(growthOsListLoadErrorState);
+  const growthOsListLoadError = useAtomStateValue(growthOsListLoadErrorState);
   const { totalCount, error: ownLoadError } = useFindManyRecords({
     objectNameSingular: objectMetadataItem.nameSingular,
     limit: 1,
     growthOsInlineError: true,
-    skip: listLoadError?.objectNameSingular === objectMetadataItem.nameSingular,
+    skip:
+      growthOsListLoadError?.objectNameSingular ===
+      objectMetadataItem.nameSingular,
   });
   const loadError =
     ownLoadError ??
-    (listLoadError?.objectNameSingular === objectMetadataItem.nameSingular
-      ? listLoadError.error
+    (growthOsListLoadError?.objectNameSingular ===
+    objectMetadataItem.nameSingular
+      ? growthOsListLoadError.error
       : undefined);
 
   const hasAnySoftDeleteFilterOnView = useAtomComponentSelectorValue(
@@ -166,7 +175,13 @@ export const RecordIndexEmptyState = ({
     );
   }
 
-  if (totalCount === 0) {
+  const emptyStateVariant = getRecordIndexEmptyStateVariant(totalCount);
+
+  if (emptyStateVariant === 'loading') {
+    return null;
+  }
+
+  if (emptyStateVariant === 'noRecord') {
     const isImportable =
       !objectMetadataItem.nameSingular.startsWith('workflow') &&
       objectMetadataItem.nameSingular !== 'dashboard';
@@ -177,6 +192,7 @@ export const RecordIndexEmptyState = ({
         title={getEmptyStateTitle(
           objectMetadataItem.nameSingular,
           objectLabelSingular,
+          objectMetadataItem.labelPlural,
         )}
         subTitle={
           isImportable
