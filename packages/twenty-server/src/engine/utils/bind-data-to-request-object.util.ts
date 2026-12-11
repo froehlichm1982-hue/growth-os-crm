@@ -1,6 +1,6 @@
 import { type Request } from 'express';
-import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 
+import { getGrowthOsRequestLocale } from 'src/engine/core-modules/growth-os/utils/growth-os-locale.util';
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
 
 export const bindDataToRequestObject = (
@@ -24,7 +24,5 @@ export const bindDataToRequestObject = (
   request.authenticatedAt = data.authenticatedAt;
 
   request.locale =
-    data.userWorkspace?.locale ??
-    (request.headers['x-locale'] as keyof typeof APP_LOCALES) ??
-    SOURCE_LOCALE;
+    data.userWorkspace?.locale ?? getGrowthOsRequestLocale(request.headers);
 };

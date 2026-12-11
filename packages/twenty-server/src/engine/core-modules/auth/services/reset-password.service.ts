@@ -32,6 +32,8 @@ import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twent
 import { UserService } from 'src/engine/core-modules/user/services/user.service';
 import { type UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { resolveGrowthOsRecipientLocale } from 'src/engine/core-modules/growth-os/utils/growth-os-locale.util';
 
 @Injectable()
 export class ResetPasswordService {
@@ -47,6 +49,8 @@ export class ResetPasswordService {
     private readonly emailService: EmailService,
     private readonly i18nService: I18nService,
     private readonly userService: UserService,
+    @InjectRepository(UserWorkspaceEntity)
+    private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
   ) {}
 
   async generateAndSendPasswordResetLink({
@@ -202,6 +206,19 @@ export class ResetPasswordService {
     locale: keyof typeof APP_LOCALES;
   }): Promise<EmailPasswordResetLinkDTO> {
     const hasPassword = isDefined(user.passwordHash);
+
+    // Growth OS: the mail goes out in the recipient's stored language (their
+    // workspace member locale, else their user locale), not the requester's UI.
+    const userWorkspace = await this.userWorkspaceRepository.findOne({
+      where: { userId: user.id, workspaceId: workspace.id },
+      select: { id: true, locale: true },
+    });
+
+    locale = resolveGrowthOsRecipientLocale(
+      userWorkspace?.locale,
+      user.locale,
+      locale,
+    );
 
     const resetPasswordPath = getAppPath(AppPath.ResetPassword, {
       passwordResetToken: resetToken.passwordResetToken,

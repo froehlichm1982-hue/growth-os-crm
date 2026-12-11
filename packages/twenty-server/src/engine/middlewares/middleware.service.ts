@@ -1,9 +1,11 @@
-import { Inject as GrowthOsInject, Optional as GrowthOsOptional } from '@nestjs/common';
+import {
+  Inject as GrowthOsInject,
+  Optional as GrowthOsOptional,
+} from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import { type Request, type Response } from 'express';
-import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
@@ -27,6 +29,7 @@ import {
 } from 'src/engine/utils/global-exception-handler.util';
 import { WorkspaceCacheStorageService } from 'src/engine/workspace-cache-storage/workspace-cache-storage.service';
 import { type CustomException } from 'src/utils/custom-exception';
+import { getGrowthOsRequestLocale } from 'src/engine/core-modules/growth-os/utils/growth-os-locale.util';
 import { GrowthOsEntitlementService } from 'src/engine/core-modules/growth-os/growth-os-entitlement.service';
 
 const DEAD_SESSION_COOKIE_EXCEPTION_CODES = new Set<string>([
@@ -170,9 +173,8 @@ export class MiddlewareService {
 
   public async hydrateGraphqlRequest(request: Request) {
     if (!this.isTokenPresent(request)) {
-      request.locale =
-        (request.headers['x-locale'] as keyof typeof APP_LOCALES) ??
-        SOURCE_LOCALE;
+      // Growth OS: signed-out requests use x-locale, else Accept-Language.
+      request.locale = getGrowthOsRequestLocale(request.headers);
 
       return;
     }

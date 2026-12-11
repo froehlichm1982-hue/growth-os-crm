@@ -36,6 +36,7 @@ import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { OnboardingService } from 'src/engine/core-modules/onboarding/onboarding.service';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { resolveGrowthOsRecipientLocale } from 'src/engine/core-modules/growth-os/utils/growth-os-locale.util';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { type SendInvitationsDTO } from 'src/engine/core-modules/workspace-invitation/dtos/send-invitations.dto';
 import { castAppTokenToWorkspaceInvitationUtil } from 'src/engine/core-modules/workspace-invitation/utils/cast-app-token-to-workspace-invitation.util';
@@ -383,6 +384,20 @@ export class WorkspaceInvitationService {
             })
           : undefined;
 
+        // Growth OS: an invitee who already has an account gets the mail in
+        // their stored language; a new invitee in the sender's language.
+        const recipientUserWorkspace =
+          await this.userWorkspaceRepository.findOne({
+            where: { user: { email: invitation.value.email } },
+            relations: { user: true },
+            order: { updatedAt: 'DESC' },
+          });
+        const recipientLocale = resolveGrowthOsRecipientLocale(
+          recipientUserWorkspace?.locale,
+          recipientUserWorkspace?.user?.locale,
+          sender.locale,
+        );
+
         const emailData = {
           link: link.toString(),
           workspace: {
@@ -395,7 +410,7 @@ export class WorkspaceInvitationService {
             lastName: sender.name.lastName,
           },
           serverUrl: this.twentyConfigService.get('SERVER_URL'),
-          locale: sender.locale,
+          locale: recipientLocale,
         };
 
         const emailTemplate = SendInviteLinkEmail(emailData);
@@ -405,7 +420,7 @@ export class WorkspaceInvitationService {
         });
 
         const joinTeamMsg = msg`Join your team on Growth OS CRM`;
-        const i18n = this.i18nService.getI18nInstance(sender.locale);
+        const i18n = this.i18nService.getI18nInstance(recipientLocale);
         const subject = i18n._(joinTeamMsg);
 
         await this.emailService.send({
