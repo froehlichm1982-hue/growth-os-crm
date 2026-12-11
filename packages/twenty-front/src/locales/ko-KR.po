@@ -876,6 +876,11 @@ msgstr "{visibleFieldsCount} 선택됨"
 msgid "{visibleFieldsCount} visible fields"
 msgstr "표시되는 필드 {visibleFieldsCount}개"
 
+#. js-lingui-id: Ahn5V2
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "{wonCount, plural, one {# deal closed} other {# deals closed}}"
+msgstr ""
+
 #. js-lingui-id: riMLMq
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowIteratorSubStepSwitcher.tsx
 msgid "{workflowRunIteratorSubStepIterationsCount, plural, one {# item} other {# items}}"
@@ -1272,6 +1277,11 @@ msgstr ""
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
 msgid "Acme GmbH"
 msgstr "Acme GmbH"
+
+#. js-lingui-id: nuI3tl
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "across all open stages"
+msgstr ""
 
 #. js-lingui-id: r6Y4GL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -1889,16 +1899,40 @@ msgstr "신용카드 추가"
 msgid "Add your credit card below. Once added, your subscription will start automatically."
 msgstr "아래에 신용카드를 추가하세요. 추가되면 구독이 자동으로 시작됩니다."
 
-#. js-lingui-id: K2c8dN
-#. placeholder {0}: objectMetadataItem.labelSingular
-#: src/pages/object-core/WorkflowCoreIndexPage.tsx
-msgid "Add your first {0}"
+#. js-lingui-id: IuDJfl
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first company"
 msgstr ""
 
-#. js-lingui-id: m2qDV8
+#. js-lingui-id: p3bZAn
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
-msgid "Add your first {objectLabel}"
-msgstr "첫 번째 {objectLabel} 추가"
+msgid "Add your first dashboard"
+msgstr ""
+
+#. js-lingui-id: Me0RO5
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first note"
+msgstr ""
+
+#. js-lingui-id: 37B7c3
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first opportunity"
+msgstr ""
+
+#. js-lingui-id: wqHr5j
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first person"
+msgstr ""
+
+#. js-lingui-id: aYNJbV
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first task"
+msgstr ""
+
+#. js-lingui-id: sRB85A
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first workflow"
+msgstr ""
 
 #. js-lingui-id: vLO+NG
 #: src/modules/settings/hooks/useGetAddedRelativeDateDescription.ts
@@ -3391,6 +3425,11 @@ msgstr "사용 가능한 도구"
 msgid "Average"
 msgstr "평균"
 
+#. js-lingui-id: ajZRa4
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "Avg. deal size"
+msgstr ""
+
 #. js-lingui-id: li9In6
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Axis name"
@@ -3882,6 +3921,11 @@ msgstr "캘린더 위젯"
 #: src/pages/settings/accounts/SettingsAccountsCalendars.tsx
 msgid "Calendars"
 msgstr "캘린더"
+
+#. js-lingui-id: r1n0yX
+#: src/utils/title-utils.ts
+msgid "Calendars - Settings"
+msgstr ""
 
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -8001,6 +8045,11 @@ msgstr "이메일/도메인"
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Emails"
 msgstr "이메일"
+
+#. js-lingui-id: bePMjM
+#: src/utils/title-utils.ts
+msgid "Emails - Settings"
+msgstr ""
 
 #. js-lingui-id: XGd8Wo
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -13894,6 +13943,11 @@ msgstr "없음 {fieldLabel}"
 msgid "No {label}"
 msgstr "없음 {label}"
 
+#. js-lingui-id: A5MTKE
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "No {objectLabelInSentence} yet"
+msgstr ""
+
 #. js-lingui-id: n1XebM
 #: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
 msgid "No {objectLabelPlural} match your filters"
@@ -15327,6 +15381,16 @@ msgstr "Twenty 커넥터 이름과 MCP URL이 미리 채워진 상태로 Claude�
 msgid "Open Cursor's MCP installer with the Twenty remote server config."
 msgstr "Twenty 원격 서버 구성이 미리 채워진 상태로 Cursor의 MCP 설치 프로그램을 여세요."
 
+#. js-lingui-id: s7wJCd
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "open deals"
+msgstr ""
+
+#. js-lingui-id: SSfv1m
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "Open deals"
+msgstr ""
+
 #. js-lingui-id: C39K59
 #: src/modules/ui/navigation/navigation-drawer/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 msgid "Open in"
@@ -15350,6 +15414,11 @@ msgstr "역할에서 열기"
 #. js-lingui-id: IbBIpq
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 msgid "Open Options, then Export, on any list to download a CSV."
+msgstr ""
+
+#. js-lingui-id: YCTW8+
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "Open pipeline"
 msgstr ""
 
 #. js-lingui-id: VL5vJy
@@ -15617,6 +15686,11 @@ msgstr ""
 #: src/pages/settings/layout/SettingsLayout.tsx
 msgid "Overview"
 msgstr "개요"
+
+#. js-lingui-id: seLcwg
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "owned by your team"
+msgstr ""
 
 #. js-lingui-id: LtI9AS
 #: src/growth-os/GrowthOsAuthArt.tsx
@@ -22526,6 +22600,16 @@ msgstr "영문자, 숫자, 밑줄, 점 또는 하이픈만 사용할 수 있습�
 msgid "Use our API or add your first {objectLabel} manually"
 msgstr "API를 사용하거나 첫 번째 {objectLabel}을 수동으로 추가하세요"
 
+#. js-lingui-id: zpOfiO
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateSubTitle.ts
+msgid "Use our API or add your first dashboard manually"
+msgstr ""
+
+#. js-lingui-id: QOdogO
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateSubTitle.ts
+msgid "Use our API or add your first workflow manually"
+msgstr ""
+
 #. js-lingui-id: z1f4Op
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
 msgid "Use the whole item"
@@ -23449,6 +23533,11 @@ msgstr "국가 번호 없이"
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "without credit card"
 msgstr "신용카드 없음"
+
+#. js-lingui-id: /MSv1A
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "Won in {monthName}"
+msgstr ""
 
 #. js-lingui-id: UWHEkW
 #: src/growth-os/auth/GrowthOsAuthFields.tsx

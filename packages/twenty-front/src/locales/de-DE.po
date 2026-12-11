@@ -876,6 +876,11 @@ msgstr "{visibleFieldsCount} ausgewählt"
 msgid "{visibleFieldsCount} visible fields"
 msgstr "{visibleFieldsCount} sichtbare Felder"
 
+#. js-lingui-id: Ahn5V2
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "{wonCount, plural, one {# deal closed} other {# deals closed}}"
+msgstr "{wonCount, plural, one {# Deal abgeschlossen} other {# Deals abgeschlossen}}"
+
 #. js-lingui-id: riMLMq
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowIteratorSubStepSwitcher.tsx
 msgid "{workflowRunIteratorSubStepIterationsCount, plural, one {# item} other {# items}}"
@@ -1273,6 +1278,11 @@ msgstr "Konten - Einstellungen"
 msgid "Acme GmbH"
 msgstr "Acme GmbH"
 
+#. js-lingui-id: nuI3tl
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "across all open stages"
+msgstr "über alle offenen Phasen"
+
 #. js-lingui-id: r6Y4GL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "action"
@@ -1397,7 +1407,7 @@ msgstr "{0} hinzufügen"
 #: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
 #: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
 msgid "Add a {objectLabelSingular}"
-msgstr "Ein {objectLabelSingular} hinzufügen"
+msgstr "{objectLabelSingular} hinzufügen"
 
 #. js-lingui-id: rUVyfz
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
@@ -1889,16 +1899,40 @@ msgstr "Deine Kreditkarte hinzufügen"
 msgid "Add your credit card below. Once added, your subscription will start automatically."
 msgstr "Füge unten deine Kreditkarte hinzu. Sobald sie hinzugefügt wurde, startet dein Abonnement automatisch."
 
-#. js-lingui-id: K2c8dN
-#. placeholder {0}: objectMetadataItem.labelSingular
-#: src/pages/object-core/WorkflowCoreIndexPage.tsx
-msgid "Add your first {0}"
-msgstr "Füge dein erstes {0} hinzu"
-
-#. js-lingui-id: m2qDV8
+#. js-lingui-id: IuDJfl
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
-msgid "Add your first {objectLabel}"
-msgstr "Füge dein erstes {objectLabel} hinzu"
+msgid "Add your first company"
+msgstr "Füge dein erstes Unternehmen hinzu"
+
+#. js-lingui-id: p3bZAn
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first dashboard"
+msgstr "Füge dein erstes Dashboard hinzu"
+
+#. js-lingui-id: Me0RO5
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first note"
+msgstr "Füge deine erste Notiz hinzu"
+
+#. js-lingui-id: 37B7c3
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first opportunity"
+msgstr "Füge deine erste Verkaufschance hinzu"
+
+#. js-lingui-id: wqHr5j
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first person"
+msgstr "Füge deine erste Person hinzu"
+
+#. js-lingui-id: aYNJbV
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first task"
+msgstr "Füge deine erste Aufgabe hinzu"
+
+#. js-lingui-id: sRB85A
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "Add your first workflow"
+msgstr "Füge deinen ersten Workflow hinzu"
 
 #. js-lingui-id: vLO+NG
 #: src/modules/settings/hooks/useGetAddedRelativeDateDescription.ts
@@ -3391,6 +3425,11 @@ msgstr "Verfügbare Tools"
 msgid "Average"
 msgstr "Durchschnitt"
 
+#. js-lingui-id: ajZRa4
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "Avg. deal size"
+msgstr "Ø Dealgröße"
+
 #. js-lingui-id: li9In6
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Axis name"
@@ -3882,6 +3921,11 @@ msgstr "Kalender-Widget"
 #: src/pages/settings/accounts/SettingsAccountsCalendars.tsx
 msgid "Calendars"
 msgstr "Kalender"
+
+#. js-lingui-id: r1n0yX
+#: src/utils/title-utils.ts
+msgid "Calendars - Settings"
+msgstr "Kalender - Einstellungen"
 
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -8001,6 +8045,11 @@ msgstr "E-Mail/Domain"
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Emails"
 msgstr "E-Mails"
+
+#. js-lingui-id: bePMjM
+#: src/utils/title-utils.ts
+msgid "Emails - Settings"
+msgstr "E-Mails - Einstellungen"
 
 #. js-lingui-id: XGd8Wo
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -13894,6 +13943,11 @@ msgstr "Keine {fieldLabel}"
 msgid "No {label}"
 msgstr "Keine {label}"
 
+#. js-lingui-id: A5MTKE
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
+msgid "No {objectLabelInSentence} yet"
+msgstr "Noch keine {objectLabelInSentence}"
+
 #. js-lingui-id: n1XebM
 #: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
 msgid "No {objectLabelPlural} match your filters"
@@ -14168,7 +14222,7 @@ msgstr "Für dieses Widget ist keine Standardkonfiguration verfügbar."
 #. js-lingui-id: P4KXUa
 #: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
 msgid "No Deleted {objectLabelSingular} found"
-msgstr "Kein gelöschter {objectLabelSingular} gefunden"
+msgstr "Keine gelöschten Einträge gefunden"
 
 #. js-lingui-id: s7QKq9
 #: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
@@ -15327,6 +15381,16 @@ msgstr "Öffne Claude mit vorausgefülltem Twenty-Connector-Namen und MCP-URL."
 msgid "Open Cursor's MCP installer with the Twenty remote server config."
 msgstr "Öffne den MCP-Installer von Cursor mit der Twenty-Remote-Server-Konfiguration."
 
+#. js-lingui-id: s7wJCd
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "open deals"
+msgstr "offene Deals"
+
+#. js-lingui-id: SSfv1m
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "Open deals"
+msgstr "Offene Deals"
+
 #. js-lingui-id: C39K59
 #: src/modules/ui/navigation/navigation-drawer/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 msgid "Open in"
@@ -15351,6 +15415,11 @@ msgstr "In Rollen öffnen"
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 msgid "Open Options, then Export, on any list to download a CSV."
 msgstr "Öffne in einer beliebigen Liste „Optionen“ und dann „Exportieren“, um eine CSV herunterzuladen."
+
+#. js-lingui-id: YCTW8+
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "Open pipeline"
+msgstr "Offene Pipeline"
 
 #. js-lingui-id: VL5vJy
 #: src/modules/object-record/record-list/components/RecordListRow.tsx
@@ -15617,6 +15686,11 @@ msgstr "Überschreibt die Stufe oben, bis du wieder auf automatisch umstellst"
 #: src/pages/settings/layout/SettingsLayout.tsx
 msgid "Overview"
 msgstr "Übersicht"
+
+#. js-lingui-id: seLcwg
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "owned by your team"
+msgstr "bei deinem Team"
 
 #. js-lingui-id: LtI9AS
 #: src/growth-os/GrowthOsAuthArt.tsx
@@ -22524,7 +22598,17 @@ msgstr "Verwende nur Buchstaben, Zahlen, Unterstriche, Punkte oder Bindestriche 
 #. js-lingui-id: c6uZUV
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateSubTitle.ts
 msgid "Use our API or add your first {objectLabel} manually"
-msgstr "Verwende unsere API oder füge dein erstes {objectLabel} manuell hinzu"
+msgstr "Verwende unsere API oder lege Einträge manuell an"
+
+#. js-lingui-id: zpOfiO
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateSubTitle.ts
+msgid "Use our API or add your first dashboard manually"
+msgstr "Verwende unsere API oder füge dein erstes Dashboard manuell hinzu"
+
+#. js-lingui-id: QOdogO
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateSubTitle.ts
+msgid "Use our API or add your first workflow manually"
+msgstr "Verwende unsere API oder füge deinen ersten Workflow manuell hinzu"
 
 #. js-lingui-id: z1f4Op
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
@@ -23449,6 +23533,11 @@ msgstr "Ohne Ländervorwahl"
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "without credit card"
 msgstr "ohne Kreditkarte"
+
+#. js-lingui-id: /MSv1A
+#: src/growth-os/pipeline/growthOsPipelineKpiText.ts
+msgid "Won in {monthName}"
+msgstr "Gewonnen im {monthName}"
 
 #. js-lingui-id: UWHEkW
 #: src/growth-os/auth/GrowthOsAuthFields.tsx
