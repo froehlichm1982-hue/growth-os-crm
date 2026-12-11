@@ -13,5 +13,14 @@ export const getEmptyStateSubTitle = (
     return t`Run a workflow and return here to view its executions`;
   }
 
+  // Growth OS: own sentences for gendered languages (der Workflow, das Dashboard).
+  if (objectNameSingular === CoreObjectNameSingular.Workflow) {
+    return t`Use our API or add your first workflow manually`;
+  }
+
+  if (objectNameSingular === CoreObjectNameSingular.Dashboard) {
+    return t`Use our API or add your first dashboard manually`;
+  }
+
   return t`Use our API or add your first ${objectLabel} manually`;
 };

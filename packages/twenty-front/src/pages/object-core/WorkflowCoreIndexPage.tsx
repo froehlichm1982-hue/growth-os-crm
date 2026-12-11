@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { getEmptyStateTitle } from '@/object-record/record-table/empty-state/utils/getEmptyStateTitle';
 import { styled } from '@linaria/react';
 import { t } from '@lingui/core/macro';
 import { useInView } from 'react-intersection-observer';
@@ -158,7 +159,11 @@ export const WorkflowCoreIndexPage = () => {
               title={
                 hasAppliedFilters
                   ? t`No ${objectMetadataItem.labelPlural} found`
-                  : t`Add your first ${objectMetadataItem.labelSingular}`
+                  : getEmptyStateTitle(
+                      objectMetadataItem.nameSingular,
+                      objectMetadataItem.labelSingular,
+                      objectMetadataItem.labelPlural,
+                    )
               }
               subTitle={
                 hasAppliedFilters
