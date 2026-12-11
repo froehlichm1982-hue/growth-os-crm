@@ -17,7 +17,8 @@ describe('getEmptyStateAddButtonLabel', () => {
     ['company', 'Company', 'Add a company'],
     ['opportunity', 'Opportunity', 'Add an opportunity'],
     ['task', 'Task', 'Add a task'],
-    ['project', 'Project', 'Add a project'],
+    ['project', 'Project', 'Add project'],
+    ['invoice', 'Invoice', 'Add invoice'],
   ])('en: %s -> %s', (nameSingular, label, expected) => {
     i18n.activate('en');
     expect(getEmptyStateAddButtonLabel(nameSingular, label)).toBe(expected);

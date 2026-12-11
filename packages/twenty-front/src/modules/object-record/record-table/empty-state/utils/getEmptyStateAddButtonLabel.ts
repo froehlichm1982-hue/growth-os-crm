@@ -30,5 +30,6 @@ export const getEmptyStateAddButtonLabel = (
   const objectLabelInSentence =
     formatObjectLabelForSentence(objectLabelSingular);
 
-  return t`Add a ${objectLabelInSentence}`;
+  // Custom objects: no article, so "invoice" never becomes "Add a invoice".
+  return t`Add ${objectLabelInSentence}`;
 };

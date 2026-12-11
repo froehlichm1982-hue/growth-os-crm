@@ -3,6 +3,8 @@ import { RecordIdentifierBarTitle } from '@/object-record/record-show/components
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react';
+import { formatGrowthOsRecordMoney } from '~/growth-os/record/formatGrowthOsRecordMoney';
 import { isDefined } from 'twenty-shared/utils';
 
 // Growth OS CRM: hero header on company, person and opportunity record pages:
@@ -97,20 +99,6 @@ const relationName = (value: unknown): string | null => {
   return typeof v.name === 'string' ? text(v.name) : fullName(v.name);
 };
 
-const money = (value: unknown, compact = true): string | null => {
-  if (!isDefined(value) || typeof value !== 'object') return null;
-  const v = value as { amountMicros?: number | null; currencyCode?: string };
-
-  if (!isDefined(v.amountMicros)) return null;
-
-  return new Intl.NumberFormat('en-GB', {
-    style: 'currency',
-    currency: v.currencyCode || 'EUR',
-    notation: compact ? 'compact' : 'standard',
-    maximumFractionDigits: compact ? 1 : 0,
-  }).format(v.amountMicros / 1_000_000);
-};
-
 const domain = (value: unknown): string | null => {
   if (!isDefined(value) || typeof value !== 'object') return null;
   const url = text((value as { primaryLinkUrl?: string }).primaryLinkUrl);
@@ -134,7 +122,12 @@ const date = (value: unknown): string | null =>
       }).format(new Date(value))
     : null;
 
-const push = (chips: Chip[], value: string | null, label?: string, tone?: 'teal') => {
+const push = (
+  chips: Chip[],
+  value: string | null,
+  label?: string,
+  tone?: 'teal',
+) => {
   if (isDefined(value)) chips.push({ value, label, tone });
 };
 
@@ -145,6 +138,8 @@ export const GrowthOsRecordHero = ({
   objectNameSingular: string;
   recordId: string;
 }) => {
+  // Re-render on language change; amounts follow i18n.locale.
+  useLingui();
   const { objectMetadataItem } = useObjectMetadataItem({ objectNameSingular });
   const record = useAtomFamilyStateValue(recordStoreFamilyState, recordId) as
     | AnyRecord
@@ -164,16 +159,23 @@ export const GrowthOsRecordHero = ({
   if (objectNameSingular === 'company') {
     push(chips, domain(record.domainName));
     push(chips, place(record.address));
-    const arr = money(record.annualRevenue);
+    const arr = formatGrowthOsRecordMoney(record.annualRevenue);
     push(chips, arr ? `${arr}` : null, 'Revenue');
     push(chips, relationName(record.accountOwner), 'Owner', 'teal');
   }
 
   if (objectNameSingular === 'opportunity') {
-    const stageField = objectMetadataItem.fields.find((f) => f.name === 'stage');
+    const stageField = objectMetadataItem.fields.find(
+      (f) => f.name === 'stage',
+    );
     const stage = stageField?.options?.find((o) => o.value === record.stage);
-    push(chips, stage?.label ?? text(record.stage as string), undefined, 'teal');
-    push(chips, money(record.amount, false));
+    push(
+      chips,
+      stage?.label ?? text(record.stage as string),
+      undefined,
+      'teal',
+    );
+    push(chips, formatGrowthOsRecordMoney(record.amount, false));
     push(chips, date(record.closeDate), 'Close');
     push(chips, relationName(record.company));
     push(chips, relationName(record.owner), 'Owner');
@@ -188,7 +190,10 @@ export const GrowthOsRecordHero = ({
   }
 
   return (
-    <StyledHero className="growth-os-record-hero" data-testid="growth-os-record-hero">
+    <StyledHero
+      className="growth-os-record-hero"
+      data-testid="growth-os-record-hero"
+    >
       <StyledBody>
         <StyledEyebrow>{objectMetadataItem.labelSingular}</StyledEyebrow>
         <StyledTitle title={name ?? undefined}>
@@ -200,7 +205,10 @@ export const GrowthOsRecordHero = ({
         {chips.length > 0 && (
           <StyledChips>
             {chips.map((chip) => (
-              <StyledChip key={`${chip.label}-${chip.value}`} data-tone={chip.tone}>
+              <StyledChip
+                key={`${chip.label}-${chip.value}`}
+                data-tone={chip.tone}
+              >
                 {chip.label && <StyledChipLabel>{chip.label}</StyledChipLabel>}
                 {chip.value}
               </StyledChip>
