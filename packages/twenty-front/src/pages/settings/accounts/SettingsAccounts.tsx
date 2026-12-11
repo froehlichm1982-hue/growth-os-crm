@@ -24,13 +24,13 @@ export const SettingsAccounts = () => {
 
   return (
     <SettingsPageLayout
-      title={t`Account`}
+      title={t`Accounts`}
       links={[
         {
           children: t`User`,
           href: getSettingsPath(SettingsPath.ProfilePage),
         },
-        { children: t`Account` },
+        { children: t`Accounts` },
       ]}
     >
       <SettingsPageContainer>
