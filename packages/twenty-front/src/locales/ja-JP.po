@@ -7800,11 +7800,6 @@ msgstr "最も早い日付"
 msgid "Earn +{amount}"
 msgstr "+{amount} 獲得"
 
-#. js-lingui-id: +hvIFU
-#: src/modules/settings/accounts/components/SettingsAccountsBlocklistInput.tsx
-msgid "eddy@gmail.com, @apple.com"
-msgstr "eddy@gmail.com, @apple.com"
-
 #. js-lingui-id: ePK91l
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/navigation-menu-item/edit/side-panel/hooks/useNavigationMenuItemEditOrganizeActions.ts
@@ -13658,6 +13653,11 @@ msgstr "APIキーの名前"
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Name of your workspace"
 msgstr "ワークスペースの名前"
+
+#. js-lingui-id: +Bx6Mz
+#: src/modules/settings/accounts/components/SettingsAccountsBlocklistInput.tsx
+msgid "name@example.com, @company.com"
+msgstr ""
 
 #. js-lingui-id: JxC/pi
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx

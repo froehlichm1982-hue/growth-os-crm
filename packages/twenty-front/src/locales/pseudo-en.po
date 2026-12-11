@@ -7795,11 +7795,6 @@ msgstr ""
 msgid "Earn +{amount}"
 msgstr ""
 
-#. js-lingui-id: +hvIFU
-#: src/modules/settings/accounts/components/SettingsAccountsBlocklistInput.tsx
-msgid "eddy@gmail.com, @apple.com"
-msgstr ""
-
 #. js-lingui-id: ePK91l
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/navigation-menu-item/edit/side-panel/hooks/useNavigationMenuItemEditOrganizeActions.ts
@@ -13629,6 +13624,11 @@ msgstr ""
 #. js-lingui-id: J7w8lI
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Name of your workspace"
+msgstr ""
+
+#. js-lingui-id: +Bx6Mz
+#: src/modules/settings/accounts/components/SettingsAccountsBlocklistInput.tsx
+msgid "name@example.com, @company.com"
 msgstr ""
 
 #. js-lingui-id: JxC/pi

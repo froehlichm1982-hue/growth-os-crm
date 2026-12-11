@@ -7795,11 +7795,6 @@ msgstr "Earliest date"
 msgid "Earn +{amount}"
 msgstr "Earn +{amount}"
 
-#. js-lingui-id: +hvIFU
-#: src/modules/settings/accounts/components/SettingsAccountsBlocklistInput.tsx
-msgid "eddy@gmail.com, @apple.com"
-msgstr "eddy@gmail.com, @apple.com"
-
 #. js-lingui-id: ePK91l
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/navigation-menu-item/edit/side-panel/hooks/useNavigationMenuItemEditOrganizeActions.ts
@@ -13653,6 +13648,11 @@ msgstr "Name of your API key"
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Name of your workspace"
 msgstr "Name of your workspace"
+
+#. js-lingui-id: +Bx6Mz
+#: src/modules/settings/accounts/components/SettingsAccountsBlocklistInput.tsx
+msgid "name@example.com, @company.com"
+msgstr "name@example.com, @company.com"
 
 #. js-lingui-id: JxC/pi
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
