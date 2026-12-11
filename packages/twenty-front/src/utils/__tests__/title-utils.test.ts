@@ -33,16 +33,16 @@ describe('title-utils', () => {
       'Accounts - Settings',
     );
     expect(getPageTitleFromPath('/settings/accounts/calendars')).toBe(
-      'Accounts - Settings',
+      'Calendars - Settings',
     );
     expect(
       getPageTitleFromPath('/settings/accounts/calendars/:accountUuid'),
-    ).toBe('Accounts - Settings');
+    ).toBe('Calendars - Settings');
     expect(getPageTitleFromPath('/settings/accounts/emails')).toBe(
-      'Accounts - Settings',
+      'Emails - Settings',
     );
     expect(getPageTitleFromPath('/settings/accounts/emails/:accountUuid')).toBe(
-      'Accounts - Settings',
+      'Emails - Settings',
     );
     expect(getPageTitleFromPath('/settings/billing')).toBe(
       'Plan & Billing - Settings',
@@ -95,7 +95,10 @@ describe('Growth OS: German settings tab titles match the nav labels', () => {
 
   it.each([
     ['/settings/billing', 'Tarif & Abrechnung - Einstellungen'],
-    ['/settings/accounts/emails', 'Konten - Einstellungen'],
+    ['/settings/accounts', 'Konten - Einstellungen'],
+    ['/settings/accounts/emails', 'E-Mails - Einstellungen'],
+    ['/settings/accounts/calendars', 'Kalender - Einstellungen'],
+    ['/settings/profile', 'Profil - Einstellungen'],
     ['/settings/layout', 'Layout - Einstellungen'],
     ['/settings/applications', 'Apps - Einstellungen'],
     ['/settings/communications', 'Kommunikation - Einstellungen'],
@@ -103,5 +106,19 @@ describe('Growth OS: German settings tab titles match the nav labels', () => {
     ['/settings/mcp-apis', 'APIs & Webhooks - Einstellungen'],
   ])('%s -> %s', (path, title) => {
     expect(getPageTitleFromPath(path)).toBe(title);
+  });
+});
+
+// rc7 browser check: the tab title of every settings page listed here equals
+// "<nav label> - Settings", so tab and sidebar can't drift apart again.
+describe('Growth OS: settings tab titles repeat the nav label', () => {
+  it.each([
+    ['/settings/profile', 'Profile'],
+    ['/settings/accounts', 'Accounts'],
+    ['/settings/accounts/emails', 'Emails'],
+    ['/settings/accounts/calendars', 'Calendars'],
+    ['/settings/members', 'Members'],
+  ])('%s -> "%s - Settings"', (path, navLabel) => {
+    expect(getPageTitleFromPath(path)).toBe(`${navLabel} - Settings`);
   });
 });

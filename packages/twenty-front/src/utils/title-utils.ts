@@ -3,6 +3,10 @@ import { AppBasePath, AppPath, SettingsPath } from 'twenty-shared/types';
 import { GROWTH_OS_PRODUCT_NAME } from '~/growth-os/brand';
 
 enum SettingsPathPrefixes {
+  // Growth OS: the Emails/Calendars sub-pages come before Accounts so their
+  // tab title matches their own nav label, not the parent "Accounts".
+  AccountsEmails = `${AppBasePath.Settings}/${SettingsPath.AccountsEmails}`,
+  AccountsCalendars = `${AppBasePath.Settings}/${SettingsPath.AccountsCalendars}`,
   Accounts = `${AppBasePath.Settings}/${SettingsPath.Accounts}`,
   Billing = `${AppBasePath.Settings}/${SettingsPath.Billing}`,
   Experience = `${AppBasePath.Settings}/${SettingsPath.Experience}`,
@@ -49,6 +53,10 @@ export const getPageTitleFromPath = (
       return t`Create Profile`;
     case SettingsPathPrefixes.Experience:
       return t`Experience - Settings`;
+    case SettingsPathPrefixes.AccountsEmails:
+      return t`Emails - Settings`;
+    case SettingsPathPrefixes.AccountsCalendars:
+      return t`Calendars - Settings`;
     case SettingsPathPrefixes.Accounts:
       return t`Accounts - Settings`;
     case SettingsPathPrefixes.Billing:
