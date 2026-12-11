@@ -1396,16 +1396,16 @@ msgstr "Hinzufügen"
 msgid "Add \"{trimmedName}\" to options"
 msgstr "\"{trimmedName}\" zu den Optionen hinzufügen"
 
+#. js-lingui-id: JtHb1K
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add {objectLabelInSentence}"
+msgstr "{objectLabelInSentence} hinzufügen"
+
 #. js-lingui-id: AOKHWb
 #. placeholder {0}: objectMetadataItem.labelSingular
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 msgid "Add a {0}"
 msgstr "{0} hinzufügen"
-
-#. js-lingui-id: IcEa8w
-#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
-msgid "Add a {objectLabelInSentence}"
-msgstr "{objectLabelInSentence} hinzufügen"
 
 #. js-lingui-id: rUVyfz
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx

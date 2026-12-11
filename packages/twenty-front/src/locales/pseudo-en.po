@@ -1391,15 +1391,15 @@ msgstr ""
 msgid "Add \"{trimmedName}\" to options"
 msgstr ""
 
+#. js-lingui-id: JtHb1K
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add {objectLabelInSentence}"
+msgstr ""
+
 #. js-lingui-id: AOKHWb
 #. placeholder {0}: objectMetadataItem.labelSingular
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 msgid "Add a {0}"
-msgstr ""
-
-#. js-lingui-id: IcEa8w
-#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
-msgid "Add a {objectLabelInSentence}"
 msgstr ""
 
 #. js-lingui-id: rUVyfz
