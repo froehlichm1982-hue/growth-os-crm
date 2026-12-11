@@ -35,6 +35,7 @@ import {
 } from 'graphql';
 import isEmpty from 'lodash.isempty';
 import { getGenericOperationName, isDefined } from 'twenty-shared/utils';
+import { toGrowthOsLocale } from '~/growth-os/i18n/growthOsLocale';
 
 const logger = loggerLink(() => 'Growth OS CRM');
 
@@ -102,7 +103,10 @@ export class ApolloFactory implements ApolloManager {
       });
 
       const authLink = setContext(async (_, { headers }) => {
-        const locale = this.currentWorkspaceMember?.locale ?? i18n.locale;
+        // Growth OS: server messages in the same language as the UI (DE or EN).
+        const locale = toGrowthOsLocale(
+          this.currentWorkspaceMember?.locale ?? i18n.locale,
+        );
 
         return {
           sessionGeneration: getSessionGeneration(),

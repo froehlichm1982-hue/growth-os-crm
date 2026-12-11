@@ -12,6 +12,7 @@ import { useLingui } from '@lingui/react/macro';
 import { enUS } from 'date-fns/locale';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { isDefined } from 'twenty-shared/utils';
+import { GROWTH_OS_LOCALES } from '~/growth-os/i18n/growthOsLocale';
 import { useLocaleOptions } from '~/localization/hooks/useLocaleOptions';
 import { dateLocaleState } from '~/localization/states/dateLocaleState';
 import { themeCssVariables } from 'twenty-ui/theme-constants';
@@ -31,7 +32,10 @@ export const LocalePicker = () => {
     currentWorkspaceMemberState,
   );
   const { updateWorkspaceMemberSettings } = useUpdateWorkspaceMemberSettings();
-  const localeOptions = useLocaleOptions();
+  // Growth OS: the UI ships in German and English only.
+  const localeOptions = useLocaleOptions().filter((option) =>
+    (GROWTH_OS_LOCALES as string[]).includes(option.value),
+  );
 
   const { invalidateMetadataStore } = useInvalidateMetadataStore();
 

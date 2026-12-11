@@ -167,3 +167,10 @@
   -webkit-font-smoothing: inherit;
   text-rendering: inherit;
 }
+
+/* DE|EN switch in the auth footer (DS .gos-seg). Compact on mouse/trackpad; phones keep the DS 44px target. */
+.gos .growth-os-auth .growth-os-locale-switch { margin-left: 8px; }
+.gos .growth-os-auth .growth-os-locale-switch button { font-size: var(--gos-text-xs); padding: 0 10px; }
+@media (pointer: fine) {
+  .gos .growth-os-auth .growth-os-locale-switch button { height: 28px; min-height: 28px; min-width: 36px; }
+}

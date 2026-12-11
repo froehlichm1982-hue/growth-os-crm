@@ -1,43 +1,24 @@
-import { fromNavigator, fromStorage, fromUrl } from '@lingui/detect-locale';
-import { APP_LOCALES } from 'twenty-shared/translations';
-import { isDefined, isValidLocale, normalizeLocale } from 'twenty-shared/utils';
+import { fromUrl } from '@lingui/detect-locale';
 import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
+import {
+  getNavigatorLanguages,
+  readStoredGrowthOsLocale,
+  resolveGrowthOsInitialLocale,
+  storeGrowthOsLocale,
+} from '~/growth-os/i18n/growthOsLocale';
 
+// Growth OS: German for de* browsers, English otherwise; a ?locale= link or a
+// stored DE|EN choice overrides detection (see growthOsLocale.ts). Signed-in
+// users then switch to their stored workspace member locale.
 export const initialI18nActivate = () => {
-  const urlLocale = fromUrl('locale');
-  const storageLocale = fromStorage('locale');
-  const navigatorLocale = fromNavigator();
+  const { locale, source } = resolveGrowthOsInitialLocale({
+    urlLocale: fromUrl('locale'),
+    storedLocale: readStoredGrowthOsLocale(),
+    navigatorLanguages: getNavigatorLanguages(),
+  });
 
-  let locale: keyof typeof APP_LOCALES = APP_LOCALES.en;
-
-  const normalizedUrlLocale = isDefined(urlLocale)
-    ? normalizeLocale(urlLocale)
-    : null;
-  const normalizedStorageLocale = isDefined(storageLocale)
-    ? normalizeLocale(storageLocale)
-    : null;
-  const normalizedNavigatorLocale = isDefined(navigatorLocale)
-    ? normalizeLocale(navigatorLocale)
-    : null;
-
-  if (isDefined(normalizedUrlLocale) && isValidLocale(normalizedUrlLocale)) {
-    locale = normalizedUrlLocale;
-    try {
-      localStorage.setItem('locale', normalizedUrlLocale);
-    } catch (error) {
-      // oxlint-disable-next-line no-console
-      console.log('Failed to save locale to localStorage:', error);
-    }
-  } else if (
-    isDefined(normalizedStorageLocale) &&
-    isValidLocale(normalizedStorageLocale)
-  ) {
-    locale = normalizedStorageLocale;
-  } else if (
-    isDefined(normalizedNavigatorLocale) &&
-    isValidLocale(normalizedNavigatorLocale)
-  ) {
-    locale = normalizedNavigatorLocale;
+  if (source === 'url') {
+    storeGrowthOsLocale(locale);
   }
 
   dynamicActivate(locale);
