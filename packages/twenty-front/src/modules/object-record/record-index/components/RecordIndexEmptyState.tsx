@@ -11,6 +11,7 @@ import { hasAnySoftDeleteFilterOnViewComponentSelector } from '@/object-record/r
 import { RecordIndexEmptyStateDisplay } from '@/object-record/record-index/components/RecordIndexEmptyStateDisplay';
 import { getEmptyStateSubTitle } from '@/object-record/record-table/empty-state/utils/getEmptyStateSubTitle';
 import { getEmptyStateTitle } from '@/object-record/record-table/empty-state/utils/getEmptyStateTitle';
+import { getEmptyStateAddButtonLabel } from '@/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel';
 import { formatObjectLabelForSentence } from '@/object-record/record-table/empty-state/utils/formatObjectLabelForSentence';
 import { getRecordIndexEmptyStateVariant } from '@/object-record/record-index/utils/getRecordIndexEmptyStateVariant';
 import { useCreateNewIndexRecord } from '@/object-record/record-table/hooks/useCreateNewIndexRecord';
@@ -182,6 +183,10 @@ export const RecordIndexEmptyState = ({
   }
 
   if (emptyStateVariant === 'noRecord') {
+    const addButtonLabel = getEmptyStateAddButtonLabel(
+      objectMetadataItem.nameSingular,
+      objectLabelSingular,
+    );
     const isImportable =
       !objectMetadataItem.nameSingular.startsWith('workflow') &&
       objectMetadataItem.nameSingular !== 'dashboard';
@@ -203,9 +208,7 @@ export const RecordIndexEmptyState = ({
               )
         }
         buttonIcon={isImportable ? 'upload' : 'plus'}
-        buttonTitle={
-          isImportable ? t`Import CSV` : t`Add a ${objectLabelSingular}`
-        }
+        buttonTitle={isImportable ? t`Import CSV` : addButtonLabel}
         onButtonClick={
           canCreateRecords
             ? isImportable
@@ -216,7 +219,7 @@ export const RecordIndexEmptyState = ({
         secondary={
           canCreateRecords && isImportable && handleAddRecordClick
             ? {
-                label: t`Add a ${objectLabelSingular}`,
+                label: addButtonLabel,
                 onClick: handleAddRecordClick,
                 icon: 'plus',
                 testId: 'growth-os-empty-add',
