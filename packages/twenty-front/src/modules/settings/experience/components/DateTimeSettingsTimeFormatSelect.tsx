@@ -1,11 +1,11 @@
-import { formatInTimeZone } from 'date-fns-tz';
-
-import { DATE_TIME_SETTINGS_PREVIEW_DATE } from '@/localization/constants/DateTimeSettingsPreviewDate';
 import { TimeFormat } from '@/localization/constants/TimeFormat';
 import { detectTimeFormat } from '@/localization/utils/detection/detectTimeFormat';
 import { detectTimeZone } from '@/localization/utils/detection/detectTimeZone';
 import { Select } from '@/ui/input/components/Select';
+import { formatDateTimeSettingsPreview } from '@/localization/utils/formatDateTimeSettingsPreview';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
+import { dateLocaleState } from '~/localization/states/dateLocaleState';
 
 type DateTimeSettingsTimeFormatSelectProps = {
   value: TimeFormat;
@@ -19,29 +19,30 @@ export const DateTimeSettingsTimeFormatSelect = ({
   value,
 }: DateTimeSettingsTimeFormatSelectProps) => {
   const { t } = useLingui();
+  const { localeCatalog } = useAtomStateValue(dateLocaleState);
   const systemTimeZone = detectTimeZone();
 
   const usedTimeZone = timeZone === 'system' ? systemTimeZone : timeZone;
 
   const systemTimeFormat = TimeFormat[detectTimeFormat()];
 
-  const systemTimeFormatLabel = formatInTimeZone(
-    DATE_TIME_SETTINGS_PREVIEW_DATE,
-    usedTimeZone,
-    systemTimeFormat,
-  );
+  const systemTimeFormatLabel = formatDateTimeSettingsPreview({
+    format: systemTimeFormat,
+    timeZone: usedTimeZone,
+    localeCatalog,
+  });
 
-  const hour24Label = formatInTimeZone(
-    DATE_TIME_SETTINGS_PREVIEW_DATE,
-    usedTimeZone,
-    TimeFormat.HOUR_24,
-  );
+  const hour24Label = formatDateTimeSettingsPreview({
+    format: TimeFormat.HOUR_24,
+    timeZone: usedTimeZone,
+    localeCatalog,
+  });
 
-  const hour12Label = formatInTimeZone(
-    DATE_TIME_SETTINGS_PREVIEW_DATE,
-    usedTimeZone,
-    TimeFormat.HOUR_12,
-  );
+  const hour12Label = formatDateTimeSettingsPreview({
+    format: TimeFormat.HOUR_12,
+    timeZone: usedTimeZone,
+    localeCatalog,
+  });
 
   return (
     <Select

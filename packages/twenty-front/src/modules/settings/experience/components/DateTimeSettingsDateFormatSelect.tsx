@@ -1,11 +1,11 @@
-import { formatInTimeZone } from 'date-fns-tz';
-
 import { DateFormat } from '@/localization/constants/DateFormat';
-import { DATE_TIME_SETTINGS_PREVIEW_DATE } from '@/localization/constants/DateTimeSettingsPreviewDate';
 import { detectDateFormat } from '@/localization/utils/detection/detectDateFormat';
 import { detectTimeZone } from '@/localization/utils/detection/detectTimeZone';
 import { Select } from '@/ui/input/components/Select';
+import { formatDateTimeSettingsPreview } from '@/localization/utils/formatDateTimeSettingsPreview';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
+import { dateLocaleState } from '~/localization/states/dateLocaleState';
 
 type DateTimeSettingsDateFormatSelectProps = {
   value: DateFormat;
@@ -19,6 +19,7 @@ export const DateTimeSettingsDateFormatSelect = ({
   value,
 }: DateTimeSettingsDateFormatSelectProps) => {
   const { t } = useLingui();
+  const { localeCatalog } = useAtomStateValue(dateLocaleState);
 
   const systemTimeZone = detectTimeZone();
 
@@ -26,11 +27,11 @@ export const DateTimeSettingsDateFormatSelect = ({
 
   const systemDateFormat = DateFormat[detectDateFormat()];
 
-  const systemDateFormatLabel = formatInTimeZone(
-    DATE_TIME_SETTINGS_PREVIEW_DATE,
-    usedTimeZone,
-    systemDateFormat,
-  );
+  const systemDateFormatLabel = formatDateTimeSettingsPreview({
+    format: systemDateFormat,
+    timeZone: usedTimeZone,
+    localeCatalog,
+  });
 
   return (
     <Select
@@ -46,27 +47,27 @@ export const DateTimeSettingsDateFormatSelect = ({
       }}
       options={[
         {
-          label: formatInTimeZone(
-            DATE_TIME_SETTINGS_PREVIEW_DATE,
-            usedTimeZone,
-            DateFormat.MONTH_FIRST,
-          ),
+          label: formatDateTimeSettingsPreview({
+            format: DateFormat.MONTH_FIRST,
+            timeZone: usedTimeZone,
+            localeCatalog,
+          }),
           value: DateFormat.MONTH_FIRST,
         },
         {
-          label: formatInTimeZone(
-            DATE_TIME_SETTINGS_PREVIEW_DATE,
-            usedTimeZone,
-            DateFormat.DAY_FIRST,
-          ),
+          label: formatDateTimeSettingsPreview({
+            format: DateFormat.DAY_FIRST,
+            timeZone: usedTimeZone,
+            localeCatalog,
+          }),
           value: DateFormat.DAY_FIRST,
         },
         {
-          label: formatInTimeZone(
-            DATE_TIME_SETTINGS_PREVIEW_DATE,
-            usedTimeZone,
-            DateFormat.YEAR_FIRST,
-          ),
+          label: formatDateTimeSettingsPreview({
+            format: DateFormat.YEAR_FIRST,
+            timeZone: usedTimeZone,
+            localeCatalog,
+          }),
           value: DateFormat.YEAR_FIRST,
         },
       ]}
