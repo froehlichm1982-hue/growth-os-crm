@@ -1,8 +1,7 @@
 import { TimeFormat } from '@/localization/constants/TimeFormat';
-import { detectTimeFormat } from '@/localization/utils/detection/detectTimeFormat';
 import { detectTimeZone } from '@/localization/utils/detection/detectTimeZone';
 import { Select } from '@/ui/input/components/Select';
-import { formatDateTimeSettingsPreview } from '@/localization/utils/formatDateTimeSettingsPreview';
+import { formatTimeSettingsOptionPreview } from '@/localization/utils/formatDateTimeSettingsOptionPreview';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
 import { dateLocaleState } from '~/localization/states/dateLocaleState';
@@ -18,31 +17,23 @@ export const DateTimeSettingsTimeFormatSelect = ({
   timeZone,
   value,
 }: DateTimeSettingsTimeFormatSelectProps) => {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const { localeCatalog } = useAtomStateValue(dateLocaleState);
   const systemTimeZone = detectTimeZone();
 
   const usedTimeZone = timeZone === 'system' ? systemTimeZone : timeZone;
 
-  const systemTimeFormat = TimeFormat[detectTimeFormat()];
+  const preview = (timeFormat: TimeFormat) =>
+    formatTimeSettingsOptionPreview({
+      timeFormat,
+      timeZone: usedTimeZone,
+      locale: i18n.locale,
+      localeCatalog,
+    });
 
-  const systemTimeFormatLabel = formatDateTimeSettingsPreview({
-    format: systemTimeFormat,
-    timeZone: usedTimeZone,
-    localeCatalog,
-  });
-
-  const hour24Label = formatDateTimeSettingsPreview({
-    format: TimeFormat.HOUR_24,
-    timeZone: usedTimeZone,
-    localeCatalog,
-  });
-
-  const hour12Label = formatDateTimeSettingsPreview({
-    format: TimeFormat.HOUR_12,
-    timeZone: usedTimeZone,
-    localeCatalog,
-  });
+  const systemTimeFormatLabel = preview(TimeFormat.SYSTEM);
+  const hour24Label = preview(TimeFormat.HOUR_24);
+  const hour12Label = preview(TimeFormat.HOUR_12);
 
   return (
     <Select
