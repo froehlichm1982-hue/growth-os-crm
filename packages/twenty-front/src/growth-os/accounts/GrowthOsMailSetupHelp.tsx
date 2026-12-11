@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
 import { useFormContext } from 'react-hook-form';
 
 import { type ConnectionFormData } from '@/settings/accounts/hooks/useImapSmtpCaldavConnectionForm';
@@ -74,6 +75,7 @@ const toSecurity = (value: 'SSL_TLS' | 'STARTTLS') =>
 
 // Growth OS CRM: presets + app-password help next to the IMAP/SMTP/CalDAV form.
 export const GrowthOsMailSetupHelp = () => {
+  const { t, i18n } = useLingui();
   const { setValue } = useFormContext<ConnectionFormData>();
   const [activePreset, setActivePreset] = useState<GrowthOsMailPreset | null>(
     null,
@@ -83,14 +85,22 @@ export const GrowthOsMailSetupHelp = () => {
     setActivePreset(preset);
     setValue('IMAP.host', preset.imap.host, { shouldDirty: true });
     setValue('IMAP.port', preset.imap.port, { shouldDirty: true });
-    setValue('IMAP.connectionSecurity', toSecurity(preset.imap.connectionSecurity), {
-      shouldDirty: true,
-    });
+    setValue(
+      'IMAP.connectionSecurity',
+      toSecurity(preset.imap.connectionSecurity),
+      {
+        shouldDirty: true,
+      },
+    );
     setValue('SMTP.host', preset.smtp.host, { shouldDirty: true });
     setValue('SMTP.port', preset.smtp.port, { shouldDirty: true });
-    setValue('SMTP.connectionSecurity', toSecurity(preset.smtp.connectionSecurity), {
-      shouldDirty: true,
-    });
+    setValue(
+      'SMTP.connectionSecurity',
+      toSecurity(preset.smtp.connectionSecurity),
+      {
+        shouldDirty: true,
+      },
+    );
     setValue('CALDAV.host', preset.caldav?.host ?? '', { shouldDirty: true });
   };
 
@@ -98,8 +108,8 @@ export const GrowthOsMailSetupHelp = () => {
     <Section>
       <GrowthOsSyncPlanNotice />
       <H2Title
-        title="Your mail provider"
-        description="Pick a provider to fill in the servers, then enter your email address and an app password."
+        title={t`Your mail provider`}
+        description={t`Pick a provider to fill in the servers, then enter your email address and an app password.`}
       />
       <StyledPresets data-testid="growth-os-mail-presets">
         {GROWTH_OS_MAIL_PRESETS.map((preset) => (
@@ -114,41 +124,24 @@ export const GrowthOsMailSetupHelp = () => {
           </StyledPreset>
         ))}
       </StyledPresets>
-      {activePreset && <StyledNote>{activePreset.note}</StyledNote>}
+      {activePreset && <StyledNote>{i18n._(activePreset.note)}</StyledNote>}
       <StyledHelp data-testid="growth-os-app-password-help">
-        <summary>How do I create an app password?</summary>
+        <summary>{t`How do I create an app password?`}</summary>
         <h4>Google Workspace / Gmail</h4>
         <ol>
-          <li>Turn on 2-Step Verification for your Google account.</li>
-          <li>
-            Open myaccount.google.com/apppasswords and create a password named
-            “Growth OS CRM”.
-          </li>
-          <li>
-            Paste the 16-character password into the IMAP and SMTP password
-            fields below.
-          </li>
+          <li>{t`Turn on 2-Step Verification for your Google account.`}</li>
+          <li>{t`Open myaccount.google.com/apppasswords and create a password named “Growth OS CRM”.`}</li>
+          <li>{t`Paste the 16-character password into the IMAP and SMTP password fields below.`}</li>
         </ol>
         <h4>Microsoft 365</h4>
         <ol>
-          <li>
-            Open mysignins.microsoft.com/security-info → Add sign-in method →
-            App password (only shown if your admin allows it).
-          </li>
-          <li>Name it “Growth OS CRM” and paste it into both password fields.</li>
+          <li>{t`Open mysignins.microsoft.com/security-info → Add sign-in method → App password (only shown if your admin allows it).`}</li>
+          <li>{t`Name it “Growth OS CRM” and paste it into both password fields.`}</li>
         </ol>
-        <h4>Good to know</h4>
+        <h4>{t`Good to know`}</h4>
         <ol>
-          <li>
-            Some companies turn off IMAP or app passwords. Your admin can turn
-            them on, or you can log mail with the BCC inbox instead.
-          </li>
-          <li>
-            Google and Microsoft sign-in (no app password) will follow later.
-          </li>
-          <li>
-            Passwords are encrypted at rest and only used to sync this mailbox.
-          </li>
+          <li>{t`Some companies turn off IMAP or app passwords. Your admin can turn them on, or you can log mail with the BCC inbox instead.`}</li>
+          <li>{t`Passwords are encrypted at rest and only used to sync this mailbox.`}</li>
         </ol>
       </StyledHelp>
     </Section>

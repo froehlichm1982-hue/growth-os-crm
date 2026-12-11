@@ -1,6 +1,7 @@
 import { gql } from '@apollo/client';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { styled } from '@linaria/react';
+import { t } from '@lingui/core/macro';
 
 import { useSnackBar } from '@/ui/feedback/snack-bar-manager/hooks/useSnackBar';
 import { IconCopy, IconMail } from 'twenty-ui/icon';
@@ -94,12 +95,12 @@ export const GrowthOsBccInboxSection = () => {
   const handleCreate = async () => {
     try {
       await enableInbox();
-      enqueueSuccessSnackBar({ message: 'Your BCC address is ready.' });
+      enqueueSuccessSnackBar({ message: t`Your BCC address is ready.` });
     } catch (error) {
       enqueueErrorSnackBar({
         message: getGrowthOsErrorMessage(
           error,
-          'Could not create the BCC address. Please try again.',
+          t`Could not create the BCC address. Please try again.`,
         ),
       });
     }
@@ -108,14 +109,14 @@ export const GrowthOsBccInboxSection = () => {
   const handleCopy = async () => {
     if (!inbox?.address) return;
     await navigator.clipboard?.writeText(inbox.address);
-    enqueueSuccessSnackBar({ message: 'Address copied.' });
+    enqueueSuccessSnackBar({ message: t`Address copied.` });
   };
 
   return (
     <Section>
       <H2Title
-        title="BCC inbox"
-        description="Log emails without connecting a mailbox. One address for the whole workspace."
+        title={t`BCC inbox`}
+        description={t`Log emails without connecting a mailbox. One address for the whole workspace.`}
       />
       {inbox && !inbox.isAvailable && <GrowthOsSyncPlanNotice />}
       <StyledCard data-testid="growth-os-bcc-inbox">
@@ -127,39 +128,34 @@ export const GrowthOsBccInboxSection = () => {
               </StyledAddress>
               <Button
                 Icon={IconCopy}
-                title="Copy"
+                title={t`Copy`}
                 size="small"
                 variant="secondary"
                 onClick={handleCopy}
               />
             </StyledAddressRow>
             <StyledText>
-              BCC this address to log the thread in the CRM. You can also
-              forward a thread to it. Each email lands on the timeline of the
-              people and companies it mentions, matched by email address and
-              domain. New contacts are created for unknown senders.
+              {t`BCC this address to log the thread in the CRM. You can also forward a thread to it. Each email lands on the timeline of the people and companies it mentions, matched by email address and domain. New contacts are created for unknown senders.`}
             </StyledText>
             {!inbox.isAvailable && (
               <StyledText>
-                Mail sent to this address is not logged while sync is paused.
+                {t`Mail sent to this address is not logged while sync is paused.`}
               </StyledText>
             )}
           </>
         ) : !inbox?.isConfigured ? (
           <StyledText>
-            The BCC inbox is not set up on this server yet. Please contact
-            support@scalepoint-ventures.com.
+            {t`The BCC inbox is not set up on this server yet. Please contact support@scalepoint-ventures.com.`}
           </StyledText>
         ) : (
           <>
             <StyledText>
-              Get a private address for this workspace. BCC it on any email to
-              log the thread in the CRM.
+              {t`Get a private address for this workspace. BCC it on any email to log the thread in the CRM.`}
             </StyledText>
             <div>
               <Button
                 Icon={IconMail}
-                title={enabling ? 'Creating…' : 'Create BCC address'}
+                title={enabling ? t`Creating…` : t`Create BCC address`}
                 variant="primary"
                 accent="blue"
                 size="small"
