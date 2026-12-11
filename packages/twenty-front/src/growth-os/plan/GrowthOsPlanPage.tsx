@@ -16,6 +16,7 @@ import {
 } from '~/growth-os/plan/growthOsPlanCopy';
 import { GrowthOsCancelPlanModal } from '~/growth-os/plan/GrowthOsCancelPlanModal';
 import { GrowthOsSeatsStepper } from '~/growth-os/plan/GrowthOsSeatsStepper';
+import { formatGrowthOsEur } from '~/growth-os/plan/formatGrowthOsEur';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 
@@ -102,8 +103,8 @@ const StyledMeter = styled.div`
   strong {
     color: ${themeCssVariables.font.color.primary};
     display: block;
-    font-variant-numeric: tabular-nums;
     font-size: ${themeCssVariables.font.size.lg};
+    font-variant-numeric: tabular-nums;
     font-weight: ${themeCssVariables.font.weight.semiBold};
   }
 `;
@@ -205,11 +206,11 @@ const StyledPrice = styled.div`
 
 const StyledList = styled.ul`
   color: ${themeCssVariables.font.color.secondary};
+  flex: 1;
   font-size: ${themeCssVariables.font.size.md};
   line-height: 1.6;
   margin: 0;
   padding-left: 18px;
-  flex: 1;
 `;
 
 const StyledFine = styled.p`
@@ -528,6 +529,9 @@ export const GrowthOsPlanPage = () => {
                 interval === 'year'
                   ? entry.priceYearlyEur / 12
                   : entry.priceMonthlyEur;
+              const yearlyPrice = formatGrowthOsEur(entry.priceYearlyEur, {
+                dropZeroCents: true,
+              });
 
               return (
                 <StyledPlanCard
@@ -545,12 +549,12 @@ export const GrowthOsPlanPage = () => {
                     )}
                   />
                   <StyledPrice>
-                    €{Number.isInteger(monthly) ? monthly : monthly.toFixed(2)}
+                    {formatGrowthOsEur(monthly, { dropZeroCents: true })}
                     <span>
                       {' '}
                       {t`/ user / month`}
                       {interval === 'year'
-                        ? ` · ${t`€${entry.priceYearlyEur} billed yearly`}`
+                        ? ` · ${t`${yearlyPrice} billed yearly`}`
                         : ''}
                     </span>
                   </StyledPrice>

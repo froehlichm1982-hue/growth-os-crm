@@ -5,6 +5,7 @@ import { GROWTH_OS_PRICING } from 'twenty-shared/i18n';
 import { Button } from 'twenty-ui/input';
 import { themeCssVariables } from 'twenty-ui/theme-constants';
 import { createGosIcon } from '~/growth-os/icons/createGosIcon';
+import { formatGrowthOsEur } from '~/growth-os/plan/formatGrowthOsEur';
 import { type GrowthOsPlanData } from '~/growth-os/plan/growthOsPlanGraphql';
 
 // DS v2 billing: seats stepper (min = users in the workspace) with a live net
@@ -121,14 +122,7 @@ export const GrowthOsSeatsStepper = ({
     plan.interval === 'year' && entry
       ? entry.priceYearlyEur / 12
       : (entry?.priceMonthlyEur ?? 0);
-  const money = new Intl.NumberFormat(
-    document.documentElement.lang || undefined,
-    {
-      style: 'currency',
-      currency: 'EUR',
-    },
-  );
-  const total = money.format(seats * unit);
+  const total = formatGrowthOsEur(seats * unit);
   const usedSeats = plan.seatsUsed;
 
   return (
