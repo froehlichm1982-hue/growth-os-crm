@@ -2,6 +2,11 @@ import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient
 import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react';
+import {
+  formatGrowthOsKpiEur,
+  getGrowthOsPipelineKpiTexts,
+} from '~/growth-os/pipeline/growthOsPipelineKpiText';
 
 // Growth OS CRM: slim KPI strip above the opportunities views (table and board).
 // Reads server-side aggregates only; amounts are summed as stored (EUR demo data).
@@ -18,7 +23,9 @@ const OPEN_PIPELINE = gql`
 const WON_SINCE = gql`
   query GrowthOsWonSince($since: DateTime!) {
     opportunities(
-      filter: { and: [{ stage: { eq: CUSTOMER } }, { closeDate: { gte: $since } }] }
+      filter: {
+        and: [{ stage: { eq: CUSTOMER } }, { closeDate: { gte: $since } }]
+      }
     ) {
       totalCount
       sumAmountAmountMicros
@@ -52,8 +59,8 @@ const StyledTile = styled.div`
   gap: 4px;
   min-width: 0;
   overflow: hidden;
+  padding: 14px 16px;
   position: relative;
-  transition: box-shadow var(--dur-2) var(--ease-out);
 
   /* DS v2: CRM KPI edge (module tile gradient, 3px). */
   &::before {
@@ -67,7 +74,7 @@ const StyledTile = styled.div`
   &:hover {
     box-shadow: var(--sh-sm);
   }
-  padding: 14px 16px;
+  transition: box-shadow var(--dur-2) var(--ease-out);
 `;
 
 const StyledLabel = styled.span`
@@ -80,9 +87,9 @@ const StyledValue = styled.span`
   color: var(--c-ink);
   font-family: var(--font-ui);
   font-size: var(--gos-text-3xl);
+  font-variant-numeric: lining-nums tabular-nums;
   font-weight: var(--gos-kpi-weight);
   letter-spacing: var(--gos-kpi-tracking);
-  font-variant-numeric: lining-nums tabular-nums;
   line-height: var(--gos-kpi-leading);
 `;
 
@@ -96,14 +103,6 @@ const StyledHint = styled.span`
   }
 `;
 
-const formatEur = (micros: number | null | undefined) =>
-  new Intl.NumberFormat('en-GB', {
-    style: 'currency',
-    currency: 'EUR',
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format((micros ?? 0) / 1_000_000);
-
 const startOfMonthIso = () => {
   const now = new Date();
 
@@ -111,6 +110,8 @@ const startOfMonthIso = () => {
 };
 
 export const GrowthOsPipelineKpis = () => {
+  // Re-render on language change; texts and formats follow i18n.locale.
+  const { i18n } = useLingui();
   const client = useApolloCoreClient();
   const open = useQuery<Aggregate>(OPEN_PIPELINE, {
     client,
@@ -131,35 +132,34 @@ export const GrowthOsPipelineKpis = () => {
     return null;
   }
 
-  const monthName = new Intl.DateTimeFormat('en-GB', { month: 'long' }).format(
-    new Date(),
-  );
+  const locale = i18n.locale;
+  const formatEur = (micros: number | null | undefined) =>
+    formatGrowthOsKpiEur(micros, locale);
+  const texts = getGrowthOsPipelineKpiTexts({ date: new Date(), wonCount });
 
   return (
     <StyledStrip data-testid="growth-os-pipeline-kpis">
       <StyledTile>
-        <StyledLabel>Open pipeline</StyledLabel>
+        <StyledLabel>{texts.openPipeline}</StyledLabel>
         <StyledValue>{formatEur(openSum)}</StyledValue>
-        <StyledHint>across all open stages</StyledHint>
+        <StyledHint>{texts.openPipelineHint}</StyledHint>
       </StyledTile>
       <StyledTile>
-        <StyledLabel>Open deals</StyledLabel>
+        <StyledLabel>{texts.openDeals}</StyledLabel>
         <StyledValue>{openCount}</StyledValue>
-        <StyledHint>owned by your team</StyledHint>
+        <StyledHint>{texts.openDealsHint}</StyledHint>
       </StyledTile>
       <StyledTile>
-        <StyledLabel>Won in {monthName}</StyledLabel>
+        <StyledLabel>{texts.wonInMonth}</StyledLabel>
         <StyledValue>{formatEur(wonSum)}</StyledValue>
-        <StyledHint data-tone="success">
-          {wonCount} {wonCount === 1 ? 'deal' : 'deals'} closed
-        </StyledHint>
+        <StyledHint data-tone="success">{texts.wonHint}</StyledHint>
       </StyledTile>
       <StyledTile>
-        <StyledLabel>Avg. deal size</StyledLabel>
+        <StyledLabel>{texts.avgDealSize}</StyledLabel>
         <StyledValue>
           {formatEur(openCount > 0 ? openSum / openCount : 0)}
         </StyledValue>
-        <StyledHint>open deals</StyledHint>
+        <StyledHint>{texts.avgDealSizeHint}</StyledHint>
       </StyledTile>
     </StyledStrip>
   );
