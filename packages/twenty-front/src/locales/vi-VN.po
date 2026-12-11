@@ -891,6 +891,11 @@ msgstr "{workflowRunIteratorSubStepIterationsCount, plural, other {# mục}}"
 msgid "{workspaceMemberName} will be unassigned from the following role:"
 msgstr "{workspaceMemberName} sẽ không còn được phân công vào vai trò sau:"
 
+#. js-lingui-id: G4rbyI
+#: src/growth-os/plan/GrowthOsPlanPage.tsx
+msgid "{yearlyPrice} billed yearly"
+msgstr ""
+
 #. js-lingui-id: EkpgDD
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 msgid "/ user / month"
@@ -955,12 +960,6 @@ msgstr ""
 #. placeholder {0}: formatNumber(tier.model.costPerTask, { decimals: 2 })
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 msgid "${0} / task"
-msgstr ""
-
-#. js-lingui-id: rnhCuC
-#. placeholder {0}: entry.priceYearlyEur
-#: src/growth-os/plan/GrowthOsPlanPage.tsx
-msgid "€{0} billed yearly"
 msgstr ""
 
 #. js-lingui-id: Cx0xl3
@@ -1241,8 +1240,6 @@ msgstr "Truy cập dữ liệu không gian làm việc của bạn từ ứng d�
 #. js-lingui-id: AeXO77
 #: src/modules/settings/accounts/components/SettingsConnectedAccountsTableHeader.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
-#: src/pages/settings/accounts/SettingsAccounts.tsx
-#: src/pages/settings/accounts/SettingsAccounts.tsx
 #: src/pages/settings/accounts/SettingsAccountsConfigurationStepCalendar.tsx
 #: src/pages/settings/accounts/SettingsAccountsConfigurationStepEmail.tsx
 msgid "Account"
@@ -1262,6 +1259,8 @@ msgstr "Xóa Tài khoản"
 #: src/modules/settings/accounts/components/SettingsAccountsEditImapSmtpCaldavConnection.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsNewImapSmtpCaldavConnection.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/pages/settings/accounts/SettingsAccounts.tsx
+#: src/pages/settings/accounts/SettingsAccounts.tsx
 #: src/pages/settings/accounts/SettingsAccountsCalendars.tsx
 #: src/pages/settings/accounts/SettingsAccountsEmails.tsx
 #: src/pages/settings/accounts/SettingsNewAccount.tsx
@@ -1403,16 +1402,25 @@ msgstr "Thêm \"{trimmedName}\" vào các tùy chọn"
 msgid "Add a {0}"
 msgstr ""
 
-#. js-lingui-id: 9CHcSG
-#: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
-#: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
-msgid "Add a {objectLabelSingular}"
-msgstr "Thêm {objectLabelSingular}"
+#. js-lingui-id: IcEa8w
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a {objectLabelInSentence}"
+msgstr ""
 
 #. js-lingui-id: rUVyfz
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 msgid "Add a card below to update your billing details and retry your payment."
 msgstr "Thêm thẻ bên dưới để cập nhật thông tin thanh toán và thử lại thanh toán của bạn."
+
+#. js-lingui-id: rW+rc2
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a company"
+msgstr ""
+
+#. js-lingui-id: QXR39Z
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a dashboard"
+msgstr ""
 
 #. js-lingui-id: 7W8nJr
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
@@ -1438,6 +1446,7 @@ msgstr "Thêm một công ty mới mà chúng tôi đang liên hệ (ví dụ: t
 
 #. js-lingui-id: 5xxrhm
 #: src/modules/ai/components/suggested-prompts/contextual-suggested-prompts.ts
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
 msgid "Add a note"
 msgstr "Thêm ghi chú"
 
@@ -1445,6 +1454,11 @@ msgstr "Thêm ghi chú"
 #: src/modules/ai/components/suggested-prompts/contextual-suggested-prompts.ts
 msgid "Add a note to this record: "
 msgstr "Thêm ghi chú vào bản ghi này: "
+
+#. js-lingui-id: zvKydJ
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a person"
+msgstr ""
 
 #. js-lingui-id: Ad+JsP
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
@@ -1477,6 +1491,11 @@ msgstr "Thêm bước"
 msgid "Add a step to this workflow that "
 msgstr "Thêm một bước vào quy trình công việc này để "
 
+#. js-lingui-id: MXvRL0
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a task"
+msgstr ""
+
 #. js-lingui-id: KKfos4
 #: src/modules/workflow/workflow-diagram/workflow-nodes/components/WorkflowDiagramEmptyTriggerEditable.tsx
 #: src/modules/workflow/workflow-diagram/workflow-nodes/components/WorkflowDiagramEmptyTriggerReadonly.tsx
@@ -1488,6 +1507,11 @@ msgstr "Thêm một Trình kích hoạt"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 msgid "Add a video conferencing link"
 msgstr "Thêm liên kết họp video"
+
+#. js-lingui-id: dCmMsr
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a workflow"
+msgstr ""
 
 #. js-lingui-id: MPPZ54
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -1517,6 +1541,11 @@ msgstr "Trước tiên, hãy thêm email cho người này."
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "Add an event title"
 msgstr "Thêm tiêu đề sự kiện"
+
+#. js-lingui-id: BkekbE
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add an opportunity"
+msgstr ""
 
 #. js-lingui-id: HD0x5p
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsApprovedAccessDomainsListCard.tsx

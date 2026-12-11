@@ -891,6 +891,11 @@ msgstr "{workflowRunIteratorSubStepIterationsCount, plural, one {# Artikel} othe
 msgid "{workspaceMemberName} will be unassigned from the following role:"
 msgstr "{workspaceMemberName} wird von folgender Rolle abgezogen:"
 
+#. js-lingui-id: G4rbyI
+#: src/growth-os/plan/GrowthOsPlanPage.tsx
+msgid "{yearlyPrice} billed yearly"
+msgstr "{yearlyPrice} jährlich abgerechnet"
+
 #. js-lingui-id: EkpgDD
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 msgid "/ user / month"
@@ -956,12 +961,6 @@ msgstr "${0} / 1 Mio. Tokens"
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 msgid "${0} / task"
 msgstr "${0} / Aufgabe"
-
-#. js-lingui-id: rnhCuC
-#. placeholder {0}: entry.priceYearlyEur
-#: src/growth-os/plan/GrowthOsPlanPage.tsx
-msgid "€{0} billed yearly"
-msgstr "{0} € jährlich abgerechnet"
 
 #. js-lingui-id: Cx0xl3
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
@@ -1241,8 +1240,6 @@ msgstr "Greife auf deine Arbeitsbereichsdaten von deinem bevorzugten MCP-Client 
 #. js-lingui-id: AeXO77
 #: src/modules/settings/accounts/components/SettingsConnectedAccountsTableHeader.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
-#: src/pages/settings/accounts/SettingsAccounts.tsx
-#: src/pages/settings/accounts/SettingsAccounts.tsx
 #: src/pages/settings/accounts/SettingsAccountsConfigurationStepCalendar.tsx
 #: src/pages/settings/accounts/SettingsAccountsConfigurationStepEmail.tsx
 msgid "Account"
@@ -1262,6 +1259,8 @@ msgstr "Kontolöschung"
 #: src/modules/settings/accounts/components/SettingsAccountsEditImapSmtpCaldavConnection.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsNewImapSmtpCaldavConnection.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/pages/settings/accounts/SettingsAccounts.tsx
+#: src/pages/settings/accounts/SettingsAccounts.tsx
 #: src/pages/settings/accounts/SettingsAccountsCalendars.tsx
 #: src/pages/settings/accounts/SettingsAccountsEmails.tsx
 #: src/pages/settings/accounts/SettingsNewAccount.tsx
@@ -1403,16 +1402,25 @@ msgstr "\"{trimmedName}\" zu den Optionen hinzufügen"
 msgid "Add a {0}"
 msgstr "{0} hinzufügen"
 
-#. js-lingui-id: 9CHcSG
-#: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
-#: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
-msgid "Add a {objectLabelSingular}"
-msgstr "{objectLabelSingular} hinzufügen"
+#. js-lingui-id: IcEa8w
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a {objectLabelInSentence}"
+msgstr "{objectLabelInSentence} hinzufügen"
 
 #. js-lingui-id: rUVyfz
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 msgid "Add a card below to update your billing details and retry your payment."
 msgstr "Füge unten eine Karte hinzu, um deine Rechnungsdaten zu aktualisieren und deine Zahlung erneut zu versuchen."
+
+#. js-lingui-id: rW+rc2
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a company"
+msgstr "Unternehmen hinzufügen"
+
+#. js-lingui-id: QXR39Z
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a dashboard"
+msgstr "Dashboard hinzufügen"
 
 #. js-lingui-id: 7W8nJr
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
@@ -1438,6 +1446,7 @@ msgstr "Ein neues Unternehmen hinzufügen, mit dem wir in Kontakt stehen (z. B. 
 
 #. js-lingui-id: 5xxrhm
 #: src/modules/ai/components/suggested-prompts/contextual-suggested-prompts.ts
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
 msgid "Add a note"
 msgstr "Notiz hinzufügen"
 
@@ -1445,6 +1454,11 @@ msgstr "Notiz hinzufügen"
 #: src/modules/ai/components/suggested-prompts/contextual-suggested-prompts.ts
 msgid "Add a note to this record: "
 msgstr "Eine Notiz zu diesem Datensatz hinzufügen: "
+
+#. js-lingui-id: zvKydJ
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a person"
+msgstr "Person hinzufügen"
 
 #. js-lingui-id: Ad+JsP
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
@@ -1477,6 +1491,11 @@ msgstr "Schritt hinzufügen"
 msgid "Add a step to this workflow that "
 msgstr "Füge diesem Workflow einen Schritt hinzu, der "
 
+#. js-lingui-id: MXvRL0
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a task"
+msgstr "Aufgabe hinzufügen"
+
 #. js-lingui-id: KKfos4
 #: src/modules/workflow/workflow-diagram/workflow-nodes/components/WorkflowDiagramEmptyTriggerEditable.tsx
 #: src/modules/workflow/workflow-diagram/workflow-nodes/components/WorkflowDiagramEmptyTriggerReadonly.tsx
@@ -1488,6 +1507,11 @@ msgstr "Einen Auslöser hinzufügen"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 msgid "Add a video conferencing link"
 msgstr "Videokonferenz-Link hinzufügen"
+
+#. js-lingui-id: dCmMsr
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add a workflow"
+msgstr "Workflow hinzufügen"
 
 #. js-lingui-id: MPPZ54
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -1517,6 +1541,11 @@ msgstr "Füge dieser Person zuerst eine E-Mail-Adresse hinzu."
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "Add an event title"
 msgstr "Ereignistitel hinzufügen"
+
+#. js-lingui-id: BkekbE
+#: src/modules/object-record/record-table/empty-state/utils/getEmptyStateAddButtonLabel.ts
+msgid "Add an opportunity"
+msgstr "Verkaufschance hinzufügen"
 
 #. js-lingui-id: HD0x5p
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsApprovedAccessDomainsListCard.tsx
