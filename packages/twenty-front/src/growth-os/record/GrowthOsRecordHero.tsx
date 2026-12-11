@@ -5,6 +5,10 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react';
 import { formatGrowthOsRecordMoney } from '~/growth-os/record/formatGrowthOsRecordMoney';
+import {
+  formatGrowthOsRecordHeroDate,
+  getGrowthOsRecordHeroChipLabels,
+} from '~/growth-os/record/growthOsRecordHeroText';
 import { isDefined } from 'twenty-shared/utils';
 
 // Growth OS CRM: hero header on company, person and opportunity record pages:
@@ -113,15 +117,6 @@ const place = (value: unknown): string | null => {
   return text([v.addressCity, v.addressCountry].filter(Boolean).join(', '));
 };
 
-const date = (value: unknown): string | null =>
-  typeof value === 'string' && value !== ''
-    ? new Intl.DateTimeFormat('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      }).format(new Date(value))
-    : null;
-
 const push = (
   chips: Chip[],
   value: string | null,
@@ -155,13 +150,14 @@ export const GrowthOsRecordHero = ({
       ? fullName(record.name)
       : text(record.name as string);
   const chips: Chip[] = [];
+  const labels = getGrowthOsRecordHeroChipLabels();
 
   if (objectNameSingular === 'company') {
     push(chips, domain(record.domainName));
     push(chips, place(record.address));
     const arr = formatGrowthOsRecordMoney(record.annualRevenue);
-    push(chips, arr ? `${arr}` : null, 'Revenue');
-    push(chips, relationName(record.accountOwner), 'Owner', 'teal');
+    push(chips, arr ? `${arr}` : null, labels.revenue);
+    push(chips, relationName(record.accountOwner), labels.owner, 'teal');
   }
 
   if (objectNameSingular === 'opportunity') {
@@ -176,9 +172,9 @@ export const GrowthOsRecordHero = ({
       'teal',
     );
     push(chips, formatGrowthOsRecordMoney(record.amount, false));
-    push(chips, date(record.closeDate), 'Close');
+    push(chips, formatGrowthOsRecordHeroDate(record.closeDate), labels.close);
     push(chips, relationName(record.company));
-    push(chips, relationName(record.owner), 'Owner');
+    push(chips, relationName(record.owner), labels.owner);
   }
 
   if (objectNameSingular === 'person') {
