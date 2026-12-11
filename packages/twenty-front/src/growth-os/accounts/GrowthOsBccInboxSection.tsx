@@ -145,7 +145,7 @@ export const GrowthOsBccInboxSection = () => {
           </>
         ) : !inbox?.isConfigured ? (
           <StyledText>
-            {t`The BCC inbox is not set up on this server yet. Please contact support@scalepoint-ventures.com.`}
+            {t`The BCC inbox is not enabled for your workspace. For questions, contact support@scalepoint-ventures.com.`}
           </StyledText>
         ) : (
           <>

@@ -21,6 +21,8 @@ jest.mock('@/ui/feedback/snack-bar-manager/hooks/useSnackBar', () => ({
   }),
 }));
 
+let mockIsConfigured = true;
+
 jest.mock('@apollo/client/react', () => ({
   useQuery: () => ({
     loading: false,
@@ -28,7 +30,7 @@ jest.mock('@apollo/client/react', () => ({
       growthOsBccInbox: {
         address: null,
         isAvailable: true,
-        isConfigured: true,
+        isConfigured: mockIsConfigured,
       },
     },
   }),
@@ -75,6 +77,34 @@ describe('Growth OS accounts texts', () => {
 
     expect(screen.getByText('BCC inbox')).toBeInTheDocument();
     expect(screen.getByText('Create BCC address')).toBeInTheDocument();
+  });
+
+  // rc12: the inbox stays off at launch; the notice promises nothing.
+  describe('when the inbox is not enabled on the server', () => {
+    beforeAll(() => {
+      mockIsConfigured = false;
+    });
+    afterAll(() => {
+      mockIsConfigured = true;
+    });
+
+    it.each([
+      [
+        'en',
+        'The BCC inbox is not enabled for your workspace. For questions, contact support@scalepoint-ventures.com.',
+      ],
+      [
+        'de-DE',
+        'Das BCC-Postfach ist für deinen Workspace nicht aktiviert. Bei Fragen wende dich an support@scalepoint-ventures.com.',
+      ],
+    ])('%s: neutral notice without "yet"', (locale, notice) => {
+      const { container } = renderInLocale(locale, <GrowthOsBccInboxSection />);
+
+      expect(screen.getByText(notice)).toBeInTheDocument();
+      expect(container.textContent).not.toMatch(
+        /\byet\b|noch nicht|later|später|coming soon/i,
+      );
+    });
   });
 
   it('shows the mail setup help in German', () => {

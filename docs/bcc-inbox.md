@@ -42,8 +42,8 @@ Enterprise stub. **We use neither.** Growth OS ships a small AGPL alternative:
 | `webhook` (default) | `POST /webhooks/growth-os-inbound` | `INBOUND_EMAIL_DOMAIN`, `GROWTH_OS_INBOUND_WEBHOOK_SECRET` |
 | `resend` | upstream Resend Inbound `/webhooks/messaging/resend` | `INBOUND_EMAIL_DOMAIN`, `RESEND_API_KEY`, Resend webhook secret |
 
-If the provider is not configured, Settings → Accounts shows "not set up on this
-server" instead of the create button.
+If the provider is not configured, Settings → Accounts shows "The BCC inbox is not
+enabled for your workspace" instead of the create button.
 
 ### Webhook contract
 
