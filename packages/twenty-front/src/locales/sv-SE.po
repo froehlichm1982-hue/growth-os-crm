@@ -1989,6 +1989,11 @@ msgstr "Adress 1"
 msgid "Address 2"
 msgstr "Adress 2"
 
+#. js-lingui-id: mlelCj
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
+msgid "Address copied."
+msgstr ""
+
 #. js-lingui-id: 7wCciB
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
 msgid "Addresses your workspace uses to send and receive email from shared inboxes"
@@ -3549,6 +3554,16 @@ msgstr "Bcc"
 msgid "BCC"
 msgstr "BCC"
 
+#. js-lingui-id: 2hRitk
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
+msgid "BCC inbox"
+msgstr ""
+
+#. js-lingui-id: Zx19Oy
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
+msgid "BCC this address to log the thread in the CRM. You can also forward a thread to it. Each email lands on the timeline of the people and companies it mentions, matched by email address and domain. New contacts are created for unknown senders."
+msgstr ""
+
 #. js-lingui-id: IQUZ9h
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "Because this workflow is not using a manual trigger, the form will not open on top of the interface. To fill it, open the corresponding workflow run and complete the form there."
@@ -4658,6 +4673,12 @@ msgstr "Urklipp kräver en säker anslutning (HTTPS). Öppna den här appen via 
 msgid "Close"
 msgstr "Stäng"
 
+#. js-lingui-id: x2Z45P
+#: src/growth-os/record/growthOsRecordHeroText.ts
+msgctxt "record hero chip: close date"
+msgid "Close"
+msgstr ""
+
 #. js-lingui-id: uYADQM
 #: src/modules/information-banner/components/InformationBanner.tsx
 #: src/modules/information-banner/components/InformationBanner.tsx
@@ -5432,6 +5453,7 @@ msgid "Copied to clipboard"
 msgstr "Kopierad till urklipp"
 
 #. js-lingui-id: he3ygx
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
 #: src/growth-os/states/GrowthOsStates.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 #: src/modules/settings/developers/components/ApiKeyInput.tsx
@@ -5600,6 +5622,11 @@ msgstr "Det gick inte att ta ägarskap över den här applikationen."
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "Could not complete the claim. Please try again."
 msgstr "Det gick inte att slutföra anspråket. Försök igen."
+
+#. js-lingui-id: IhUkRp
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
+msgid "Could not create the BCC address. Please try again."
+msgstr ""
 
 #. js-lingui-id: VVRHmR
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
@@ -5870,6 +5897,11 @@ msgstr ""
 msgid "Create an all-day event"
 msgstr "Skapa en heldagshändelse"
 
+#. js-lingui-id: VMUhAx
+#: src/growth-os/accounts/growthOsMailPresets.ts
+msgid "Create an app password under Settings → Security if two-factor sign-in is on."
+msgstr ""
+
 #. js-lingui-id: /WlFSf
 #: src/pages/settings/applications/tabs/SettingsApplicationsDeveloperTab.tsx
 msgid "Create an application"
@@ -5884,6 +5916,11 @@ msgstr "Skapa och konfigurera AI-agenter"
 #: src/pages/settings/api-webhooks/SettingsApiWebhooks.tsx
 msgid "Create API key"
 msgstr "Skapa API-nyckel"
+
+#. js-lingui-id: oVsqbX
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
+msgid "Create BCC address"
+msgstr ""
 
 #. js-lingui-id: 0gp+cZ
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
@@ -6057,6 +6094,11 @@ msgstr "Skapar din <0>arbetsyta</0>..."
 #. js-lingui-id: xtN4tD
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithCredentials.tsx
 msgid "Creating your workspace…"
+msgstr ""
+
+#. js-lingui-id: /DwR+n
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
+msgid "Creating…"
 msgstr ""
 
 #. js-lingui-id: HAzhV7
@@ -10257,6 +10299,11 @@ msgstr "Genererar en Google Meet- eller Microsoft Teams-länk beroende på konto
 msgid "German"
 msgstr "Tyska"
 
+#. js-lingui-id: 6LQzW3
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
+msgid "Get a private address for this workspace. BCC it on any email to log the thread in the CRM."
+msgstr ""
+
 #. js-lingui-id: sqtljx
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -10358,6 +10405,11 @@ msgstr "Guld"
 #. js-lingui-id: OEEQKT
 #: src/growth-os/auth/GrowthOsAuthFields.tsx
 msgid "Good"
+msgstr ""
+
+#. js-lingui-id: qo2UV4
+#: src/growth-os/accounts/GrowthOsMailSetupHelp.tsx
+msgid "Good to know"
 msgstr ""
 
 #. js-lingui-id: +g90tY
@@ -10838,6 +10890,11 @@ msgstr "Timmar mellan triggers"
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "How credits work"
 msgstr "Hur krediter fungerar"
+
+#. js-lingui-id: 2fMv11
+#: src/growth-os/accounts/GrowthOsMailSetupHelp.tsx
+msgid "How do I create an app password?"
+msgstr ""
 
 #. js-lingui-id: WC32k6
 #: src/pages/settings/applications/tabs/SettingsApplicationDetailContentTab.tsx
@@ -12670,6 +12727,11 @@ msgstr "Plats"
 msgid "Log a new deal (company, amount, stage, expected close). Details: "
 msgstr "Registrera en ny affär (företag, belopp, steg, förväntat avslut). Detaljer: "
 
+#. js-lingui-id: M/jJE6
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
+msgid "Log emails without connecting a mailbox. One address for the whole workspace."
+msgstr ""
+
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
 #: src/modules/onboarding/components/upgrade-free-trial/ChooseYourPlanErrorState.tsx
@@ -12767,6 +12829,11 @@ msgstr "loop"
 #: src/modules/settings/accounts/components/SettingsAccountsConnectionForm.tsx
 msgid "Mail Account"
 msgstr "E-postkonto"
+
+#. js-lingui-id: bm9hYY
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
+msgid "Mail sent to this address is not logged while sync is paused."
+msgstr ""
 
 #. js-lingui-id: dqneVS
 #: src/growth-os/licences/GrowthOsLicencesPage.tsx
@@ -12917,6 +12984,11 @@ msgstr "Manuell"
 #: src/modules/settings/mcp-and-apis/components/SettingsMcpSetup.tsx
 msgid "Manual configuration"
 msgstr "Manuell konfiguration"
+
+#. js-lingui-id: pUTP5n
+#: src/growth-os/accounts/growthOsMailPresets.ts
+msgid "Many Microsoft 365 tenants have password sign-in for IMAP and SMTP turned off. If the test fails, ask your admin, or use the BCC inbox."
+msgstr ""
 
 #. js-lingui-id: lkcAoj
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -13572,6 +13644,11 @@ msgstr "Namnge och beskriv din funktion"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Name in both singular (e.g., 'Invoice') and plural (e.g., 'Invoices') forms."
 msgstr "Namn i både singular (t.ex. 'Faktura') och plural (t.ex. 'Fakturor') former."
+
+#. js-lingui-id: fKVEf6
+#: src/growth-os/accounts/GrowthOsMailSetupHelp.tsx
+msgid "Name it “Growth OS CRM” and paste it into both password fields."
+msgstr ""
 
 #. js-lingui-id: z+6jaZ
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -15442,6 +15519,16 @@ msgstr "Öppna på helsida"
 msgid "Open in Roles"
 msgstr "Öppna i Roller"
 
+#. js-lingui-id: PPHabR
+#: src/growth-os/accounts/GrowthOsMailSetupHelp.tsx
+msgid "Open myaccount.google.com/apppasswords and create a password named “Growth OS CRM”."
+msgstr ""
+
+#. js-lingui-id: IEy+vS
+#: src/growth-os/accounts/GrowthOsMailSetupHelp.tsx
+msgid "Open mysignins.microsoft.com/security-info → Add sign-in method → App password (only shown if your admin allows it)."
+msgstr ""
+
 #. js-lingui-id: IbBIpq
 #: src/growth-os/plan/GrowthOsPlanPage.tsx
 msgid "Open Options, then Export, on any list to download a CSV."
@@ -15732,6 +15819,12 @@ msgstr ""
 msgid "Owner"
 msgstr "Ägare"
 
+#. js-lingui-id: NORl+W
+#: src/growth-os/record/growthOsRecordHeroText.ts
+msgctxt "record hero chip"
+msgid "Owner"
+msgstr ""
+
 #. js-lingui-id: oDAEQq
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -15889,6 +15982,11 @@ msgstr ""
 msgid "Password updated"
 msgstr ""
 
+#. js-lingui-id: gObtYY
+#: src/growth-os/accounts/GrowthOsMailSetupHelp.tsx
+msgid "Passwords are encrypted at rest and only used to sync this mailbox."
+msgstr ""
+
 #. js-lingui-id: BFjW8X
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "Past due"
@@ -15898,6 +15996,11 @@ msgstr "Förfallen"
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorInsertRail.tsx
 msgid "Paste a link to a hosted image"
 msgstr "Klistra in en länk till en hostad bild"
+
+#. js-lingui-id: Nqiqdw
+#: src/growth-os/accounts/GrowthOsMailSetupHelp.tsx
+msgid "Paste the 16-character password into the IMAP and SMTP password fields below."
+msgstr ""
 
 #. js-lingui-id: CCNkDk
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -16095,6 +16198,11 @@ msgstr "Telefonnummer kopierat till urklipp"
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 msgid "Pick a {0} record"
 msgstr "Välj en {0}-post"
+
+#. js-lingui-id: VAcF9L
+#: src/growth-os/accounts/GrowthOsMailSetupHelp.tsx
+msgid "Pick a provider to fill in the servers, then enter your email address and an app password."
+msgstr ""
 
 #. js-lingui-id: T1yaeQ
 #: src/modules/side-panel/pages/send-campaign/utils/buildCampaignDeliveryHint.ts
@@ -17594,6 +17702,12 @@ msgstr "Försök igen vid fel"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 msgid "Return Value"
 msgstr "Återvänd värde"
+
+#. js-lingui-id: Guf5E5
+#: src/growth-os/record/growthOsRecordHeroText.ts
+msgctxt "record hero chip"
+msgid "Revenue"
+msgstr ""
 
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -19396,6 +19510,11 @@ msgstr "smtp.example.com"
 msgid "Some"
 msgstr "Vissa"
 
+#. js-lingui-id: n1uu9w
+#: src/growth-os/accounts/GrowthOsMailSetupHelp.tsx
+msgid "Some companies turn off IMAP or app passwords. Your admin can turn them on, or you can log mail with the BCC inbox instead."
+msgstr ""
+
 #. js-lingui-id: RwCYVZ
 #: src/modules/settings/accounts/components/SettingsAccountsMessageFolderCard.tsx
 msgid "Some folders"
@@ -20479,6 +20598,11 @@ msgstr ""
 "```\n"
 "\n"
 "Se guiden [Kom igång](https://twenty.com/developers/extend/apps/getting-started) för en komplett genomgång, och [Bygga appar](https://twenty.com/developers/extend/apps/building) för `defineApplication` / `defineEntity`-API:erna."
+
+#. js-lingui-id: I2uWkW
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
+msgid "The BCC inbox is not set up on this server yet. Please contact support@scalepoint-ventures.com."
+msgstr ""
 
 #. js-lingui-id: VsxjzF
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -21684,6 +21808,11 @@ msgstr ""
 msgid "Turn Not Found"
 msgstr ""
 
+#. js-lingui-id: Oor5ou
+#: src/growth-os/accounts/GrowthOsMailSetupHelp.tsx
+msgid "Turn on 2-Step Verification for your Google account."
+msgstr ""
+
 #. js-lingui-id: EdHWDU
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 msgid "Turquoise"
@@ -22582,6 +22711,11 @@ msgstr "Användningsperiod"
 msgid "Use a different email"
 msgstr ""
 
+#. js-lingui-id: uu8Bay
+#: src/growth-os/accounts/growthOsMailPresets.ts
+msgid "Use an app password. Google Calendar does not accept app passwords over CalDAV, so calendar sync is not available for Google accounts."
+msgstr ""
+
 #. js-lingui-id: iyuMQy
 #: src/growth-os/auth/growthOsPasswordRules.ts
 msgid "Use at least 8 characters ({count}/8)."
@@ -22661,6 +22795,11 @@ msgstr "Använd hela listan"
 #: src/modules/activities/emails/recipients/hooks/useEmailRecipientSuggestions.ts
 msgid "Use this email"
 msgstr "Använd denna e-postadress"
+
+#. js-lingui-id: ms6vuG
+#: src/growth-os/accounts/growthOsMailPresets.ts
+msgid "Use your mailbox password. Outside Germany the hosts may be imap.ionos.com / smtp.ionos.com."
+msgstr ""
 
 #. js-lingui-id: AQVj2A
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -24088,6 +24227,11 @@ msgstr ""
 msgid "Your app version is out of date. Please refresh the page."
 msgstr "Din appversion är föråldrad. Ladda om sidan."
 
+#. js-lingui-id: ai0VAD
+#: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
+msgid "Your BCC address is ready."
+msgstr ""
+
 #. js-lingui-id: dtOZU/
 #: src/modules/settings/billing/hooks/useBillingWording.ts
 msgid "Your billing interval will switch to monthly immediately and your trial will continue. When it ends, you will be charged ${monthlyPrice} per user per month billed monthly."
@@ -24157,6 +24301,11 @@ msgstr "Din hanterare tar emot detta objekt. Egenskapen \"body\" innehåller den
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 msgid "Your handler receives this object. The body is empty because GET requests carry no payload."
 msgstr "Din hanterare tar emot detta objekt. Egenskapen \"body\" är tom eftersom GET-begäranden inte innehåller någon payload."
+
+#. js-lingui-id: E44oQJ
+#: src/growth-os/accounts/GrowthOsMailSetupHelp.tsx
+msgid "Your mail provider"
+msgstr ""
 
 #. js-lingui-id: 9ivpwk
 #: src/pages/settings/profile/SettingsProfile.tsx
