@@ -20595,9 +20595,9 @@ msgstr ""
 "\n"
 "Δείτε τον [Οδηγό Γρήγορης Εκκίνησης](https://twenty.com/developers/extend/apps/getting-started) για την πλήρη παρουσίαση, και το [Δημιουργία εφαρμογών](https://twenty.com/developers/extend/apps/building) για τα APIs `defineApplication` / `defineEntity`."
 
-#. js-lingui-id: I2uWkW
+#. js-lingui-id: 1C2DkX
 #: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
-msgid "The BCC inbox is not set up on this server yet. Please contact support@scalepoint-ventures.com."
+msgid "The BCC inbox is not enabled for your workspace. For questions, contact support@scalepoint-ventures.com."
 msgstr ""
 
 #. js-lingui-id: VsxjzF

@@ -20593,9 +20593,9 @@ msgstr ""
 "\n"
 "Podívejte se na [průvodce Začínáme](https://twenty.com/developers/extend/apps/getting-started) pro kompletní návod a na [Vytváření aplikací](https://twenty.com/developers/extend/apps/building) pro rozhraní API `defineApplication` / `defineEntity`."
 
-#. js-lingui-id: I2uWkW
+#. js-lingui-id: 1C2DkX
 #: src/growth-os/accounts/GrowthOsBccInboxSection.tsx
-msgid "The BCC inbox is not set up on this server yet. Please contact support@scalepoint-ventures.com."
+msgid "The BCC inbox is not enabled for your workspace. For questions, contact support@scalepoint-ventures.com."
 msgstr ""
 
 #. js-lingui-id: VsxjzF
