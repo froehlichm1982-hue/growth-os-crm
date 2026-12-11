@@ -128,7 +128,7 @@ export const SettingsAccountsBlocklistInput = ({
             render={({ field: { value, onChange }, fieldState: { error } }) => (
               <SettingsTextInput
                 instanceId="settings-accounts-blocklist-input"
-                placeholder={t`eddy@gmail.com, @apple.com`}
+                placeholder={t`name@example.com, @company.com`}
                 value={value}
                 onChange={onChange}
                 error={error?.message}
