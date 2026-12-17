@@ -39,11 +39,11 @@ export const GrowthOsLocaleSwitch = () => {
           type="button"
           lang={option.locale}
           aria-pressed={option.locale === active}
-          aria-label={option.name}
           title={option.name}
           onClick={() => choose(option.locale)}
         >
           {option.short}
+          <span className="growth-os-sr-only"> {option.name}</span>
         </button>
       ))}
     </div>

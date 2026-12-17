@@ -174,3 +174,16 @@
 @media (pointer: fine) {
   .gos .growth-os-auth .growth-os-locale-switch button { height: 28px; min-height: 28px; min-width: 36px; }
 }
+
+/* Full language name for screen readers; the visible label stays DE / EN (WCAG 2.5.3 label in name). */
+.gos .growth-os-auth .growth-os-sr-only {
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

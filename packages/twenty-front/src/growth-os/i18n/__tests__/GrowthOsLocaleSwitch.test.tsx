@@ -28,22 +28,22 @@ describe('GrowthOsLocaleSwitch', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByRole('button', { name: 'Deutsch' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Deutsch/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /English/ })).toHaveAttribute(
       'aria-pressed',
       'false',
     );
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'English' }));
+      fireEvent.click(screen.getByRole('button', { name: /English/ }));
     });
 
     expect(localStorage.getItem('locale')).toBe('en');
     expect(mockDynamicActivate).toHaveBeenCalledWith('en');
-    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /English/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
