@@ -1,0 +1,238 @@
+
+(function () {
+  var APP_HOSTS = [
+    "go.crm.scalepoint-ventures.com",
+  ];
+  var APP_HOST_SUFFIX = ".go.crm.scalepoint-ventures.com";
+  var BILLING_HOST_PARTS = [
+    "stripe.com",
+    "billing.scalepoint-ventures.com",
+  ];
+  var PURCHASE_TEXT =
+    /\b(upgrade|subscribe|checkout|buy now|purchase|start paid|zahlungspflichtig|jetzt upgraden|abo abschlie)/i;
+
+  function cap() {
+    return window.Capacitor;
+  }
+
+  function isNative() {
+    try {
+      if (cap() && typeof cap().isNativePlatform === "function") {
+        return cap().isNativePlatform();
+      }
+    } catch (e) {}
+    return /GrowthOSCRMNative/i.test(navigator.userAgent || "");
+  }
+
+  function hostnameOf(url) {
+    try {
+      return new URL(url, window.location.href).hostname.toLowerCase();
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function isAppHost(host) {
+    if (!host) return false;
+    if (APP_HOSTS.indexOf(host) !== -1) return true;
+    return host.endsWith(APP_HOST_SUFFIX);
+  }
+
+  function isBillingUrl(url) {
+    var host = hostnameOf(url);
+    var href = String(url || "").toLowerCase();
+    if (BILLING_HOST_PARTS.some(function (part) { return host.indexOf(part) !== -1; })) {
+      return true;
+    }
+    return /checkout=|\/settings\/(billing|plan)|stripe/.test(href) &&
+      /upgrade|checkout|portal|subscribe/.test(href);
+  }
+
+  function plugin(name) {
+    var c = cap();
+    return c && c.Plugins ? c.Plugins[name] : null;
+  }
+
+  function openExternal(url) {
+    var Browser = plugin("Browser");
+    if (Browser && Browser.open) {
+      return Browser.open({ url: url });
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+    return Promise.resolve();
+  }
+
+  function hidePurchaseUi(root) {
+    var scope = root || document;
+    var nodes = scope.querySelectorAll("a, button, [role='button']");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var href = el.getAttribute && (el.getAttribute("href") || "");
+      var label = ((el.innerText || el.textContent || "") + " " + (el.getAttribute("aria-label") || "")).trim();
+      if ((href && isBillingUrl(href)) || PURCHASE_TEXT.test(label)) {
+        el.setAttribute("data-native-hide-purchase", "true");
+        el.style.setProperty("display", "none", "important");
+      }
+    }
+  }
+
+  function ensureBanner() {
+    if (document.getElementById("growth-os-native-banner")) return;
+    var banner = document.createElement("div");
+    banner.id = "growth-os-native-banner";
+    banner.hidden = true;
+    banner.setAttribute("role", "status");
+    banner.textContent = "You are offline. Reconnect to continue in Growth OS CRM.";
+    document.documentElement.appendChild(banner);
+  }
+
+  function setOffline(offline) {
+    ensureBanner();
+    var banner = document.getElementById("growth-os-native-banner");
+    if (banner) banner.hidden = !offline;
+  }
+
+  function ensureBillingChip() {
+    var path = (window.location.pathname || "") + (window.location.search || "");
+    var onPlan = /settings\/(plan|billing)|checkout=success/i.test(path);
+    var chip = document.getElementById("growth-os-native-billing-chip");
+    if (!onPlan) {
+      if (chip) chip.hidden = true;
+      return;
+    }
+    if (!chip) {
+      chip = document.createElement("div");
+      chip.id = "growth-os-native-billing-chip";
+      chip.setAttribute("data-growth-os-native-billing", "true");
+      chip.textContent = "Managed by company administrator on the web.";
+      document.documentElement.appendChild(chip);
+    }
+    chip.hidden = false;
+  }
+
+  function interceptClicks(event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var link = target.closest("a[href]");
+    if (!link) return;
+    var href = link.href;
+    if (!href || href.indexOf("javascript:") === 0) return;
+    if (isBillingUrl(href)) {
+      event.preventDefault();
+      event.stopPropagation();
+      ensureBillingChip();
+      var chip = document.getElementById("growth-os-native-billing-chip");
+      if (chip) {
+        chip.hidden = false;
+        chip.textContent = "Managed by company administrator on the web.";
+      }
+      return;
+    }
+    var host = hostnameOf(href);
+    if (host && !isAppHost(host) && /^https?:/i.test(href)) {
+      event.preventDefault();
+      event.stopPropagation();
+      openExternal(href);
+    }
+  }
+
+  function injectCss() {
+    if (document.getElementById("growth-os-native-style")) return;
+    var style = document.createElement("style");
+    style.id = "growth-os-native-style";
+    style.textContent =
+      "html.growth-os-native a[href*='stripe.com']," +
+      "html.growth-os-native a[href*='billing.scalepoint-ventures.com']," +
+      "html.growth-os-native iframe[src*='stripe.com']," +
+      "html.growth-os-native [data-native-hide-purchase='true']{display:none!important}" +
+      "#growth-os-native-banner{position:sticky;top:0;z-index:2147483646;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#111e32;color:#f4f7fb;font:600 13px/1.35 Inter,system-ui,sans-serif;text-align:center}" +
+      "#growth-os-native-banner[hidden]{display:none!important}" +
+      "#growth-os-native-billing-chip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483646;padding:12px 14px;border-radius:12px;background:#111e32;color:#f4f7fb;border:1px solid #469189;font:500 13px/1.4 Inter,system-ui,sans-serif}";
+    document.documentElement.appendChild(style);
+  }
+
+  function applyNativeChrome() {
+    document.documentElement.classList.add("growth-os-native");
+    document.documentElement.setAttribute("data-growth-os-native", "true");
+    injectCss();
+    hidePurchaseUi(document);
+    ensureBillingChip();
+    ensureBanner();
+  }
+
+  function startNativeMode() {
+    if (!isNative() || window.__growthOsNativeBridgeStarted) return;
+    window.__growthOsNativeBridgeStarted = true;
+    applyNativeChrome();
+    document.addEventListener("click", interceptClicks, true);
+
+    var observer = new MutationObserver(function () {
+      hidePurchaseUi(document);
+      ensureBillingChip();
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+
+    var Network = plugin("Network");
+    if (Network && Network.getStatus) {
+      Network.getStatus().then(function (status) {
+        setOffline(!status.connected);
+      }).catch(function () {});
+    }
+    if (Network && Network.addListener) {
+      Network.addListener("networkStatusChange", function (status) {
+        setOffline(!status.connected);
+      });
+    } else {
+      window.addEventListener("offline", function () { setOffline(true); });
+      window.addEventListener("online", function () { setOffline(false); });
+    }
+
+    var App = plugin("App");
+    if (App && App.addListener) {
+      App.addListener("backButton", function (ev) {
+        if (window.history.length > 1 && (!ev || ev.canGoBack !== false)) {
+          window.history.back();
+        } else if (App.minimizeApp) {
+          App.minimizeApp();
+        }
+      });
+      App.addListener("appUrlOpen", function (event) {
+        try {
+          var incoming = new URL(event.url);
+          if (incoming.protocol === "spvcrm:") {
+            var path = incoming.pathname || "/";
+            var next = "https://go.crm.scalepoint-ventures.com" + path + incoming.search;
+            window.location.href = next;
+          }
+        } catch (e) {}
+      });
+    }
+  }
+
+  window.GrowthOsNative = {
+    isNativePlatform: isNative,
+    openExternal: openExternal,
+    share: function (payload) {
+      var Share = plugin("Share");
+      var Haptics = plugin("Haptics");
+      if (Haptics && Haptics.impact) {
+        Haptics.impact({ style: "LIGHT" }).catch(function () {});
+      }
+      if (Share && Share.share) {
+        return Share.share(payload || {
+          title: "Growth OS CRM",
+          text: "Growth OS CRM — pipeline, contacts and the next step for every deal.",
+          url: "https://go.crm.scalepoint-ventures.com",
+        });
+      }
+      return Promise.resolve();
+    },
+    hidePurchaseUi: hidePurchaseUi,
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startNativeMode);
+  } else {
+    startNativeMode();
+  }
+})();

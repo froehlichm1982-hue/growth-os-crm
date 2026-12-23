@@ -1,0 +1,22 @@
+
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["TEAMID.com.scalepointventures.crm"],
+        "appID": "TEAMID.com.scalepointventures.crm",
+        "paths": ["*", "/"],
+        "components": [
+          {
+            "/": "/*",
+            "comment": "Open Growth OS CRM workspace and login URLs in the native app"
+          }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["TEAMID.com.scalepointventures.crm"]
+  }
+}
