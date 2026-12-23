@@ -1,7 +1,7 @@
 
 import type { CapacitorConfig } from '@capacitor/cli';
 
-const DEFAULT_SERVER_URL = 'https://go.crm.scalepoint-ventures.com';
+const DEFAULT_SERVER_URL = 'https://crm.scalepoint-ventures.com';
 
 const serverUrl = (
   process.env.GROWTH_OS_CRM_URL ||
@@ -10,8 +10,8 @@ const serverUrl = (
 ).replace(/\/$/, '');
 
 const allowNavigation = [
-  'go.crm.scalepoint-ventures.com',
-  '*.go.crm.scalepoint-ventures.com',
+  'crm.scalepoint-ventures.com',
+  '*.crm.scalepoint-ventures.com',
 ];
 
 const extraHost = (() => {

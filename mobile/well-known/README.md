@@ -1,32 +1,35 @@
-
 # Universal Links and Android App Links
 
-These templates must be hosted on the live CRM hosts before store review:
+These files match the live CRM host and must stay hosted as JSON before store review:
 
-- `https://go.crm.scalepoint-ventures.com/.well-known/apple-app-site-association`
-- `https://go.crm.scalepoint-ventures.com/.well-known/assetlinks.json`
-- the same files on every workspace host `https://<workspace>.go.crm.scalepoint-ventures.com/.well-known/…`
-
-Today those URLs return the CRM HTML shell (`content-type: text/html`). Apple and Google will ignore Universal Links / App Links until the files below are served as JSON with no redirect.
+- `https://crm.scalepoint-ventures.com/.well-known/apple-app-site-association`
+- `https://crm.scalepoint-ventures.com/.well-known/assetlinks.json`
+- the same files on every workspace host `https://<workspace>.crm.scalepoint-ventures.com/.well-known/…`
 
 ## apple-app-site-association
 
-1. Replace `TEAMID` with the Apple Developer Team ID.
-2. Serve the file with `Content-Type: application/json` (or `application/pkcs7-mime` is not required for modern iOS).
+1. Apple Team ID is `UQQGV9QGJV`. The App ID is `UQQGV9QGJV.com.scalepointventures.crm`.
+2. Serve the file with `Content-Type: application/json`.
 3. Do not add a `.json` suffix.
 4. Enable the Associated Domains capability for `com.scalepointventures.crm`:
-   - `applinks:go.crm.scalepoint-ventures.com`
-   - `applinks:*.go.crm.scalepoint-ventures.com`
+   - `applinks:crm.scalepoint-ventures.com`
+   - `applinks:*.crm.scalepoint-ventures.com`
+   - `webcredentials:crm.scalepoint-ventures.com`
 
 ## assetlinks.json
 
-1. In Play Console, copy the **App signing key certificate** SHA-256 fingerprint.
-2. Also add the upload-key SHA-256 if you sideload signed builds.
-3. Serve as `Content-Type: application/json`.
-4. Package name must stay `com.scalepointventures.crm`.
+1. Release keystore SHA-256:
+   `22:AE:2E:90:CA:42:D4:D3:66:25:4D:2E:D1:F5:A3:4E:4C:2E:F7:D0:2F:1B:87:1A:13:9D:C1:AB:61:1E:19:FF`
+2. Serve as `Content-Type: application/json`.
+3. Package name must stay `com.scalepointventures.crm`.
 
 ## Custom URL scheme
 
-The apps also register `spvcrm://` for internal hand-off and QA. Store listings should still use HTTPS Universal Links / App Links.
+The apps also register `spvcrm://` for internal hand-off and QA. Mobile SSO returns on:
 
-Do not deploy these files by changing production Caddy from this repository task. Hand the templates to whoever operates `go.crm.` hosting.
+- Universal Link / App Link: `https://crm.scalepoint-ventures.com/mobile/auth-return?code=…`
+- Custom scheme fallback: `spvcrm://auth-return?code=…`
+
+Store listings should still use HTTPS Universal Links / App Links.
+
+Do not deploy these files by changing production Caddy from this repository task. Hand the templates to whoever operates `crm.scalepoint-ventures.com` hosting.

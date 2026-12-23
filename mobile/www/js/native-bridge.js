@@ -1,9 +1,9 @@
 
 (function () {
   var APP_HOSTS = [
-    "go.crm.scalepoint-ventures.com",
+    "crm.scalepoint-ventures.com",
   ];
-  var APP_HOST_SUFFIX = ".go.crm.scalepoint-ventures.com";
+  var APP_HOST_SUFFIX = ".crm.scalepoint-ventures.com";
   var BILLING_HOST_PARTS = [
     "stripe.com",
     "billing.scalepoint-ventures.com",
@@ -113,6 +113,39 @@
   function interceptClicks(event) {
     var target = event.target;
     if (!target || !target.closest) return;
+
+    var ssoControl = target.closest("a[href], button, [role='button']");
+    if (ssoControl && window.SPVMobileSso) {
+      var controlHref = ssoControl.href || (ssoControl.getAttribute && ssoControl.getAttribute("href")) || "";
+      if (controlHref && window.SPVMobileSso.interceptSsoNavigation(controlHref)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      var path = (window.location.pathname || "").toLowerCase();
+      var onAuthScreen = path === "/" || /welcome|sign-?in|login|auth/.test(path);
+      if (onAuthScreen) {
+        var controlHint = (
+          (ssoControl.getAttribute("data-provider") || "") +
+          " " +
+          (ssoControl.getAttribute("aria-label") || "") +
+          " " +
+          (ssoControl.innerText || ssoControl.textContent || "")
+        ).toLowerCase();
+        var hintedProvider = /\bapple\b/.test(controlHint)
+          ? "apple"
+          : /\bgoogle\b/.test(controlHint)
+            ? "google"
+            : "";
+        if (hintedProvider && window.SPVNative && window.SPVNative.startMobileSso) {
+          event.preventDefault();
+          event.stopPropagation();
+          window.SPVNative.startMobileSso(hintedProvider, {}).catch(function () {});
+          return;
+        }
+      }
+    }
+
     var link = target.closest("a[href]");
     if (!link) return;
     var href = link.href;
@@ -198,10 +231,14 @@
       });
       App.addListener("appUrlOpen", function (event) {
         try {
+          if (window.SPVMobileSso && window.SPVMobileSso.isAuthReturnUrl(event.url)) {
+            window.SPVMobileSso.handleAuthReturn(event.url);
+            return;
+          }
           var incoming = new URL(event.url);
           if (incoming.protocol === "spvcrm:") {
             var path = incoming.pathname || "/";
-            var next = "https://go.crm.scalepoint-ventures.com" + path + incoming.search;
+            var next = "https://crm.scalepoint-ventures.com" + path + incoming.search;
             window.location.href = next;
           }
         } catch (e) {}
@@ -209,9 +246,20 @@
     }
   }
 
+  window.SPVNative = window.SPVNative || {};
+  if (window.SPVMobileSso && window.SPVMobileSso.startMobileSso) {
+    window.SPVNative.startMobileSso = window.SPVMobileSso.startMobileSso;
+  }
+
   window.GrowthOsNative = {
     isNativePlatform: isNative,
     openExternal: openExternal,
+    startMobileSso: function (provider, options) {
+      if (window.SPVNative && window.SPVNative.startMobileSso) {
+        return window.SPVNative.startMobileSso(provider, options);
+      }
+      return Promise.reject(new Error("Mobile SSO is unavailable"));
+    },
     share: function (payload) {
       var Share = plugin("Share");
       var Haptics = plugin("Haptics");
@@ -222,7 +270,7 @@
         return Share.share(payload || {
           title: "Growth OS CRM",
           text: "Growth OS CRM — pipeline, contacts and the next step for every deal.",
-          url: "https://go.crm.scalepoint-ventures.com",
+          url: "https://crm.scalepoint-ventures.com",
         });
       }
       return Promise.resolve();
