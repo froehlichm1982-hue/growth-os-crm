@@ -33,7 +33,7 @@ iOS signed release + TestFlight:
 
 Provide an isolated review workspace that is **not** a customer tenant.
 
-- Host example: `https://review.go.crm.scalepoint-ventures.com`
+- Host example: `https://review.crm.scalepoint-ventures.com`
 - Login: email + password (SSO is off)
 - Preload a few companies, people, and one pipeline
 - Do **not** attach a live Stripe customer
@@ -48,7 +48,7 @@ Review note (paste):
 Run on at least one recent iPhone and one recent Android phone.
 
 - [ ] Cold start shows navy splash, then the live CRM sign-in
-- [ ] Email + password login on `go.crm.scalepoint-ventures.com` redirects to the workspace host **inside the app**
+- [ ] Email + password login on `crm.scalepoint-ventures.com` redirects to the workspace host **inside the app**
 - [ ] Session survives background / resume
 - [ ] Airplane mode shows the native offline shell and reconnect works
 - [ ] Android hardware back navigates WebView history, then backgrounds the app
@@ -57,6 +57,8 @@ Run on at least one recent iPhone and one recent Android phone.
 - [ ] Plan / billing screens hide checkout and show “Managed by company administrator on the web”
 - [ ] Safe areas: no controls under the notch or home indicator
 - [ ] `spvcrm://` opens the app
+- [ ] Email + password login still completes inside the WebView
+- [ ] Google / Apple SSO, when enabled, opens the system browser and returns through `/mobile/auth-return` or `spvcrm://auth-return`
 - [ ] No crash on rotate, low-memory resume, or failed workspace TLS
 
 ## 4. TestFlight

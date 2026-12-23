@@ -10,6 +10,7 @@ const required = [
   'index.html',
   'css/shell.css',
   'js/shell.js',
+  'js/mobile-sso.js',
   'js/native-bridge.js',
   'css/native-mode.css',
   'assets/icon-512.png',
@@ -50,4 +51,4 @@ function walk(dir, acc = []) {
 
 const files = walk(www);
 console.log(`Growth OS CRM mobile shell OK (${files.length} files in www/)`);
-console.log(`server default: https://go.crm.scalepoint-ventures.com`);
+console.log(`server default: https://crm.scalepoint-ventures.com`);

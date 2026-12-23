@@ -10,7 +10,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const bridgeJs = readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8');
+const ssoJs = readFileSync(join(root, 'www/js/mobile-sso.js'), 'utf8');
+const bridgeJs = `${ssoJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
 
 function writeIfChanged(path, contents) {
   mkdirSync(dirname(path), { recursive: true });
@@ -46,7 +47,25 @@ function patchAndroid() {
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="go.crm.scalepoint-ventures.com" />
+                <data android:scheme="https" android:host="crm.scalepoint-ventures.com" />
+            </intent-filter>
+        </activity>`,
+    );
+  }
+  if (!manifest.includes('android:pathPrefix="/mobile/auth-return"')) {
+    manifest = manifest.replace(
+      '</activity>',
+      `            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="crm.scalepoint-ventures.com" android:pathPrefix="/mobile/auth-return" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="spvcrm" android:host="auth-return" />
             </intent-filter>
         </activity>`,
     );
@@ -239,8 +258,13 @@ class GrowthOsBridgeViewController: CAPBridgeViewController {
 <dict>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:go.crm.scalepoint-ventures.com</string>
-		<string>applinks:*.go.crm.scalepoint-ventures.com</string>
+		<string>applinks:crm.scalepoint-ventures.com</string>
+		<string>applinks:*.crm.scalepoint-ventures.com</string>
+		<string>webcredentials:crm.scalepoint-ventures.com</string>
+	</array>
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
 	</array>
 </dict>
 </plist>
@@ -255,6 +279,18 @@ class GrowthOsBridgeViewController: CAPBridgeViewController {
       pbx = pbx.replace(
         /INFOPLIST_FILE = App\/Info.plist;/g,
         'CODE_SIGN_ENTITLEMENTS = App/App.entitlements;\n\t\t\t\tINFOPLIST_FILE = App/Info.plist;',
+      );
+    }
+    if (!pbx.includes('App.entitlements')) {
+      pbx = pbx.replace(
+        '/* Begin PBXFileReference section */',
+        `/* Begin PBXFileReference section */
+		A1B2C3D41E2F000100000003 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };`,
+      );
+      pbx = pbx.replace(
+        '/* Info.plist */,',
+        `/* Info.plist */,
+				A1B2C3D41E2F000100000003 /* App.entitlements */,`,
       );
     }
     pbx = pbx.replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, 'PRODUCT_BUNDLE_IDENTIFIER = com.scalepointventures.crm;');

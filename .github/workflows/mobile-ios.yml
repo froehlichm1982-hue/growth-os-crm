@@ -39,7 +39,7 @@ jobs:
         run: npm ci
 
       - name: Build web shell
-        run: npm run build && npm run lint && npm run typecheck
+        run: npm run build && npm run lint && npm run typecheck && npm test
 
       - name: Sync Capacitor iOS
         run: |

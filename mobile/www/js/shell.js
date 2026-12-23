@@ -1,6 +1,6 @@
 
 (function () {
-  var SERVER_URL = "https://go.crm.scalepoint-ventures.com";
+  var SERVER_URL = "https://crm.scalepoint-ventures.com";
   var STRINGS = {
     en: {
       offlineBanner: "You are offline. Growth OS CRM will reconnect automatically.",

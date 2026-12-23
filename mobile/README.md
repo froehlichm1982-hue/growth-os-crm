@@ -10,22 +10,24 @@ This folder has its own `package.json` and `capacitor.config.ts`. It does not pa
 | App name | Growth OS CRM |
 | Bundle ID / Application ID | `com.scalepointventures.crm` |
 | Custom URL scheme | `spvcrm://` |
-| Live start URL | `https://go.crm.scalepoint-ventures.com` |
-| Workspace hosts | `https://<workspace>.go.crm.scalepoint-ventures.com` |
+| Live start URL | `https://crm.scalepoint-ventures.com` |
+| Workspace hosts | `https://<workspace>.crm.scalepoint-ventures.com` |
 | Brand | Navy `#111E32`, teal `#469189` |
 
 ## Architecture
 
-The native apps load the live CRM in the Capacitor WebView (`server.url`). Workspace login redirects from `go.crm.scalepoint-ventures.com` to `<workspace>.go.crm.scalepoint-ventures.com` stay inside the WebView because both hosts are listed in `server.allowNavigation`.
+The native apps load the live CRM in the Capacitor WebView (`server.url`). Workspace login redirects from `crm.scalepoint-ventures.com` to `<workspace>.crm.scalepoint-ventures.com` stay inside the WebView because both hosts are listed in `server.allowNavigation`.
 
 Any other host opens in the system browser through `@capacitor/browser`.
 
 The local `www/` shell is the offline / error fallback (`server.errorPath`). It is a real native start screen: safe-area insets, reconnect, share, haptics, and legal links. That is the Guideline 4.2 surface when the network or remote host is unavailable.
 
+Email + password sign-in stays inside the WebView. Google and Apple SSO on native use a separate handoff: the app opens `@capacitor/browser` (Safari View Controller / Chrome Custom Tabs), then redeems a one-time code with an in-memory nonce. Session tokens, codes, and nonces are never stored in `localStorage` or `@capacitor/preferences`.
+
 Override the start URL for staging:
 
 ```bash
-export GROWTH_OS_CRM_URL=https://go.crm.scalepoint-ventures.com
+export GROWTH_OS_CRM_URL=https://crm.scalepoint-ventures.com
 ```
 
 ## Setup
@@ -44,23 +46,23 @@ npm run apply-native
 
 ## iOS WKWebView cross-subdomain cookies and session notes
 
-Growth OS CRM is multi-workspace. Sign-in starts on `go.crm.scalepoint-ventures.com` and then redirects to `<workspace>.go.crm.scalepoint-ventures.com`.
+Growth OS CRM is multi-workspace. Sign-in starts on `crm.scalepoint-ventures.com` and then redirects to `<workspace>.crm.scalepoint-ventures.com`.
 
 What the wrapper does:
 
-- Keeps both the apex host and `*.go.crm.scalepoint-ventures.com` inside the same WKWebView / Android WebView.
+- Keeps both the apex host and `*.crm.scalepoint-ventures.com` inside the same WKWebView / Android WebView.
 - Appends `GrowthOSCRMNative/1.0` to the user agent so native mode can be detected.
-- Injects `www/js/native-bridge.js` after each navigation so purchase CTAs stay hidden and external links leave the WebView.
+- Injects `www/js/mobile-sso.js` and `www/js/native-bridge.js` after each navigation so purchase CTAs stay hidden, external links leave the WebView, and native Google / Apple sign-in uses the system browser.
 
 What to verify on a device after the first TestFlight / internal build:
 
 1. **Login token hand-off.** Twenty issues a short-lived login token on the sign-in host, then redirects to the workspace host, which exchanges the token and stores the session on that workspace origin. If `allowNavigation` is wrong, iOS opens Safari and the workspace never receives the token.
-2. **Origin isolation.** `localStorage`, IndexedDB, and host-only cookies on `go.crm.scalepoint-ventures.com` are **not** visible on `acme.go.crm.scalepoint-ventures.com`. That is normal browser origin policy. The login-token redirect is the supported hand-off; do not expect a shared `localStorage` session across subdomains.
-3. **Cookie Domain.** If the CRM sets a cookie, it must use `Domain=.go.crm.scalepoint-ventures.com` (or be re-established on the workspace host). Host-only cookies stay on the host that set them. `Secure` and `SameSite=Lax` (or `None` for cross-site POSTs) are required on HTTPS.
+2. **Origin isolation.** `localStorage`, IndexedDB, and host-only cookies on `crm.scalepoint-ventures.com` are **not** visible on `acme.crm.scalepoint-ventures.com`. That is normal browser origin policy. The login-token redirect is the supported hand-off; do not expect a shared `localStorage` session across subdomains.
+3. **Cookie Domain.** If the CRM sets a cookie, it must use `Domain=.crm.scalepoint-ventures.com` (or be re-established on the workspace host). Host-only cookies stay on the host that set them. `Secure` and `SameSite=Lax` (or `None` for cross-site POSTs) are required on HTTPS.
 4. **WKWebView is not Safari.** Cookies and website data live in the app container. Signing in inside the app does not sign the user into Safari, and the reverse is also true. ITP still applies inside WKWebView.
 5. **Third-party cookies.** Stripe, Clarity, and other third-party frames do not share the first-party CRM cookie jar. Native mode hides Stripe checkout anyway (see below).
 6. **App-bound domains.** `limitsNavigationsToAppBoundDomains` stays `false`. Turning it on without a complete `WKAppBoundDomains` list that includes every workspace host will break login redirects.
-7. **Workspace wildcard TLS.** Each `<workspace>.go.crm.scalepoint-ventures.com` host must present a valid certificate. A TLS error on the workspace host looks like a failed login.
+7. **Workspace wildcard TLS.** Each `<workspace>.crm.scalepoint-ventures.com` host must present a valid certificate. A TLS error on the workspace host looks like a failed login.
 
 If a tester reports "login succeeds, then the workspace is signed out", capture the redirect URL and confirm it stayed in-app and that the workspace host loaded.
 
@@ -101,7 +103,7 @@ Also required:
 - [ ] Universal Links + App Links files hosted as JSON (see `well-known/`)
 - [ ] Screenshots listed in `store-metadata/`
 - [ ] No in-app purchase of CRM seats or plans
-- [ ] Sign in with Apple is **not** required while the only login is email + password for a B2B account the company already issued (re-check if consumer SSO is added)
+- [ ] Sign in with Apple is required if Google SSO is offered in the iOS app; the wrapper already registers the Apple sign-in entitlement and intercepts `/auth/apple`
 
 ## CI
 

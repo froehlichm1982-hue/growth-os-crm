@@ -7,11 +7,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const files = [
   'www/index.html',
   'www/js/shell.js',
+  'www/js/mobile-sso.js',
   'www/js/native-bridge.js',
   'capacitor.config.ts',
 ];
 
 let failed = false;
+const sso = readFileSync(join(root, 'www/js/mobile-sso.js'), 'utf8');
+if (/localStorage|sessionStorage|Preferences/.test(sso)) {
+  console.error('www/js/mobile-sso.js must not persist SSO secrets in web storage or Preferences');
+  failed = true;
+}
+
 for (const rel of files) {
   const text = readFileSync(join(root, rel), 'utf8');
   if (text.includes('\t')) {

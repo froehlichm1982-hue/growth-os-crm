@@ -1,11 +1,10 @@
-
 {
   "applinks": {
     "apps": [],
     "details": [
       {
-        "appIDs": ["TEAMID.com.scalepointventures.crm"],
-        "appID": "TEAMID.com.scalepointventures.crm",
+        "appIDs": ["UQQGV9QGJV.com.scalepointventures.crm"],
+        "appID": "UQQGV9QGJV.com.scalepointventures.crm",
         "paths": ["*", "/"],
         "components": [
           {
@@ -17,6 +16,6 @@
     ]
   },
   "webcredentials": {
-    "apps": ["TEAMID.com.scalepointventures.crm"]
+    "apps": ["UQQGV9QGJV.com.scalepointventures.crm"]
   }
 }
