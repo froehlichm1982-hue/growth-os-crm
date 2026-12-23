@@ -18,7 +18,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # arm64 macos-latest jobs are currently cancelled after ~15 minutes when
+    # GitHub cannot assign a hosted runner. Intel macOS is a separate pool.
+    runs-on: macos-26-intel
     defaults:
       run:
         working-directory: mobile

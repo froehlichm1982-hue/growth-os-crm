@@ -106,6 +106,6 @@ Also required:
 ## CI
 
 - `.github/workflows/mobile-android.yml` — debug APK always; signed AAB when Android secrets exist
-- `.github/workflows/mobile-ios.yml` — unsigned/simulator-style project build always; signed IPA + TestFlight when Apple secrets exist
+- `.github/workflows/mobile-ios.yml` — unsigned/simulator-style project build always; signed IPA + TestFlight when Apple secrets exist. The job uses `macos-26-intel` so the build can start while GitHub's arm64 macOS pool is failing to assign runners.
 
 See `STORE-SUBMISSION.md` for the Simten QA and submission checklist.
