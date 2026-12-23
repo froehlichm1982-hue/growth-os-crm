@@ -24,7 +24,9 @@ Android signed release:
 iOS signed release + TestFlight:
 
 - `APPLE_CERT_P12_BASE64`
+- `APPLE_CERT_P12_PASSWORD`
 - `APPLE_PROVISIONING_PROFILE_BASE64`
+- `APPLE_TEAM_ID`
 - `ASC_KEY_ID`
 - `ASC_ISSUER_ID`
 - `ASC_PRIVATE_KEY`
