@@ -1,4 +1,3 @@
-
 name: Mobile Android
 
 on:
@@ -11,6 +10,15 @@ on:
       - "mobile/**"
       - ".github/workflows/mobile-android.yml"
   workflow_dispatch:
+    inputs:
+      play_release_status:
+        description: Google Play internal track release status
+        required: false
+        default: draft
+        type: choice
+        options:
+          - draft
+          - completed
 
 concurrency:
   group: mobile-android-${{ github.ref }}
@@ -19,6 +27,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
     defaults:
       run:
         working-directory: mobile
@@ -43,7 +56,7 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           # The action default still requests the removed `tools` package.
-          packages: platform-tools platforms;android-35 build-tools;35.0.0
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
 
       - name: Install dependencies
         run: npm ci
@@ -112,3 +125,37 @@ jobs:
           name: growth-os-crm-release-aab
           path: mobile/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+
+      - name: Check Play upload secrets
+        id: play
+        env:
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_PLAY_SERVICE_ACCOUNT: ${{ secrets.GCP_PLAY_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$GCP_WORKLOAD_IDENTITY_PROVIDER" ] && [ -n "$GCP_PLAY_SERVICE_ACCOUNT" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Google Play OIDC secrets are not set; skipping Internal Track upload."
+          fi
+
+      - name: Authenticate to Google Play
+        id: gcp-auth
+        if: steps.signing.outputs.enabled == 'true' && steps.play.outputs.enabled == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'))
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+
+      - name: Upload AAB to Google Play Internal Track
+        if: steps.signing.outputs.enabled == 'true' && steps.play.outputs.enabled == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'))
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
+          PLAY_PACKAGE_NAME: com.scalepointventures.crm
+          PLAY_TRACK: internal
+          PLAY_AAB_PATH: android/app/build/outputs/bundle/release/app-release.aab
+          PLAY_RELEASE_STATUS: ${{ github.event.inputs.play_release_status || 'draft' }}
+        run: node scripts/upload-play-internal.mjs
