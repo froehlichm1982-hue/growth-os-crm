@@ -1,0 +1,13 @@
+
+# Mobile wrapper artifacts (the CRM app, when present on other branches, keeps its own ignore rules)
+mobile/node_modules/
+mobile/.env
+mobile/.env.*
+!mobile/.env.example
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+AuthKey_*.p8
+google-services.json
+GoogleService-Info.plist

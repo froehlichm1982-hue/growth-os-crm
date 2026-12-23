@@ -1,0 +1,111 @@
+
+# Growth OS CRM mobile wrapper
+
+Decoupled Capacitor 7 iOS and Android shell for the live Growth OS CRM web app.
+
+This folder has its own `package.json` and `capacitor.config.ts`. It does not participate in the CRM web/server build, Docker images, Compose files, or Caddy config.
+
+| Item | Value |
+|---|---|
+| App name | Growth OS CRM |
+| Bundle ID / Application ID | `com.scalepointventures.crm` |
+| Custom URL scheme | `spvcrm://` |
+| Live start URL | `https://go.crm.scalepoint-ventures.com` |
+| Workspace hosts | `https://<workspace>.go.crm.scalepoint-ventures.com` |
+| Brand | Navy `#111E32`, teal `#469189` |
+
+## Architecture
+
+The native apps load the live CRM in the Capacitor WebView (`server.url`). Workspace login redirects from `go.crm.scalepoint-ventures.com` to `<workspace>.go.crm.scalepoint-ventures.com` stay inside the WebView because both hosts are listed in `server.allowNavigation`.
+
+Any other host opens in the system browser through `@capacitor/browser`.
+
+The local `www/` shell is the offline / error fallback (`server.errorPath`). It is a real native start screen: safe-area insets, reconnect, share, haptics, and legal links. That is the Guideline 4.2 surface when the network or remote host is unavailable.
+
+Override the start URL for staging:
+
+```bash
+export GROWTH_OS_CRM_URL=https://go.crm.scalepoint-ventures.com
+```
+
+## Setup
+
+```bash
+cd mobile
+npm install
+npm run build
+npx cap add android   # first clone only, if android/ is missing
+npx cap add ios       # first clone only, if ios/ is missing
+npx cap sync
+npm run apply-native
+```
+
+`npm run cap:android` and `npm run cap:ios` run build + sync + native patches.
+
+## iOS WKWebView cross-subdomain cookies and session notes
+
+Growth OS CRM is multi-workspace. Sign-in starts on `go.crm.scalepoint-ventures.com` and then redirects to `<workspace>.go.crm.scalepoint-ventures.com`.
+
+What the wrapper does:
+
+- Keeps both the apex host and `*.go.crm.scalepoint-ventures.com` inside the same WKWebView / Android WebView.
+- Appends `GrowthOSCRMNative/1.0` to the user agent so native mode can be detected.
+- Injects `www/js/native-bridge.js` after each navigation so purchase CTAs stay hidden and external links leave the WebView.
+
+What to verify on a device after the first TestFlight / internal build:
+
+1. **Login token hand-off.** Twenty issues a short-lived login token on the sign-in host, then redirects to the workspace host, which exchanges the token and stores the session on that workspace origin. If `allowNavigation` is wrong, iOS opens Safari and the workspace never receives the token.
+2. **Origin isolation.** `localStorage`, IndexedDB, and host-only cookies on `go.crm.scalepoint-ventures.com` are **not** visible on `acme.go.crm.scalepoint-ventures.com`. That is normal browser origin policy. The login-token redirect is the supported hand-off; do not expect a shared `localStorage` session across subdomains.
+3. **Cookie Domain.** If the CRM sets a cookie, it must use `Domain=.go.crm.scalepoint-ventures.com` (or be re-established on the workspace host). Host-only cookies stay on the host that set them. `Secure` and `SameSite=Lax` (or `None` for cross-site POSTs) are required on HTTPS.
+4. **WKWebView is not Safari.** Cookies and website data live in the app container. Signing in inside the app does not sign the user into Safari, and the reverse is also true. ITP still applies inside WKWebView.
+5. **Third-party cookies.** Stripe, Clarity, and other third-party frames do not share the first-party CRM cookie jar. Native mode hides Stripe checkout anyway (see below).
+6. **App-bound domains.** `limitsNavigationsToAppBoundDomains` stays `false`. Turning it on without a complete `WKAppBoundDomains` list that includes every workspace host will break login redirects.
+7. **Workspace wildcard TLS.** Each `<workspace>.go.crm.scalepoint-ventures.com` host must present a valid certificate. A TLS error on the workspace host looks like a failed login.
+
+If a tester reports "login succeeds, then the workspace is signed out", capture the redirect URL and confirm it stayed in-app and that the workspace host loaded.
+
+## Native mode billing (Apple 3.1.3(a)/(b))
+
+The injected bridge detects `Capacitor.isNativePlatform()` (and the native user-agent suffix) and:
+
+- hides Stripe checkout, billing portal, upgrade, and other external purchase controls
+- shows **Managed by company administrator on the web** on plan / billing screens
+
+The iOS and Android apps do not sell digital goods. Store commission is 0%. Subscription changes stay on the web, administered by the customer company.
+
+## Push notifications
+
+`@capacitor/push-notifications` is installed and configured. APNs / FCM keys are **not** in this repository. Add them later:
+
+- iOS: upload an APNs key in the Apple Developer portal and enable Push Notifications on the App ID.
+- Android: place `google-services.json` locally (gitignored) after creating a Firebase project.
+
+Do not request notification permission on first launch.
+
+## Store compliance checklist
+
+Public URLs required before submission:
+
+| Purpose | Required path (placeholder until published on the CRM host) | Current live URL |
+|---|---|---|
+| Privacy | `/privacy` | https://scalepoint-ventures.com/growthos/legal/privacy |
+| Terms | `/terms` | https://scalepoint-ventures.com/growthos/legal/terms |
+| Support | `/support` | https://scalepoint-ventures.com/growthos/crm/faq |
+| Impressum | `/impressum` | https://scalepoint-ventures.com/de/impressum |
+| Account deletion (Apple 5.1.1(v)) | `/account-deletion` | Request via privacy@scalepoint-ventures.com until a dedicated page is published |
+
+Also required:
+
+- [ ] Demo review account that is isolated from customer workspaces
+- [ ] Privacy nutrition labels / Play Data safety form
+- [ ] Universal Links + App Links files hosted as JSON (see `well-known/`)
+- [ ] Screenshots listed in `store-metadata/`
+- [ ] No in-app purchase of CRM seats or plans
+- [ ] Sign in with Apple is **not** required while the only login is email + password for a B2B account the company already issued (re-check if consumer SSO is added)
+
+## CI
+
+- `.github/workflows/mobile-android.yml` — debug APK always; signed AAB when Android secrets exist
+- `.github/workflows/mobile-ios.yml` — unsigned/simulator-style project build always; signed IPA + TestFlight when Apple secrets exist. The job uses `macos-26-intel` so the build can start while GitHub's arm64 macOS pool is failing to assign runners.
+
+See `STORE-SUBMISSION.md` for the Simten QA and submission checklist.

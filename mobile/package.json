@@ -1,0 +1,37 @@
+{
+  "name": "growth-os-crm-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Decoupled Capacitor 7 iOS and Android wrapper for Growth OS CRM",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "node scripts/lint.mjs",
+    "sync": "npm run build && cap sync",
+    "sync:android": "npm run build && cap sync android",
+    "sync:ios": "npm run build && cap sync ios",
+    "apply-native": "node scripts/apply-native-config.mjs",
+    "cap:android": "npm run sync:android && npm run apply-native",
+    "cap:ios": "npm run sync:ios && npm run apply-native"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/browser": "7.0.5",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/haptics": "7.0.5",
+    "@capacitor/ios": "7.6.11",
+    "@capacitor/network": "7.0.4",
+    "@capacitor/preferences": "7.0.4",
+    "@capacitor/push-notifications": "7.0.7",
+    "@capacitor/share": "7.0.4",
+    "@capacitor/splash-screen": "7.0.5",
+    "@capacitor/status-bar": "7.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3"
+  }
+}
