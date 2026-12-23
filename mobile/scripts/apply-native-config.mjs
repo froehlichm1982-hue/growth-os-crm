@@ -13,10 +13,90 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ssoJs = readFileSync(join(root, 'www/js/mobile-sso.js'), 'utf8');
 const bridgeJs = `${ssoJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
 
+const ANDROID_COMPILE_SDK = 36;
+const ANDROID_TARGET_SDK = 36;
+const ANDROID_MIN_SDK = 24;
+const ANDROID_AGP_VERSION = '8.9.1';
+const ANDROID_GRADLE_VERSION = '8.11.1';
+
 function writeIfChanged(path, contents) {
   mkdirSync(dirname(path), { recursive: true });
   if (existsSync(path) && readFileSync(path, 'utf8') === contents) return;
   writeFileSync(path, contents);
+}
+
+function replaceGradleInt(contents, key, value) {
+  const pattern = new RegExp(`(${key}\\s*=\\s*)\\d+`);
+  if (!pattern.test(contents)) {
+    throw new Error(`android gradle is missing ${key}`);
+  }
+  return contents.replace(pattern, `$1${value}`);
+}
+
+function resolveAndroidVersionCode() {
+  const raw = process.env.ANDROID_VERSION_CODE || process.env.GITHUB_RUN_NUMBER || '';
+  if (!raw) return null;
+  if (!/^[1-9]\d*$/.test(raw)) {
+    throw new Error(`ANDROID_VERSION_CODE must be a positive integer, got ${raw}`);
+  }
+  const value = Number(raw);
+  if (value > 2100000000) {
+    throw new Error(`ANDROID_VERSION_CODE ${value} exceeds the Play maximum`);
+  }
+  return value;
+}
+
+function patchAndroidGradle() {
+  const variablesPath = join(root, 'android/variables.gradle');
+  if (!existsSync(variablesPath)) {
+    console.log('android project not generated yet; skip Android Gradle patches');
+    return;
+  }
+
+  let variables = readFileSync(variablesPath, 'utf8');
+  variables = replaceGradleInt(variables, 'minSdkVersion', ANDROID_MIN_SDK);
+  variables = replaceGradleInt(variables, 'compileSdkVersion', ANDROID_COMPILE_SDK);
+  variables = replaceGradleInt(variables, 'targetSdkVersion', ANDROID_TARGET_SDK);
+  writeIfChanged(variablesPath, variables);
+
+  const rootGradlePath = join(root, 'android/build.gradle');
+  if (existsSync(rootGradlePath)) {
+    let rootGradle = readFileSync(rootGradlePath, 'utf8');
+    rootGradle = rootGradle.replace(
+      /com\.android\.tools\.build:gradle:[0-9.]+/,
+      `com.android.tools.build:gradle:${ANDROID_AGP_VERSION}`,
+    );
+    writeIfChanged(rootGradlePath, rootGradle);
+  }
+
+  const wrapperPath = join(root, 'android/gradle/wrapper/gradle-wrapper.properties');
+  if (existsSync(wrapperPath)) {
+    let wrapper = readFileSync(wrapperPath, 'utf8');
+    wrapper = wrapper.replace(
+      /gradle-[0-9.]+-(all|bin)\.zip/,
+      `gradle-${ANDROID_GRADLE_VERSION}-$1.zip`,
+    );
+    writeIfChanged(wrapperPath, wrapper);
+  }
+
+  const appGradlePath = join(root, 'android/app/build.gradle');
+  if (existsSync(appGradlePath)) {
+    let appGradle = readFileSync(appGradlePath, 'utf8');
+    if (!appGradle.includes('System.getenv("ANDROID_VERSION_CODE")')) {
+      appGradle = appGradle.replace(
+        /versionCode\s+\d+/,
+        'versionCode(((System.getenv("ANDROID_VERSION_CODE") ?: System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer))',
+      );
+    }
+    if (
+      !appGradle.includes('System.getenv("ANDROID_VERSION_CODE")') &&
+      !appGradle.includes('System.getenv("GITHUB_RUN_NUMBER")')
+    ) {
+      throw new Error('android/app/build.gradle is missing a versionCode assignment');
+    }
+    resolveAndroidVersionCode();
+    writeIfChanged(appGradlePath, appGradle);
+  }
 }
 
 function patchAndroid() {
@@ -25,6 +105,8 @@ function patchAndroid() {
     console.log('android project not generated yet; skip Android patches');
     return;
   }
+
+  patchAndroidGradle();
 
   let manifest = readFileSync(manifestPath, 'utf8');
   if (!manifest.includes('android.permission.POST_NOTIFICATIONS')) {

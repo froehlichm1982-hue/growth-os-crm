@@ -13,6 +13,7 @@
     "sync:android": "npm run build && cap sync android",
     "sync:ios": "npm run build && cap sync ios",
     "apply-native": "node scripts/apply-native-config.mjs",
+    "upload-play-internal": "node scripts/upload-play-internal.mjs",
     "cap:android": "npm run sync:android && npm run apply-native",
     "cap:ios": "npm run sync:ios && npm run apply-native"
   },

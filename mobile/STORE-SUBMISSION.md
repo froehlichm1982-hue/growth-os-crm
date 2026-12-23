@@ -21,6 +21,11 @@ Android signed release:
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
+Google Play Internal Track upload (keyless GitHub OIDC, no JSON key):
+
+- `GCP_WORKLOAD_IDENTITY_PROVIDER`
+- `GCP_PLAY_SERVICE_ACCOUNT`
+
 iOS signed release + TestFlight:
 
 - `APPLE_CERT_P12_BASE64`
@@ -78,7 +83,7 @@ Run on at least one recent iPhone and one recent Android phone.
 1. Confirm the Android workflow produced `app-release.aab` (or upload a locally signed AAB).
 2. Create the app with package `com.scalepointventures.crm`.
 3. Complete Data safety from the privacy notes.
-4. Upload the AAB to Internal testing.
+4. On `main`, CI uploads the signed AAB to Internal testing as a `draft` release by default. Promote the draft in Play Console after the first listing is ready, or re-run `workflow_dispatch` with `play_release_status=completed`.
 5. Add testers, then promote only after device QA.
 
 ## 6. Legal URLs (must be public)

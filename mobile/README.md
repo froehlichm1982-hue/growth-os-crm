@@ -107,7 +107,7 @@ Also required:
 
 ## CI
 
-- `.github/workflows/mobile-android.yml` — debug APK always; signed AAB when Android secrets exist
+- `.github/workflows/mobile-android.yml` — debug APK always; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24) and sets a monotonic `versionCode` from `github.run_number`. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
 - `.github/workflows/mobile-ios.yml` — unsigned/simulator-style project build always; signed IPA when Apple secrets exist; TestFlight upload only on `push` to `main` or `workflow_dispatch`. The job uses `macos-26-intel` so the build can start while GitHub's arm64 macOS pool is failing to assign runners.
 
 See `STORE-SUBMISSION.md` for the Simten QA and submission checklist.
