@@ -8,8 +8,10 @@
     "document-signed": FIRST_DOCUMENT_KEY,
   };
   var started = false;
+  var observing = false;
   var inFlight = false;
   var sessionError = false;
+  var sawUserGesture = false;
   var memoryStore = {};
 
   function cap() {
@@ -107,9 +109,87 @@
 
   function resetForTests() {
     started = false;
+    observing = false;
     inFlight = false;
     sessionError = false;
+    sawUserGesture = false;
     memoryStore = {};
+  }
+
+  function recognizePositiveMilestone(input) {
+    var snapshot = input && typeof input === "object" ? input : { text: input };
+    var text = String(
+      snapshot.text ||
+        snapshot.label ||
+        snapshot.stage ||
+        snapshot.status ||
+        snapshot.milestone ||
+        snapshot.type ||
+        "",
+    )
+      .trim()
+      .toLowerCase();
+    var path = String(snapshot.path || snapshot.url || "").toLowerCase();
+    if (!text && !path) return "";
+    if (
+      /deal-completed|document-signed/.test(text) ||
+      snapshot.milestone === "deal-completed" ||
+      snapshot.milestone === "document-signed"
+    ) {
+      return normalizeMilestone(snapshot.milestone || text);
+    }
+    var dealContext =
+      snapshot.kind === "deal" ||
+      /opportunit|deal|pipeline/.test(path) ||
+      /deal|opportunity|stage|pipeline|phase/.test(text);
+    var documentContext =
+      snapshot.kind === "document" ||
+      /sign|document|envelope|vertrag/.test(path) ||
+      /sign|document|envelope|vertrag|unterschrift/.test(text);
+    if (dealContext && /\b(won|customer|gewonnen|kunde)\b/.test(text)) {
+      return "deal-completed";
+    }
+    if (documentContext && /\b(signed|completed|unterschrieben|abgeschlossen)\b/.test(text)) {
+      return "document-signed";
+    }
+    return "";
+  }
+
+  function noteUserGesture() {
+    sawUserGesture = true;
+  }
+
+  function considerRecognizedMilestone(snapshot) {
+    if (!sawUserGesture) {
+      return Promise.resolve({ prompted: false, reason: "launch" });
+    }
+    var milestone = recognizePositiveMilestone(snapshot);
+    if (!milestone) {
+      return Promise.resolve({ prompted: false, reason: "unrecognized" });
+    }
+    return onPositiveMilestone(milestone, { hadError: false });
+  }
+
+  function observePositiveMilestones() {
+    if (observing) return;
+    observing = true;
+    if (!root.addEventListener) return;
+    root.addEventListener("pointerdown", noteUserGesture, true);
+    root.addEventListener("keydown", noteUserGesture, true);
+    root.addEventListener("click", function (event) {
+      noteUserGesture();
+      var target = event && event.target;
+      var text = "";
+      try {
+        var node = target && target.closest ? target.closest("button, a, [role='button'], [role='option'], [role='menuitem']") : target;
+        text = ((node && (node.innerText || node.textContent)) || "") + " " +
+          ((node && node.getAttribute && (node.getAttribute("aria-label") || "")) || "");
+      } catch (e) {}
+      considerRecognizedMilestone({
+        text: text,
+        path: (root.location && root.location.pathname) || "",
+      }).catch(function () {});
+    }, true);
   }
 
   function requestNativeReview() {
@@ -220,6 +300,7 @@
     root.addEventListener("spv:positive-milestone", handleBridgeEvent);
     root.addEventListener("spv:native-milestone", handleBridgeEvent);
     root.addEventListener("message", handleMessage);
+    observePositiveMilestones();
   }
 
   var api = {
@@ -229,6 +310,9 @@
     FIRST_DOCUMENT_KEY: FIRST_DOCUMENT_KEY,
     canPrompt: canPrompt,
     normalizeMilestone: normalizeMilestone,
+    recognizePositiveMilestone: recognizePositiveMilestone,
+    considerRecognizedMilestone: considerRecognizedMilestone,
+    observePositiveMilestones: observePositiveMilestones,
     onPositiveMilestone: onPositiveMilestone,
     markError: markError,
     resetForTests: resetForTests,

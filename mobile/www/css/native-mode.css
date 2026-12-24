@@ -56,18 +56,40 @@ html.growth-os-native.spv-native-bottom-nav [data-spv-hide-web-pill="true"] {
   display: none !important;
 }
 
-html.growth-os-native a[href*="portal.scalepoint-ventures.com"],
-html.growth-os-native [data-spv-hide-login-chrome="true"] {
+html.growth-os-native a[href*="portal.scalepoint-ventures.com"]:not(#spv-native-login-footer a),
+html.growth-os-native [data-spv-hide-login-chrome="true"]:not(#spv-native-login-footer):not(#spv-native-login-footer *) {
   display: none !important;
 }
 
 #spv-native-login-footer {
-  display: flex;
+  display: flex !important;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px 12px;
   margin: 20px 12px calc(16px + env(safe-area-inset-bottom, 0px));
   font: 500 13px/1.4 Inter, system-ui, sans-serif;
+}
+
+html.growth-os-native.spv-login-screen input,
+html.growth-os-native.spv-login-screen button,
+html.growth-os-native.spv-login-screen [role="button"],
+html.growth-os-native.spv-login-screen a {
+  min-height: 44px;
+}
+
+html.growth-os-native.spv-login-screen #reveal-password-button,
+html.growth-os-native.spv-login-screen [aria-label*="password" i],
+html.growth-os-native.spv-login-screen [aria-label*="Passwort"] {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+#spv-native-account-panel {
+  margin: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f5f5f0;
+  color: #111e32;
 }
 
 #spv-native-login-footer[hidden] {

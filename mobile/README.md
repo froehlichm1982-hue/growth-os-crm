@@ -16,7 +16,9 @@ This folder has its own `package.json` and `capacitor.config.ts`. It does not pa
 | Client portal hosts | `https://portal.scalepoint-ventures.com`, `https://<tenant>.portal.scalepoint-ventures.com` |
 | E-signature host | `https://sign.scalepoint-ventures.com` |
 | iOS deployment target | `15.0` |
+| App version | `1.2.0` |
 | Brand | Navy `#111E32`, teal `#469189` |
+| Adaptive launcher icon | Background `#0A1628`, teal accent `#14B8A6` |
 
 ## Architecture
 
@@ -83,9 +85,11 @@ The iOS and Android apps do not sell digital goods. Store commission is 0%. Subs
 
 ## Native workspace chrome
 
-When a signed-in workspace is open in the native app, the wrapper shows a full-width bottom bar for Deals, Contacts / Kontakte, Tasks / Aufgaben, and Profile / Profil. The floating web pill is hidden, and the page gets bottom padding so the last row stays tappable. The login screen keeps a minimal native footer: Privacy · Terms · Support, or Datenschutz · AGB · Support.
+When a signed-in workspace is open in the native app, the wrapper shows a full-width bottom bar for Deals, Contacts / Kontakte, Tasks / Aufgaben, and Profile / Profil. The floating web pill is hidden, and the page gets bottom padding so the last row stays tappable. After login on a workspace host, a narrow mobile viewport dismisses the desktop sidebar and opens Deals so content is visible immediately. The Profile tab injects an Account / Konto panel with a language picker, Sign out / Abmelden, and legal links.
 
-`@capacitor/preferences` stores the last workspace subdomain and locale so a returning session can reopen that workspace. Session tokens are still never written to Preferences.
+The login screen keeps a minimal native footer: Privacy · Terms · Support, or Datenschutz · AGB · Support. Those links stay visible; only the older web login chrome is hidden. Login inputs, buttons, and the password visibility toggle use 44×44 px touch targets.
+
+`@capacitor/preferences` stores the last workspace subdomain and the chosen locale. The stored locale is the single source of truth for the app chrome and the native bottom-nav labels. Session tokens are still never written to Preferences. Android hardware back closes an open sheet or modal before leaving the current screen.
 
 The splash screen hides as soon as the WebView reaches `DOMContentLoaded`, with a short safety timeout, instead of waiting on the previous 1.2s launch delay.
 
@@ -100,7 +104,7 @@ Do not request notification permission on first launch.
 
 ## In-app review
 
-`@capacitor-community/in-app-review` can show the native store review sheet after a positive milestone: the first completed deal or the first signed document. The CRM (or a test harness) triggers that through `window.SPVNative.onPositiveMilestone("deal-completed")`, `window.SPVNative.onPositiveMilestone("document-signed")`, or a `spv:positive-milestone` event.
+`@capacitor-community/in-app-review` can show the native store review sheet after a positive milestone: the first completed deal or the first signed document. The CRM (or a test harness) triggers that through `window.SPVNative.onPositiveMilestone("deal-completed")`, `window.SPVNative.onPositiveMilestone("document-signed")`, or a `spv:positive-milestone` event. A lightweight observer also recognizes a deal moved to Won / Customer or a signed document after a user gesture.
 
 The prompt never runs on launch, never runs after an error, and never asks a pre-question or offers an incentive. A local 90-day throttle allows at most one request. On web, or when the plugin is missing, the helper is a no-op.
 
@@ -114,7 +118,7 @@ Public URLs required before submission:
 | Terms | `/terms` | https://scalepoint-ventures.com/growthos/legal/terms |
 | Support | `/support` | https://scalepoint-ventures.com/growthos/crm/faq |
 | Impressum | `/impressum` | https://scalepoint-ventures.com/de/impressum |
-| Account deletion (Apple 5.1.1(v)) | `/account-deletion` | Request via privacy@scalepoint-ventures.com until a dedicated page is published |
+| Account deletion (Apple 5.1.1(v)) | `/account-deletion` | https://crm.scalepoint-ventures.com/account-deletion |
 
 Also required:
 
@@ -127,7 +131,7 @@ Also required:
 
 ## CI
 
-- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.1.0`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
+- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.2.0`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
 - `.github/workflows/mobile-ios.yml` — unsigned/simulator-style project build always; signed IPA when Apple secrets exist; TestFlight upload only on `push` to `main` or `workflow_dispatch`. The job uses `macos-26-intel` so the build can start while GitHub's arm64 macOS pool is failing to assign runners.
 
 See `STORE-SUBMISSION.md` for the Simten QA and submission checklist.

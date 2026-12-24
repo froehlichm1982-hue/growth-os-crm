@@ -8,6 +8,8 @@
   var started = false;
   var restored = false;
   var memoryStore = {};
+  var cachedLocale = "";
+  var startPromise = null;
 
   function cap() {
     return root.Capacitor;
@@ -50,12 +52,14 @@
   }
 
   function detectLocale() {
+    var stored = normalizeLocale(cachedLocale || readMemory(LOCALE_KEY) || "");
+    if (stored === "de" || stored === "en") return stored;
     try {
       var htmlLang = root.document && root.document.documentElement
         ? root.document.documentElement.lang
         : "";
       var fromHtml = normalizeLocale(htmlLang);
-      if (fromHtml) return fromHtml;
+      if (fromHtml === "de" || fromHtml === "en") return fromHtml;
     } catch (e) {}
     try {
       return normalizeLocale((root.navigator && root.navigator.language) || "en") || "en";
@@ -149,7 +153,8 @@
 
   function persistLocale(locale) {
     var clean = normalizeLocale(locale) || detectLocale();
-    if (!clean) return Promise.resolve("");
+    if (clean !== "de" && clean !== "en") clean = "en";
+    cachedLocale = clean;
     return writeStored(LOCALE_KEY, clean).then(function () {
       return clean;
     });
@@ -157,9 +162,35 @@
 
   function applyLocale(locale) {
     var clean = normalizeLocale(locale);
-    if (!clean || !root.document || !root.document.documentElement) return clean;
+    if (clean !== "de" && clean !== "en") clean = detectLocale();
+    cachedLocale = clean;
+    if (!root.document || !root.document.documentElement) return clean;
     root.document.documentElement.lang = clean;
     return clean;
+  }
+
+  function setLocale(locale) {
+    var clean = applyLocale(locale);
+    return persistLocale(clean).then(function () {
+      if (root.dispatchEvent && typeof root.CustomEvent === "function") {
+        try {
+          root.dispatchEvent(new root.CustomEvent("spv:locale-changed", { detail: { locale: clean } }));
+        } catch (e) {}
+      }
+      return clean;
+    });
+  }
+
+  function clearWorkspace() {
+    writeMemory(WORKSPACE_KEY, "");
+    var Preferences = plugin("Preferences");
+    if (Preferences && typeof Preferences.remove === "function") {
+      return Promise.resolve(Preferences.remove({ key: WORKSPACE_KEY })).catch(function () {});
+    }
+    if (Preferences && typeof Preferences.set === "function") {
+      return Promise.resolve(Preferences.set({ key: WORKSPACE_KEY, value: "" })).catch(function () {});
+    }
+    return Promise.resolve();
   }
 
   function currentHref() {
@@ -173,8 +204,11 @@
   function captureCurrentContext() {
     var href = currentHref();
     var workspace = workspaceFromUrl(href);
-    var locale = detectLocale();
-    var tasks = [persistLocale(locale)];
+    var stored = normalizeLocale(cachedLocale || readMemory(LOCALE_KEY) || "");
+    var locale = stored === "de" || stored === "en" ? stored : detectLocale();
+    var tasks = [];
+    if (!(stored === "de" || stored === "en")) tasks.push(persistLocale(locale));
+    else applyLocale(stored);
     if (workspace) tasks.push(persistWorkspace(workspace));
     return Promise.all(tasks).then(function () {
       return { workspace: workspace, locale: locale };
@@ -207,7 +241,10 @@
     return Promise.all([readStored(WORKSPACE_KEY), readStored(LOCALE_KEY)]).then(function (values) {
       var subdomain = String(values[0] || "").toLowerCase();
       var locale = normalizeLocale(values[1] || "");
-      if (locale) applyLocale(locale);
+      if (locale === "de" || locale === "en") {
+        cachedLocale = locale;
+        applyLocale(locale);
+      }
       if (!shouldRestoreWorkspace(href, subdomain)) {
         return { restored: false, reason: "skip", workspace: subdomain, locale: locale };
       }
@@ -226,17 +263,37 @@
     started = false;
     restored = false;
     memoryStore = {};
+    cachedLocale = "";
+    startPromise = null;
+  }
+
+  function notifyLocaleChanged(locale) {
+    if (root.dispatchEvent && typeof root.CustomEvent === "function") {
+      try {
+        root.dispatchEvent(new root.CustomEvent("spv:locale-changed", { detail: { locale: locale } }));
+      } catch (e) {}
+    }
   }
 
   function start() {
-    if (started) return Promise.resolve();
+    if (startPromise) return startPromise;
     started = true;
     if (!isNative() && !(root.__SPV_PREFS_ALLOW_NON_NATIVE)) {
-      return Promise.resolve();
+      startPromise = Promise.resolve();
+      return startPromise;
     }
-    return restoreWorkspace().then(function () {
+    startPromise = readStored(LOCALE_KEY).then(function (stored) {
+      var locale = normalizeLocale(stored || "");
+      if (locale === "de" || locale === "en") {
+        cachedLocale = locale;
+        applyLocale(locale);
+        notifyLocaleChanged(locale);
+      }
+      return restoreWorkspace();
+    }).then(function () {
       return captureCurrentContext();
     });
+    return startPromise;
   }
 
   var api = {
@@ -251,6 +308,8 @@
     persistWorkspace: persistWorkspace,
     persistLocale: persistLocale,
     applyLocale: applyLocale,
+    setLocale: setLocale,
+    clearWorkspace: clearWorkspace,
     captureCurrentContext: captureCurrentContext,
     shouldRestoreWorkspace: shouldRestoreWorkspace,
     restoreWorkspace: restoreWorkspace,

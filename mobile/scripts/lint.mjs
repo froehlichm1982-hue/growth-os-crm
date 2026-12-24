@@ -12,6 +12,7 @@ const files = [
   'www/js/billing-bridge.js',
   'www/js/app-preferences.js',
   'www/js/bottom-nav.js',
+  'www/js/native-workspace.js',
   'www/js/native-bridge.js',
   'capacitor.config.ts',
 ];

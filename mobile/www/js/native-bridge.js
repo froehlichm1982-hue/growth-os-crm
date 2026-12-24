@@ -200,12 +200,15 @@
       "#growth-os-native-banner{position:sticky;top:0;z-index:2147483646;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#111e32;color:#f4f7fb;font:600 13px/1.35 Inter,system-ui,sans-serif;text-align:center}" +
       "#growth-os-native-banner[hidden]{display:none!important}" +
       "#growth-os-native-billing-chip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483646;padding:12px 14px;border-radius:12px;background:#111e32;color:#f4f7fb;border:1px solid #469189;font:500 13px/1.4 Inter,system-ui,sans-serif}" +
-      "html.growth-os-native a[href*='portal.scalepoint-ventures.com']," +
-      "html.growth-os-native [data-spv-hide-login-chrome='true']{display:none!important}" +
-      "#spv-native-login-footer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin:20px 12px calc(16px + env(safe-area-inset-bottom,0px));font:500 13px/1.4 Inter,system-ui,sans-serif}" +
+      "html.growth-os-native a[href*='portal.scalepoint-ventures.com']:not(#spv-native-login-footer a)," +
+      "html.growth-os-native [data-spv-hide-login-chrome='true']:not(#spv-native-login-footer):not(#spv-native-login-footer *){display:none!important}" +
+      "#spv-native-login-footer{display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin:20px 12px calc(16px + env(safe-area-inset-bottom,0px));font:500 13px/1.4 Inter,system-ui,sans-serif;visibility:visible!important;opacity:1!important}" +
       "#spv-native-login-footer[hidden]{display:none!important}" +
-      "#spv-native-login-footer a{color:#469189;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}" +
-      "#spv-native-login-footer span{color:#8a93a3;display:inline-flex;align-items:center}";
+      "#spv-native-login-footer a{color:#469189;text-decoration:none;min-height:44px;min-width:44px;padding:8px 6px;display:inline-flex;align-items:center;justify-content:center}" +
+      "#spv-native-login-footer span{color:#8a93a3;display:inline-flex;align-items:center}" +
+      "html.growth-os-native.spv-login-screen input,html.growth-os-native.spv-login-screen button,html.growth-os-native.spv-login-screen [role='button'],html.growth-os-native.spv-login-screen a{min-height:44px!important}" +
+      "html.growth-os-native.spv-login-screen #sign-in-up-password,html.growth-os-native.spv-login-screen #sign-in-up-email,html.growth-os-native.spv-login-screen input[type='password'],html.growth-os-native.spv-login-screen input[type='email']{min-height:44px!important;min-width:44px!important}" +
+      "html.growth-os-native.spv-login-screen #reveal-password-button,html.growth-os-native.spv-login-screen [aria-label*='password' i],html.growth-os-native.spv-login-screen [aria-label*='Passwort' i]{min-height:44px!important;min-width:44px!important;width:44px;height:44px}";
     document.documentElement.appendChild(style);
   }
 
@@ -249,39 +252,93 @@
     return normalized === "/" || normalized === "/welcome" || /sign-?in|login|auth/.test(normalized);
   }
 
+  var LEGAL_HREFS = {
+    privacy: "https://scalepoint-ventures.com/growthos/legal/privacy",
+    terms: "https://scalepoint-ventures.com/growthos/legal/terms",
+    support: "https://scalepoint-ventures.com/growthos/crm/faq",
+  };
+
+  function isNativeLoginFooterNode(node) {
+    if (!node) return false;
+    if (node.id === "spv-native-login-footer") return true;
+    if (node.closest && node.closest("#spv-native-login-footer")) return true;
+    var current = node;
+    while (current) {
+      if (current.id === "spv-native-login-footer") return true;
+      current = current.parentElement;
+    }
+    return false;
+  }
+
+  function hideLegacyLoginChrome() {
+    var chrome = document.querySelectorAll(
+      "a[href*='portal.scalepoint-ventures.com']," +
+        "a[href*='scalepoint-ventures.com/en/privacy']," +
+        "a[href*='scalepoint-ventures.com/de/datenschutz']," +
+        "a[href*='scalepoint-ventures.com/en/legal-notice']," +
+        "a[href*='scalepoint-ventures.com/de/impressum']," +
+        "a[href*='scalepoint-ventures.com/growthos/legal/privacy']," +
+        "a[href*='scalepoint-ventures.com/growthos/legal/terms']," +
+        "a[href*='scalepoint-ventures.com/growthos/crm/faq']",
+    );
+    for (var i = 0; i < chrome.length; i++) {
+      var node = chrome[i];
+      if (isNativeLoginFooterNode(node)) continue;
+      node.setAttribute("data-spv-hide-login-chrome", "true");
+      var parent = node.parentElement;
+      if (
+        parent &&
+        parent !== document.body &&
+        parent !== document.documentElement &&
+        !isNativeLoginFooterNode(parent) &&
+        parent.querySelectorAll("a").length <= 4
+      ) {
+        parent.setAttribute("data-spv-hide-login-chrome", "true");
+      }
+    }
+  }
+
+  function applyLoginTouchTargets() {
+    if (!document.documentElement) return;
+    if (isLoginScreen()) {
+      document.documentElement.classList.add("spv-login-screen");
+    } else {
+      document.documentElement.classList.remove("spv-login-screen");
+    }
+    if (!isLoginScreen() || !document.querySelectorAll) return;
+    var controls = document.querySelectorAll(
+      "input, button, [role='button'], #reveal-password-button, [aria-label*='password' i], [aria-label*='Passwort' i]",
+    );
+    for (var i = 0; i < controls.length; i++) {
+      var el = controls[i];
+      if (isNativeLoginFooterNode(el)) continue;
+      el.style.setProperty("min-height", "44px", "important");
+      var label = String((el.getAttribute && (el.getAttribute("aria-label") || el.id)) || "");
+      if (
+        el.id === "reveal-password-button" ||
+        /password|Passwort|👁/.test(label) ||
+        (el.textContent && String(el.textContent).indexOf("👁") !== -1)
+      ) {
+        el.style.setProperty("min-width", "44px", "important");
+        el.style.setProperty("width", "44px", "important");
+        el.style.setProperty("height", "44px", "important");
+      }
+    }
+  }
+
   function applyNativeLoginFooter() {
     var footer = document.getElementById("spv-native-login-footer");
+    applyLoginTouchTargets();
     if (!isLoginScreen()) {
       if (footer) footer.hidden = true;
-      return;
+      return { visible: false };
     }
     var lang = loginLocale();
     var labels = lang === "de"
       ? { privacy: "Datenschutz", terms: "AGB", support: "Support" }
       : { privacy: "Privacy", terms: "Terms", support: "Support" };
-    var hrefs = lang === "de"
-      ? {
-          privacy: "https://scalepoint-ventures.com/de/datenschutz",
-          terms: "https://scalepoint-ventures.com/de/impressum",
-          support: "https://scalepoint-ventures.com/growthos/crm/faq",
-        }
-      : {
-          privacy: "https://scalepoint-ventures.com/en/privacy",
-          terms: "https://scalepoint-ventures.com/en/legal-notice",
-          support: "https://scalepoint-ventures.com/growthos/crm/faq",
-        };
 
-    var chrome = document.querySelectorAll(
-      "a[href*='portal.scalepoint-ventures.com'], a[href*='scalepoint-ventures.com/en/privacy'], a[href*='scalepoint-ventures.com/de/datenschutz'], a[href*='scalepoint-ventures.com/en/legal-notice'], a[href*='scalepoint-ventures.com/de/impressum']",
-    );
-    for (var i = 0; i < chrome.length; i++) {
-      var node = chrome[i];
-      node.setAttribute("data-spv-hide-login-chrome", "true");
-      var parent = node.parentElement;
-      if (parent && parent !== document.body && parent.querySelectorAll("a").length <= 4) {
-        parent.setAttribute("data-spv-hide-login-chrome", "true");
-      }
-    }
+    hideLegacyLoginChrome();
 
     if (!footer) {
       footer = document.createElement("nav");
@@ -290,16 +347,22 @@
       document.documentElement.appendChild(footer);
     }
     footer.hidden = false;
+    footer.removeAttribute("data-spv-hide-login-chrome");
     var markup =
-      '<a data-external="true" href="' + hrefs.privacy + '">' + labels.privacy + "</a>" +
+      '<a data-external="true" href="' + LEGAL_HREFS.privacy + '">' + labels.privacy + "</a>" +
       "<span aria-hidden='true'>·</span>" +
-      '<a data-external="true" href="' + hrefs.terms + '">' + labels.terms + "</a>" +
+      '<a data-external="true" href="' + LEGAL_HREFS.terms + '">' + labels.terms + "</a>" +
       "<span aria-hidden='true'>·</span>" +
-      '<a data-external="true" href="' + hrefs.support + '">' + labels.support + "</a>";
+      '<a data-external="true" href="' + LEGAL_HREFS.support + '">' + labels.support + "</a>";
     if (footer.getAttribute("data-spv-footer") !== markup) {
       footer.setAttribute("data-spv-footer", markup);
       footer.innerHTML = markup;
     }
+    var footerLinks = footer.querySelectorAll ? footer.querySelectorAll("a") : [];
+    for (var i = 0; i < footerLinks.length; i++) {
+      footerLinks[i].removeAttribute("data-spv-hide-login-chrome");
+    }
+    return { visible: true, locale: lang, hrefs: LEGAL_HREFS };
   }
 
   function applyReadableStatusBar() {
@@ -328,6 +391,9 @@
     if (window.SPVBottomNav && window.SPVBottomNav.render) {
       window.SPVBottomNav.render();
     }
+    if (window.SPVNativeWorkspace && window.SPVNativeWorkspace.sync) {
+      window.SPVNativeWorkspace.sync();
+    }
   }
 
   function startNativeMode() {
@@ -343,6 +409,12 @@
     if (window.SPVBottomNav && window.SPVBottomNav.start) {
       window.SPVBottomNav.start();
     }
+    if (window.SPVNativeWorkspace && window.SPVNativeWorkspace.start) {
+      window.SPVNativeWorkspace.start();
+    }
+    if (window.SPVInAppReview && window.SPVInAppReview.observePositiveMilestones) {
+      window.SPVInAppReview.observePositiveMilestones();
+    }
     if (window.SPVBillingBridge && window.SPVBillingBridge.start) {
       window.SPVBillingBridge.start().catch(function () {});
     }
@@ -357,6 +429,9 @@
         applyNativeLoginFooter();
         if (window.SPVBottomNav && window.SPVBottomNav.render) {
           window.SPVBottomNav.render();
+        }
+        if (window.SPVNativeWorkspace && window.SPVNativeWorkspace.sync) {
+          window.SPVNativeWorkspace.sync();
         }
       } finally {
         chromeSyncing = false;
@@ -382,6 +457,9 @@
     var App = plugin("App");
     if (App && App.addListener) {
       App.addListener("backButton", function (ev) {
+        if (window.SPVNativeWorkspace && window.SPVNativeWorkspace.handleBackButton) {
+          if (window.SPVNativeWorkspace.handleBackButton()) return;
+        }
         if (window.history.length > 1 && (!ev || ev.canGoBack !== false)) {
           window.history.back();
         } else if (App.minimizeApp) {
@@ -407,6 +485,8 @@
 
   window.SPVNative = window.SPVNative || {};
   window.SPVNative.isAppHost = isAppHost;
+  window.SPVNative.applyNativeLoginFooter = applyNativeLoginFooter;
+  window.SPVNative.isLoginScreen = isLoginScreen;
   if (window.SPVMobileSso && window.SPVMobileSso.startMobileSso) {
     window.SPVNative.startMobileSso = window.SPVMobileSso.startMobileSso;
   }
@@ -460,6 +540,10 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
       isAppHost: isAppHost,
+      isLoginScreen: isLoginScreen,
+      applyNativeLoginFooter: applyNativeLoginFooter,
+      hideLegacyLoginChrome: hideLegacyLoginChrome,
+      LEGAL_HREFS: LEGAL_HREFS,
     };
   }
 

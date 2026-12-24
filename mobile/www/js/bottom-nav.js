@@ -118,7 +118,7 @@
       "html." + ACTIVE_CLASS + " .sisuop5," +
       "html." + ACTIVE_CLASS + " .sqdn5k7," +
       "html." + ACTIVE_CLASS + " [data-spv-hide-web-pill='true']{display:none!important;height:0!important;pointer-events:none!important}" +
-      "html." + ACTIVE_CLASS + " body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}" +
+      "html." + ACTIVE_CLASS + " body,html." + ACTIVE_CLASS + " #root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}" +
       "html." + ACTIVE_CLASS + " #growth-os-native-billing-chip{bottom:calc(76px + env(safe-area-inset-bottom,0px))}" +
       "#" + NAV_ID + "{position:fixed;left:0;right:0;bottom:0;z-index:2147483645;display:flex;align-items:stretch;justify-content:space-around;gap:0;min-height:56px;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:#F5F5F0;border-top:1px solid rgba(17,30,50,0.12);box-shadow:0 -8px 24px rgba(17,30,50,0.08);font:600 11px/1.2 Inter,system-ui,sans-serif}" +
       "#" + NAV_ID + "[hidden]{display:none!important}" +
@@ -258,6 +258,7 @@
     wrap("replaceState");
     if (root.addEventListener) {
       root.addEventListener("popstate", render);
+      root.addEventListener("spv:locale-changed", render);
     }
   }
 

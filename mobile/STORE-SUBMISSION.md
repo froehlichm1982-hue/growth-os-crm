@@ -94,11 +94,10 @@ Publish these on a crawlable host before review. Until `/privacy` and friends ex
 - Terms: https://scalepoint-ventures.com/growthos/legal/terms
 - Support: https://scalepoint-ventures.com/growthos/crm/faq
 - Impressum: https://scalepoint-ventures.com/de/impressum
-- Account deletion: required by Apple 5.1.1(v) because the web product allows self-signup. Publish `/account-deletion` (or equivalent) that explains how to delete the account. Interim contact: privacy@scalepoint-ventures.com
+- Account deletion: https://crm.scalepoint-ventures.com/account-deletion
 
 ## 7. Guideline reminders
 
 - 4.2 Minimum functionality: native splash, offline shell, share, haptics, network banner, back-button handling
 - 3.1.3(a)/(b): no in-app purchase; reader / enterprise companion
 - 5.1.1(v): account deletion path for self-signup products
-- Do not mention Twenty in store copy
