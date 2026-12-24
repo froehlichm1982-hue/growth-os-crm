@@ -15,6 +15,7 @@ const required = [
   'js/billing-bridge.js',
   'js/app-preferences.js',
   'js/bottom-nav.js',
+  'js/native-workspace.js',
   'js/native-bridge.js',
   'css/native-mode.css',
   'assets/icon-512.png',

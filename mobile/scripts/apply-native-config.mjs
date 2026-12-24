@@ -17,11 +17,12 @@ const reviewJs = readFileSync(join(root, 'www/js/in-app-review.js'), 'utf8');
 const billingJs = readFileSync(join(root, 'www/js/billing-bridge.js'), 'utf8');
 const prefsJs = readFileSync(join(root, 'www/js/app-preferences.js'), 'utf8');
 const bottomNavJs = readFileSync(join(root, 'www/js/bottom-nav.js'), 'utf8');
-const bridgeJs = `${ssoJs}\n${reviewJs}\n${billingJs}\n${prefsJs}\n${bottomNavJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
+const workspaceJs = readFileSync(join(root, 'www/js/native-workspace.js'), 'utf8');
+const bridgeJs = `${ssoJs}\n${reviewJs}\n${billingJs}\n${prefsJs}\n${bottomNavJs}\n${workspaceJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const LAUNCHER_LABEL = 'SPV CRM';
-const APP_VERSION_NAME = '1.1.0';
+const APP_VERSION_NAME = '1.2.0';
 const IOS_DEPLOYMENT_TARGET = '15.0';
 const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
 # Conservative: Capacitor discovers plugins and WebView bridges by class name.
@@ -73,6 +74,14 @@ const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
 `;
 const STATUS_BAR_COLOR = '#F5F5F0';
 const SPLASH_BACKGROUND = '#111E32';
+const ICON_BACKGROUND = '#0A1628';
+const MIPMAP_BUCKETS = [
+  { dir: 'mipmap-mdpi', launcher: 48, foreground: 108 },
+  { dir: 'mipmap-hdpi', launcher: 72, foreground: 162 },
+  { dir: 'mipmap-xhdpi', launcher: 96, foreground: 216 },
+  { dir: 'mipmap-xxhdpi', launcher: 144, foreground: 324 },
+  { dir: 'mipmap-xxxhdpi', launcher: 192, foreground: 432 },
+];
 
 const ANDROID_COMPILE_SDK = 36;
 const ANDROID_TARGET_SDK = 36;
@@ -457,7 +466,7 @@ public class MainActivity extends BridgeActivity {
     join(root, 'android/app/src/main/res/values/ic_launcher_background.xml'),
     `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">${SPLASH_BACKGROUND}</color>
+    <color name="ic_launcher_background">${ICON_BACKGROUND}</color>
 </resources>
 `,
   );
@@ -530,8 +539,6 @@ function walkFiles(dir, acc = []) {
 }
 
 function copyAndroidBrandAssets() {
-  const iconSrc = join(root, 'resources/icon.png');
-  const foregroundSrc = join(root, 'resources/icon-foreground.png');
   const splashSrc = join(root, 'resources/splash.png');
   const splashIconSrc = existsSync(join(root, 'resources/splash-icon.png'))
     ? join(root, 'resources/splash-icon.png')
@@ -548,13 +555,31 @@ function copyAndroidBrandAssets() {
     if (file.endsWith('/splash.png')) {
       copyIfDifferent(splashSrc, file);
     }
-    if (file.endsWith('/ic_launcher_foreground.png')) {
-      copyIfDifferent(foregroundSrc, file);
-    }
-    if (file.endsWith('/ic_launcher.png') || file.endsWith('/ic_launcher_round.png')) {
-      copyIfDifferent(iconSrc, file);
+  }
+
+  for (const bucket of MIPMAP_BUCKETS) {
+    const generatedDir = join(root, 'resources/android', bucket.dir);
+    const destDir = join(resRoot, bucket.dir);
+    mkdirSync(destDir, { recursive: true });
+    for (const name of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
+      const generated = join(generatedDir, name);
+      const fallback = join(destDir, name);
+      if (existsSync(generated)) {
+        copyIfDifferent(generated, fallback);
+      } else if (!existsSync(fallback)) {
+        throw new Error(`missing density icon ${bucket.dir}/${name}`);
+      }
     }
   }
+
+  writeIfChanged(
+    join(resRoot, 'drawable/ic_launcher_background.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="${ICON_BACKGROUND}" />
+</shape>
+`,
+  );
 }
 
 function addSwiftFileToPbx(pbx) {

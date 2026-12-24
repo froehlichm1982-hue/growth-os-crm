@@ -52,8 +52,9 @@ test('native wrappers intercept Google OAuth and keep a readable Android status 
     join(root, 'android/app/src/main/res/values/ic_launcher_background.xml'),
     'utf8',
   );
-  assert.match(launcherBg, /#111E32/);
+  assert.match(launcherBg, /#0A1628/);
   assert.equal(launcherBg.includes('#FFFFFF'), false);
+  assert.equal(launcherBg.includes('#111E32'), false);
 
   const capacitorConfig = readFileSync(join(root, 'capacitor.config.ts'), 'utf8');
   assert.match(capacitorConfig, /style:\s*'LIGHT'/);
