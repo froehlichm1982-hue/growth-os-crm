@@ -1,9 +1,9 @@
 
 # Store submission handoff (Simten)
 
-Growth OS CRM native wrapper. Do not submit until the checklist below is green.
+ScalePoint CRM native wrapper. Do not submit until the checklist below is green.
 
-- App name: Growth OS CRM
+- App name: ScalePoint CRM
 - Bundle / application ID: `com.scalepointventures.crm`
 - Default language: English, with German listing copy
 - Target countries: AT, DE, FI, SE, CH, NL
@@ -48,7 +48,7 @@ Provide an isolated review workspace that is **not** a customer tenant.
 
 Review note (paste):
 
-> Growth OS CRM is a B2B companion for existing company workspaces. Sign in with the demo email and password. Plan changes are managed by the company administrator on the web; the iOS/Android apps do not offer checkout.
+> ScalePoint CRM is a B2B companion for existing company workspaces. Sign in with the demo email and password. Plan changes are managed by the company administrator on the web; the iOS/Android apps do not offer checkout.
 
 ## 3. Device QA
 

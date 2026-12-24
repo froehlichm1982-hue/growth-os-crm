@@ -11,7 +11,11 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ssoJs = readFileSync(join(root, 'www/js/mobile-sso.js'), 'utf8');
-const bridgeJs = `${ssoJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
+const reviewJs = readFileSync(join(root, 'www/js/in-app-review.js'), 'utf8');
+const bridgeJs = `${ssoJs}\n${reviewJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
+
+const APP_DISPLAY_NAME = 'ScalePoint CRM';
+const IOS_DEPLOYMENT_TARGET = '15.0';
 
 const ANDROID_COMPILE_SDK = 36;
 const ANDROID_TARGET_SDK = 36;
@@ -200,6 +204,20 @@ public class MainActivity extends BridgeActivity {
 `,
   );
 
+  const stringsPath = join(root, 'android/app/src/main/res/values/strings.xml');
+  if (existsSync(stringsPath)) {
+    let strings = readFileSync(stringsPath, 'utf8');
+    strings = strings.replace(
+      /<string name="app_name">[^<]*<\/string>/,
+      `<string name="app_name">${APP_DISPLAY_NAME}</string>`,
+    );
+    strings = strings.replace(
+      /<string name="title_activity_main">[^<]*<\/string>/,
+      `<string name="title_activity_main">${APP_DISPLAY_NAME}</string>`,
+    );
+    writeIfChanged(stringsPath, strings);
+  }
+
   const colorsPath = join(root, 'android/app/src/main/res/values/colors.xml');
   if (existsSync(colorsPath)) {
     let colors = readFileSync(colorsPath, 'utf8');
@@ -266,6 +284,14 @@ function patchIos() {
 
   let info = readFileSync(infoPath, 'utf8');
   info = info.replaceAll('growthoscrm', 'spvcrm');
+  info = info.replace(
+    /<key>CFBundleDisplayName<\/key>\s*<string>[^<]*<\/string>/,
+    `<key>CFBundleDisplayName</key>\n\t<string>${APP_DISPLAY_NAME}</string>`,
+  );
+  info = info.replace(
+    /<key>CFBundleName<\/key>\s*<string>[^<]*<\/string>/,
+    `<key>CFBundleName</key>\n\t<string>${APP_DISPLAY_NAME}</string>`,
+  );
   if (!info.includes('spvcrm')) {
     info = info.replace(
       '</dict>\n</plist>',
@@ -376,7 +402,18 @@ class GrowthOsBridgeViewController: CAPBridgeViewController {
       );
     }
     pbx = pbx.replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, 'PRODUCT_BUNDLE_IDENTIFIER = com.scalepointventures.crm;');
+    pbx = pbx.replace(
+      /IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g,
+      `IPHONEOS_DEPLOYMENT_TARGET = ${IOS_DEPLOYMENT_TARGET};`,
+    );
     writeIfChanged(pbxPath, pbx);
+  }
+
+  const podfilePath = join(root, 'ios/App/Podfile');
+  if (existsSync(podfilePath)) {
+    let podfile = readFileSync(podfilePath, 'utf8');
+    podfile = podfile.replace(/platform :ios, '[^']+'/, `platform :ios, '${IOS_DEPLOYMENT_TARGET}'`);
+    writeIfChanged(podfilePath, podfile);
   }
 
   const iconSrc = join(root, 'resources/icon.png');

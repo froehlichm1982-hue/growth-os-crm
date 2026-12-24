@@ -1,22 +1,25 @@
 
-# Growth OS CRM mobile wrapper
+# ScalePoint CRM mobile wrapper
 
-Decoupled Capacitor 7 iOS and Android shell for the live Growth OS CRM web app.
+Decoupled Capacitor 7 iOS and Android shell for the live ScalePoint CRM web app.
 
 This folder has its own `package.json` and `capacitor.config.ts`. It does not participate in the CRM web/server build, Docker images, Compose files, or Caddy config.
 
 | Item | Value |
 |---|---|
-| App name | Growth OS CRM |
+| App name | ScalePoint CRM |
 | Bundle ID / Application ID | `com.scalepointventures.crm` |
 | Custom URL scheme | `spvcrm://` |
 | Live start URL | `https://crm.scalepoint-ventures.com` |
 | Workspace hosts | `https://<workspace>.crm.scalepoint-ventures.com` |
+| Client portal hosts | `https://portal.scalepoint-ventures.com`, `https://<tenant>.portal.scalepoint-ventures.com` |
+| E-signature host | `https://sign.scalepoint-ventures.com` |
+| iOS deployment target | `15.0` |
 | Brand | Navy `#111E32`, teal `#469189` |
 
 ## Architecture
 
-The native apps load the live CRM in the Capacitor WebView (`server.url`). Workspace login redirects from `crm.scalepoint-ventures.com` to `<workspace>.crm.scalepoint-ventures.com` stay inside the WebView because both hosts are listed in `server.allowNavigation`.
+The native apps load the live CRM in the Capacitor WebView (`server.url`). Workspace login redirects from `crm.scalepoint-ventures.com` to `<workspace>.crm.scalepoint-ventures.com` stay inside the WebView because both hosts are listed in `server.allowNavigation`. Client portal hosts (`portal.scalepoint-ventures.com`, `*.portal.scalepoint-ventures.com`) and the e-signature host (`sign.scalepoint-ventures.com`) also stay inside the WebView.
 
 Any other host opens in the system browser through `@capacitor/browser`.
 
@@ -46,7 +49,7 @@ npm run apply-native
 
 ## iOS WKWebView cross-subdomain cookies and session notes
 
-Growth OS CRM is multi-workspace. Sign-in starts on `crm.scalepoint-ventures.com` and then redirects to `<workspace>.crm.scalepoint-ventures.com`.
+ScalePoint CRM is multi-workspace. Sign-in starts on `crm.scalepoint-ventures.com` and then redirects to `<workspace>.crm.scalepoint-ventures.com`.
 
 What the wrapper does:
 
@@ -56,7 +59,7 @@ What the wrapper does:
 
 What to verify on a device after the first TestFlight / internal build:
 
-1. **Login token hand-off.** Twenty issues a short-lived login token on the sign-in host, then redirects to the workspace host, which exchanges the token and stores the session on that workspace origin. If `allowNavigation` is wrong, iOS opens Safari and the workspace never receives the token.
+1. **Login token hand-off.** The CRM issues a short-lived login token on the sign-in host, then redirects to the workspace host, which exchanges the token and stores the session on that workspace origin. If `allowNavigation` is wrong, iOS opens Safari and the workspace never receives the token.
 2. **Origin isolation.** `localStorage`, IndexedDB, and host-only cookies on `crm.scalepoint-ventures.com` are **not** visible on `acme.crm.scalepoint-ventures.com`. That is normal browser origin policy. The login-token redirect is the supported hand-off; do not expect a shared `localStorage` session across subdomains.
 3. **Cookie Domain.** If the CRM sets a cookie, it must use `Domain=.crm.scalepoint-ventures.com` (or be re-established on the workspace host). Host-only cookies stay on the host that set them. `Secure` and `SameSite=Lax` (or `None` for cross-site POSTs) are required on HTTPS.
 4. **WKWebView is not Safari.** Cookies and website data live in the app container. Signing in inside the app does not sign the user into Safari, and the reverse is also true. ITP still applies inside WKWebView.
@@ -83,6 +86,12 @@ The iOS and Android apps do not sell digital goods. Store commission is 0%. Subs
 - Android: place `google-services.json` locally (gitignored) after creating a Firebase project.
 
 Do not request notification permission on first launch.
+
+## In-app review
+
+`@capacitor-community/in-app-review` can show the native store review sheet after a positive milestone: the first completed deal or the first signed document. The CRM (or a test harness) triggers that through `window.SPVNative.onPositiveMilestone("deal-completed")`, `window.SPVNative.onPositiveMilestone("document-signed")`, or a `spv:positive-milestone` event.
+
+The prompt never runs on launch, never runs after an error, and never asks a pre-question or offers an incentive. A local 90-day throttle allows at most one request. On web, or when the plugin is missing, the helper is a no-op.
 
 ## Store compliance checklist
 

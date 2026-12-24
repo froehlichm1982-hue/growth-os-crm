@@ -11,6 +11,7 @@ const required = [
   'css/shell.css',
   'js/shell.js',
   'js/mobile-sso.js',
+  'js/in-app-review.js',
   'js/native-bridge.js',
   'css/native-mode.css',
   'assets/icon-512.png',
@@ -26,7 +27,7 @@ if (missing.length) {
 }
 
 const html = readFileSync(join(www, 'index.html'), 'utf8');
-if (!html.includes('Growth OS CRM') || !html.includes('#111E32')) {
+if (!html.includes('ScalePoint CRM') || !html.includes('#111E32')) {
   console.error('www/index.html is missing required branding markers');
   process.exit(1);
 }
@@ -50,5 +51,5 @@ function walk(dir, acc = []) {
 }
 
 const files = walk(www);
-console.log(`Growth OS CRM mobile shell OK (${files.length} files in www/)`);
+console.log(`ScalePoint CRM mobile shell OK (${files.length} files in www/)`);
 console.log(`server default: https://crm.scalepoint-ventures.com`);

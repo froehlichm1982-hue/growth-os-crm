@@ -3,33 +3,33 @@
   var SERVER_URL = "https://crm.scalepoint-ventures.com";
   var STRINGS = {
     en: {
-      offlineBanner: "You are offline. Growth OS CRM will reconnect automatically.",
+      offlineBanner: "You are offline. ScalePoint CRM will reconnect automatically.",
       lede: "Pipeline, contacts and the next step for every deal.",
       connecting: "Connecting to your workspace…",
       reconnect: "Reconnect",
-      share: "Share Growth OS CRM",
+      share: "Share ScalePoint CRM",
       nativeTitle: "Native app",
       nativeBody:
-        "This installed app keeps workspace sign-in inside Growth OS CRM, shows a native offline screen, and opens other websites in the system browser.",
+        "This installed app keeps workspace sign-in inside ScalePoint CRM, shows a native offline screen, and opens other websites in the system browser.",
       billing: "Plan and billing: Managed by company administrator on the web.",
       offline: "No network connection. Check Wi-Fi or mobile data, then reconnect.",
-      online: "Back online. Opening Growth OS CRM…",
+      online: "Back online. Opening ScalePoint CRM…",
     },
     de: {
       offlineBanner:
-        "Du bist offline. Growth OS CRM verbindet sich automatisch neu.",
+        "Du bist offline. ScalePoint CRM verbindet sich automatisch neu.",
       lede: "Pipeline, Kontakte und der nächste Schritt für jeden Deal.",
       connecting: "Verbindung zu deinem Workspace…",
       reconnect: "Neu verbinden",
-      share: "Growth OS CRM teilen",
+      share: "ScalePoint CRM teilen",
       nativeTitle: "Native App",
       nativeBody:
-        "Diese installierte App hält die Workspace-Anmeldung in Growth OS CRM, zeigt einen nativen Offline-Bildschirm und öffnet andere Websites im Systembrowser.",
+        "Diese installierte App hält die Workspace-Anmeldung in ScalePoint CRM, zeigt einen nativen Offline-Bildschirm und öffnet andere Websites im Systembrowser.",
       billing:
         "Plan und Abrechnung: Wird vom Unternehmensadministrator im Web verwaltet.",
       offline:
         "Keine Netzverbindung. Prüfe WLAN oder mobile Daten und verbinde dich neu.",
-      online: "Wieder online. Growth OS CRM wird geöffnet…",
+      online: "Wieder online. ScalePoint CRM wird geöffnet…",
     },
   };
 

@@ -8,6 +8,7 @@ const files = [
   'www/index.html',
   'www/js/shell.js',
   'www/js/mobile-sso.js',
+  'www/js/in-app-review.js',
   'www/js/native-bridge.js',
   'capacitor.config.ts',
 ];

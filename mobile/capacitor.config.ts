@@ -12,6 +12,9 @@ const serverUrl = (
 const allowNavigation = [
   'crm.scalepoint-ventures.com',
   '*.crm.scalepoint-ventures.com',
+  'portal.scalepoint-ventures.com',
+  '*.portal.scalepoint-ventures.com',
+  'sign.scalepoint-ventures.com',
 ];
 
 const extraHost = (() => {
@@ -31,7 +34,7 @@ if (extraHost && !allowNavigation.includes(extraHost)) {
 
 const config: CapacitorConfig = {
   appId: 'com.scalepointventures.crm',
-  appName: 'Growth OS CRM',
+  appName: 'ScalePoint CRM',
   webDir: 'www',
   backgroundColor: '#111E32',
   loggingBehavior: 'debug',

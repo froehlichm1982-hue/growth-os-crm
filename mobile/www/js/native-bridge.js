@@ -2,8 +2,13 @@
 (function () {
   var APP_HOSTS = [
     "crm.scalepoint-ventures.com",
+    "portal.scalepoint-ventures.com",
+    "sign.scalepoint-ventures.com",
   ];
-  var APP_HOST_SUFFIX = ".crm.scalepoint-ventures.com";
+  var APP_HOST_SUFFIXES = [
+    ".crm.scalepoint-ventures.com",
+    ".portal.scalepoint-ventures.com",
+  ];
   var BILLING_HOST_PARTS = [
     "stripe.com",
     "billing.scalepoint-ventures.com",
@@ -34,8 +39,15 @@
 
   function isAppHost(host) {
     if (!host) return false;
-    if (APP_HOSTS.indexOf(host) !== -1) return true;
-    return host.endsWith(APP_HOST_SUFFIX);
+    var normalized = String(host).toLowerCase();
+    if (APP_HOSTS.indexOf(normalized) !== -1) return true;
+    for (var i = 0; i < APP_HOST_SUFFIXES.length; i++) {
+      var suffix = APP_HOST_SUFFIXES[i];
+      if (normalized.length > suffix.length && normalized.slice(-suffix.length) === suffix) {
+        return true;
+      }
+    }
+    return false;
   }
 
   function isBillingUrl(url) {
@@ -82,7 +94,7 @@
     banner.id = "growth-os-native-banner";
     banner.hidden = true;
     banner.setAttribute("role", "status");
-    banner.textContent = "You are offline. Reconnect to continue in Growth OS CRM.";
+    banner.textContent = "You are offline. Reconnect to continue in ScalePoint CRM.";
     document.documentElement.appendChild(banner);
   }
 
@@ -247,8 +259,12 @@
   }
 
   window.SPVNative = window.SPVNative || {};
+  window.SPVNative.isAppHost = isAppHost;
   if (window.SPVMobileSso && window.SPVMobileSso.startMobileSso) {
     window.SPVNative.startMobileSso = window.SPVMobileSso.startMobileSso;
+  }
+  if (window.SPVInAppReview && window.SPVInAppReview.onPositiveMilestone) {
+    window.SPVNative.onPositiveMilestone = window.SPVInAppReview.onPositiveMilestone;
   }
 
   window.GrowthOsNative = {
@@ -268,19 +284,34 @@
       }
       if (Share && Share.share) {
         return Share.share(payload || {
-          title: "Growth OS CRM",
-          text: "Growth OS CRM — pipeline, contacts and the next step for every deal.",
+          title: "ScalePoint CRM",
+          text: "ScalePoint CRM — pipeline, contacts and the next step for every deal.",
           url: "https://crm.scalepoint-ventures.com",
         });
       }
       return Promise.resolve();
     },
     hidePurchaseUi: hidePurchaseUi,
+    isAppHost: isAppHost,
+    onPositiveMilestone: function (milestone, options) {
+      if (window.SPVInAppReview && window.SPVInAppReview.onPositiveMilestone) {
+        return window.SPVInAppReview.onPositiveMilestone(milestone, options);
+      }
+      return Promise.resolve({ prompted: false, reason: "unavailable" });
+    },
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", startNativeMode);
-  } else {
-    startNativeMode();
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+      isAppHost: isAppHost,
+    };
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startNativeMode);
+    } else {
+      startNativeMode();
+    }
   }
 })();
