@@ -13,8 +13,14 @@ const bridgeSource = readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')
 const reviewSource = readFileSync(join(root, 'www/js/in-app-review.js'), 'utf8');
 
 function pngSize(path) {
-  const data = readFileSync(path);
-  assert.equal(data.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), true);
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  let data = readFileSync(path);
+  for (let attempt = 0; attempt < 5 && (data.length < 24 || !data.subarray(0, 8).equals(signature)); attempt++) {
+    const waitUntil = Date.now() + 20;
+    while (Date.now() < waitUntil) {}
+    data = readFileSync(path);
+  }
+  assert.equal(data.subarray(0, 8).equals(signature), true);
   return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) };
 }
 
@@ -246,6 +252,10 @@ function createDom(href, lang = 'en') {
       origin: new URL(href).origin,
       pathname: new URL(href).pathname,
       hostname: new URL(href).hostname,
+      replace(next) {
+        this.href = String(next);
+        this.replaced = String(next);
+      },
     },
     legacy,
     password,
@@ -275,7 +285,50 @@ function loadStack(href, lang = 'en', store = new Map()) {
     },
     navigator: { userAgent: 'GrowthOSCRMNative/1.0', language: lang === 'de' ? 'de-DE' : 'en-US' },
     location: dom.location,
-    document: dom.document,
+    document: Object.assign(dom.document, { cookie: 'tokenPair=abc' }),
+    localStorage: {
+      data: new Map([['tokenPair', 'abc'], ['spv.lastWorkspaceSubdomain', 'acme'], ['theme', 'light']]),
+      get length() {
+        return this.data.size;
+      },
+      key(index) {
+        return [...this.data.keys()][index] || null;
+      },
+      getItem(key) {
+        return this.data.has(key) ? this.data.get(key) : null;
+      },
+      setItem(key, value) {
+        this.data.set(key, String(value));
+      },
+      removeItem(key) {
+        this.data.delete(key);
+      },
+      clear() {
+        this.data.clear();
+      },
+    },
+    sessionStorage: {
+      data: new Map([['workspaceSession', '1']]),
+      get length() {
+        return this.data.size;
+      },
+      key(index) {
+        return [...this.data.keys()][index] || null;
+      },
+      getItem(key) {
+        return this.data.has(key) ? this.data.get(key) : null;
+      },
+      setItem(key, value) {
+        this.data.set(key, String(value));
+      },
+      removeItem(key) {
+        this.data.delete(key);
+      },
+      clear() {
+        this.data.clear();
+      },
+    },
+    fetch: async () => ({ ok: true }),
     history: { length: 2, pushState() {}, replaceState() {}, back() {} },
     innerWidth: 390,
     setTimeout,
@@ -364,10 +417,13 @@ test('profile account panel exposes language, logout, and legal actions', async 
   assert.match(panel.getAttribute('data-spv-account-markup'), /Abmelden/);
   assert.match(panel.getAttribute('data-spv-account-markup'), /Konto löschen/);
 
+  store.set('spv.lastWorkspaceSubdomain', 'acme');
   const logout = await ctx.sandbox.SPVNativeWorkspace.signOut();
   assert.equal(logout.ok, true);
-  assert.equal(logout.method, 'control');
-  assert.equal(ctx.dom.logout._clicked, true);
+  assert.equal(logout.method, 'session-cleared');
+  assert.equal(store.has('spv.lastWorkspaceSubdomain'), false);
+  assert.equal(ctx.sandbox.localStorage.getItem('tokenPair'), null);
+  assert.equal(ctx.sandbox.location.replaced, 'https://crm.scalepoint-ventures.com');
 });
 
 test('persisted locale stays the source of truth for bottom-nav labels', async () => {
