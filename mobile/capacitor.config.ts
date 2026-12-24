@@ -37,7 +37,7 @@ const config: CapacitorConfig = {
   appName: 'ScalePoint CRM',
   webDir: 'www',
   backgroundColor: '#111E32',
-  loggingBehavior: 'debug',
+  loggingBehavior: 'none',
   appendUserAgent: 'GrowthOSCRMNative/1.0',
   server: {
     url: serverUrl,
@@ -63,14 +63,14 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 1200,
-      launchAutoHide: true,
+      launchShowDuration: 0,
+      launchAutoHide: false,
       backgroundColor: '#111E32',
       androidSplashResourceName: 'splash',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
-      splashFullScreen: true,
-      splashImmersive: true,
+      splashFullScreen: false,
+      splashImmersive: false,
     },
     StatusBar: {
       style: 'LIGHT',

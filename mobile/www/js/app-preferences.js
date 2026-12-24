@@ -1,0 +1,274 @@
+(function (root) {
+  var WORKSPACE_KEY = "spv.lastWorkspaceSubdomain";
+  var LOCALE_KEY = "spv.locale";
+  var AUTH_HOST = "crm.scalepoint-ventures.com";
+  var AUTH_HOST_SUFFIX = ".crm.scalepoint-ventures.com";
+  var AUTH_ORIGIN = "https://crm.scalepoint-ventures.com";
+  var SUBDOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+  var started = false;
+  var restored = false;
+  var memoryStore = {};
+
+  function cap() {
+    return root.Capacitor;
+  }
+
+  function plugin(name) {
+    var c = cap();
+    return c && c.Plugins ? c.Plugins[name] : null;
+  }
+
+  function isNative() {
+    try {
+      if (cap() && typeof cap().isNativePlatform === "function") {
+        return cap().isNativePlatform();
+      }
+    } catch (e) {}
+    try {
+      return /GrowthOSCRMNative/i.test((root.navigator && root.navigator.userAgent) || "");
+    } catch (e2) {
+      return false;
+    }
+  }
+
+  function hostnameOf(url) {
+    try {
+      return new URL(url, AUTH_ORIGIN).hostname.toLowerCase();
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function normalizeLocale(value) {
+    var raw = String(value || "")
+      .trim()
+      .toLowerCase();
+    if (!raw) return "";
+    if (raw.indexOf("de") === 0) return "de";
+    if (raw.indexOf("en") === 0) return "en";
+    return raw.slice(0, 2);
+  }
+
+  function detectLocale() {
+    try {
+      var htmlLang = root.document && root.document.documentElement
+        ? root.document.documentElement.lang
+        : "";
+      var fromHtml = normalizeLocale(htmlLang);
+      if (fromHtml) return fromHtml;
+    } catch (e) {}
+    try {
+      return normalizeLocale((root.navigator && root.navigator.language) || "en") || "en";
+    } catch (e2) {
+      return "en";
+    }
+  }
+
+  function workspaceFromHost(host) {
+    var normalized = String(host || "").toLowerCase();
+    if (!normalized || normalized === AUTH_HOST) return "";
+    if (normalized.length <= AUTH_HOST_SUFFIX.length) return "";
+    if (normalized.slice(-AUTH_HOST_SUFFIX.length) !== AUTH_HOST_SUFFIX) return "";
+    var subdomain = normalized.slice(0, -AUTH_HOST_SUFFIX.length);
+    if (!SUBDOMAIN_RE.test(subdomain)) return "";
+    if (subdomain === "www" || subdomain === "api") return "";
+    return subdomain;
+  }
+
+  function workspaceFromUrl(url) {
+    return workspaceFromHost(hostnameOf(url));
+  }
+
+  function workspaceUrl(subdomain) {
+    var clean = String(subdomain || "").toLowerCase();
+    if (!SUBDOMAIN_RE.test(clean)) return "";
+    return "https://" + clean + AUTH_HOST_SUFFIX + "/";
+  }
+
+  function isAuthReturnUrl(url) {
+    try {
+      if (root.SPVMobileSso && root.SPVMobileSso.isAuthReturnUrl) {
+        return root.SPVMobileSso.isAuthReturnUrl(url);
+      }
+    } catch (e) {}
+    try {
+      var parsed = new URL(url, AUTH_ORIGIN);
+      if (parsed.protocol === "spvcrm:" && (parsed.hostname === "auth-return" || parsed.pathname.indexOf("auth-return") !== -1)) {
+        return true;
+      }
+      return parsed.hostname === AUTH_HOST && parsed.pathname.indexOf("/mobile/auth-return") === 0;
+    } catch (e2) {
+      return false;
+    }
+  }
+
+  function isLoginPath(pathname) {
+    var path = String(pathname || "/").toLowerCase().replace(/\/+$/, "") || "/";
+    if (path === "/" || path === "/welcome") return true;
+    return /sign-?in|sign-?up|login|\/auth|verify|invite|reset-password|onboarding/.test(path);
+  }
+
+  function readMemory(key) {
+    return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+  }
+
+  function writeMemory(key, value) {
+    memoryStore[key] = value;
+  }
+
+  function readStored(key) {
+    var Preferences = plugin("Preferences");
+    if (Preferences && typeof Preferences.get === "function") {
+      return Promise.resolve(Preferences.get({ key: key }))
+        .then(function (result) {
+          return result && result.value != null ? String(result.value) : readMemory(key);
+        })
+        .catch(function () {
+          return readMemory(key);
+        });
+    }
+    return Promise.resolve(readMemory(key));
+  }
+
+  function writeStored(key, value) {
+    writeMemory(key, String(value));
+    var Preferences = plugin("Preferences");
+    if (Preferences && typeof Preferences.set === "function") {
+      return Promise.resolve(Preferences.set({ key: key, value: String(value) })).catch(function () {});
+    }
+    return Promise.resolve();
+  }
+
+  function persistWorkspace(subdomain) {
+    var clean = String(subdomain || "").toLowerCase();
+    if (!SUBDOMAIN_RE.test(clean)) return Promise.resolve("");
+    return writeStored(WORKSPACE_KEY, clean).then(function () {
+      return clean;
+    });
+  }
+
+  function persistLocale(locale) {
+    var clean = normalizeLocale(locale) || detectLocale();
+    if (!clean) return Promise.resolve("");
+    return writeStored(LOCALE_KEY, clean).then(function () {
+      return clean;
+    });
+  }
+
+  function applyLocale(locale) {
+    var clean = normalizeLocale(locale);
+    if (!clean || !root.document || !root.document.documentElement) return clean;
+    root.document.documentElement.lang = clean;
+    return clean;
+  }
+
+  function currentHref() {
+    try {
+      return (root.location && root.location.href) || AUTH_ORIGIN + "/";
+    } catch (e) {
+      return AUTH_ORIGIN + "/";
+    }
+  }
+
+  function captureCurrentContext() {
+    var href = currentHref();
+    var workspace = workspaceFromUrl(href);
+    var locale = detectLocale();
+    var tasks = [persistLocale(locale)];
+    if (workspace) tasks.push(persistWorkspace(workspace));
+    return Promise.all(tasks).then(function () {
+      return { workspace: workspace, locale: locale };
+    });
+  }
+
+  function shouldRestoreWorkspace(href, subdomain) {
+    if (!subdomain || !SUBDOMAIN_RE.test(subdomain)) return false;
+    if (isAuthReturnUrl(href)) return false;
+    var host = hostnameOf(href);
+    if (host !== AUTH_HOST) return false;
+    try {
+      var parsed = new URL(href, AUTH_ORIGIN);
+      if (parsed.searchParams.get("loginToken") || parsed.searchParams.get("token")) return false;
+      if (parsed.pathname.indexOf("/auth") === 0 || parsed.pathname.indexOf("/api/") === 0) return false;
+      if (parsed.pathname.indexOf("/mobile/auth-return") === 0) return false;
+      return isLoginPath(parsed.pathname);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function restoreWorkspace(options) {
+    var opts = options || {};
+    if (restored && !opts.force) {
+      return Promise.resolve({ restored: false, reason: "already-restored" });
+    }
+    restored = true;
+    var href = currentHref();
+    return Promise.all([readStored(WORKSPACE_KEY), readStored(LOCALE_KEY)]).then(function (values) {
+      var subdomain = String(values[0] || "").toLowerCase();
+      var locale = normalizeLocale(values[1] || "");
+      if (locale) applyLocale(locale);
+      if (!shouldRestoreWorkspace(href, subdomain)) {
+        return { restored: false, reason: "skip", workspace: subdomain, locale: locale };
+      }
+      var next = workspaceUrl(subdomain);
+      if (!next) {
+        return { restored: false, reason: "invalid-workspace", locale: locale };
+      }
+      if (opts.navigate !== false && root.location) {
+        root.location.href = next;
+      }
+      return { restored: true, url: next, workspace: subdomain, locale: locale };
+    });
+  }
+
+  function resetForTests() {
+    started = false;
+    restored = false;
+    memoryStore = {};
+  }
+
+  function start() {
+    if (started) return Promise.resolve();
+    started = true;
+    if (!isNative() && !(root.__SPV_PREFS_ALLOW_NON_NATIVE)) {
+      return Promise.resolve();
+    }
+    return restoreWorkspace().then(function () {
+      return captureCurrentContext();
+    });
+  }
+
+  var api = {
+    WORKSPACE_KEY: WORKSPACE_KEY,
+    LOCALE_KEY: LOCALE_KEY,
+    normalizeLocale: normalizeLocale,
+    detectLocale: detectLocale,
+    workspaceFromHost: workspaceFromHost,
+    workspaceFromUrl: workspaceFromUrl,
+    workspaceUrl: workspaceUrl,
+    isLoginPath: isLoginPath,
+    persistWorkspace: persistWorkspace,
+    persistLocale: persistLocale,
+    applyLocale: applyLocale,
+    captureCurrentContext: captureCurrentContext,
+    shouldRestoreWorkspace: shouldRestoreWorkspace,
+    restoreWorkspace: restoreWorkspace,
+    readStored: readStored,
+    resetForTests: resetForTests,
+    start: start,
+  };
+
+  root.SPVAppPreferences = api;
+  root.SPVNative = root.SPVNative || {};
+  root.SPVNative.restoreWorkspace = restoreWorkspace;
+  root.SPVNative.captureWorkspacePreferences = captureCurrentContext;
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+
+  if (isNative()) {
+    start();
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);

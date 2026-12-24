@@ -48,3 +48,43 @@ html.growth-os-native [data-native-hide-purchase="true"] {
 #growth-os-native-billing-chip[hidden] {
   display: none !important;
 }
+
+html.growth-os-native.spv-native-bottom-nav .sf2sygb,
+html.growth-os-native.spv-native-bottom-nav .sisuop5,
+html.growth-os-native.spv-native-bottom-nav .sqdn5k7,
+html.growth-os-native.spv-native-bottom-nav [data-spv-hide-web-pill="true"] {
+  display: none !important;
+}
+
+html.growth-os-native a[href*="portal.scalepoint-ventures.com"],
+html.growth-os-native [data-spv-hide-login-chrome="true"] {
+  display: none !important;
+}
+
+#spv-native-login-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  margin: 20px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  font: 500 13px/1.4 Inter, system-ui, sans-serif;
+}
+
+#spv-native-login-footer[hidden] {
+  display: none !important;
+}
+
+#spv-native-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147483645;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  min-height: 56px;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: #f5f5f0;
+  border-top: 1px solid rgba(17, 30, 50, 0.12);
+}

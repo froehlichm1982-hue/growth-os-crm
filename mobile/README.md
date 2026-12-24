@@ -78,6 +78,16 @@ The injected bridge detects `Capacitor.isNativePlatform()` (and the native user-
 
 The iOS and Android apps do not sell digital goods. Store commission is 0%. Subscription changes stay on the web, administered by the customer company.
 
+`@revenuecat/purchases-capacitor@11.3.3` is installed because that 11.x line is the Capacitor 7 compatible SDK (`@capacitor/core >=7`). `www/js/billing-bridge.js` prepares the reverse-DNS products `com.scalepointventures.crm.solo.monthly` and `com.scalepointventures.crm.solo.yearly`. Until RevenueCat public API keys are configured, the helper is a safe no-op and does not call `Purchases.configure`.
+
+## Native workspace chrome
+
+When a signed-in workspace is open in the native app, the wrapper shows a full-width bottom bar for Deals, Contacts / Kontakte, Tasks / Aufgaben, and Profile / Profil. The floating web pill is hidden, and the page gets bottom padding so the last row stays tappable. The login screen keeps a minimal native footer: Privacy · Terms · Support, or Datenschutz · AGB · Support.
+
+`@capacitor/preferences` stores the last workspace subdomain and locale so a returning session can reopen that workspace. Session tokens are still never written to Preferences.
+
+The splash screen hides as soon as the WebView reaches `DOMContentLoaded`, with a short safety timeout, instead of waiting on the previous 1.2s launch delay.
+
 ## Push notifications
 
 `@capacitor/push-notifications` is installed and configured. APNs / FCM keys are **not** in this repository. Add them later:

@@ -14,7 +14,10 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ssoJs = readFileSync(join(root, 'www/js/mobile-sso.js'), 'utf8');
 const reviewJs = readFileSync(join(root, 'www/js/in-app-review.js'), 'utf8');
-const bridgeJs = `${ssoJs}\n${reviewJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
+const billingJs = readFileSync(join(root, 'www/js/billing-bridge.js'), 'utf8');
+const prefsJs = readFileSync(join(root, 'www/js/app-preferences.js'), 'utf8');
+const bottomNavJs = readFileSync(join(root, 'www/js/bottom-nav.js'), 'utf8');
+const bridgeJs = `${ssoJs}\n${reviewJs}\n${billingJs}\n${prefsJs}\n${bottomNavJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const IOS_DEPLOYMENT_TARGET = '15.0';

@@ -9,6 +9,9 @@ const files = [
   'www/js/shell.js',
   'www/js/mobile-sso.js',
   'www/js/in-app-review.js',
+  'www/js/billing-bridge.js',
+  'www/js/app-preferences.js',
+  'www/js/bottom-nav.js',
   'www/js/native-bridge.js',
   'capacitor.config.ts',
 ];

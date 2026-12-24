@@ -199,8 +199,107 @@
       "html.growth-os-native{--growth-os-safe-top:env(safe-area-inset-top,0px);--growth-os-safe-bottom:env(safe-area-inset-bottom,0px)}" +
       "#growth-os-native-banner{position:sticky;top:0;z-index:2147483646;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#111e32;color:#f4f7fb;font:600 13px/1.35 Inter,system-ui,sans-serif;text-align:center}" +
       "#growth-os-native-banner[hidden]{display:none!important}" +
-      "#growth-os-native-billing-chip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483646;padding:12px 14px;border-radius:12px;background:#111e32;color:#f4f7fb;border:1px solid #469189;font:500 13px/1.4 Inter,system-ui,sans-serif}";
+      "#growth-os-native-billing-chip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483646;padding:12px 14px;border-radius:12px;background:#111e32;color:#f4f7fb;border:1px solid #469189;font:500 13px/1.4 Inter,system-ui,sans-serif}" +
+      "html.growth-os-native a[href*='portal.scalepoint-ventures.com']," +
+      "html.growth-os-native [data-spv-hide-login-chrome='true']{display:none!important}" +
+      "#spv-native-login-footer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin:20px 12px calc(16px + env(safe-area-inset-bottom,0px));font:500 13px/1.4 Inter,system-ui,sans-serif}" +
+      "#spv-native-login-footer[hidden]{display:none!important}" +
+      "#spv-native-login-footer a{color:#469189;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}" +
+      "#spv-native-login-footer span{color:#8a93a3;display:inline-flex;align-items:center}";
     document.documentElement.appendChild(style);
+  }
+
+  function hideSplashSoon() {
+    var SplashScreen = plugin("SplashScreen");
+    var hidden = false;
+    function hide() {
+      if (hidden) return;
+      hidden = true;
+      if (SplashScreen && SplashScreen.hide) {
+        SplashScreen.hide({ fadeOutDuration: 120 }).catch(function () {});
+      }
+    }
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(hide);
+      } else {
+        hide();
+      }
+    } else {
+      document.addEventListener("DOMContentLoaded", hide, { once: true });
+    }
+    window.setTimeout(hide, 700);
+  }
+
+  function loginLocale() {
+    if (window.SPVAppPreferences && window.SPVAppPreferences.detectLocale) {
+      return window.SPVAppPreferences.detectLocale();
+    }
+    return (document.documentElement.lang || navigator.language || "en").toLowerCase().indexOf("de") === 0
+      ? "de"
+      : "en";
+  }
+
+  function isLoginScreen() {
+    var path = window.location.pathname || "/";
+    if (window.SPVAppPreferences && window.SPVAppPreferences.isLoginPath) {
+      return window.SPVAppPreferences.isLoginPath(path);
+    }
+    var normalized = String(path).toLowerCase().replace(/\/+$/, "") || "/";
+    return normalized === "/" || normalized === "/welcome" || /sign-?in|login|auth/.test(normalized);
+  }
+
+  function applyNativeLoginFooter() {
+    var footer = document.getElementById("spv-native-login-footer");
+    if (!isLoginScreen()) {
+      if (footer) footer.hidden = true;
+      return;
+    }
+    var lang = loginLocale();
+    var labels = lang === "de"
+      ? { privacy: "Datenschutz", terms: "AGB", support: "Support" }
+      : { privacy: "Privacy", terms: "Terms", support: "Support" };
+    var hrefs = lang === "de"
+      ? {
+          privacy: "https://scalepoint-ventures.com/de/datenschutz",
+          terms: "https://scalepoint-ventures.com/de/impressum",
+          support: "https://scalepoint-ventures.com/growthos/crm/faq",
+        }
+      : {
+          privacy: "https://scalepoint-ventures.com/en/privacy",
+          terms: "https://scalepoint-ventures.com/en/legal-notice",
+          support: "https://scalepoint-ventures.com/growthos/crm/faq",
+        };
+
+    var chrome = document.querySelectorAll(
+      "a[href*='portal.scalepoint-ventures.com'], a[href*='scalepoint-ventures.com/en/privacy'], a[href*='scalepoint-ventures.com/de/datenschutz'], a[href*='scalepoint-ventures.com/en/legal-notice'], a[href*='scalepoint-ventures.com/de/impressum']",
+    );
+    for (var i = 0; i < chrome.length; i++) {
+      var node = chrome[i];
+      node.setAttribute("data-spv-hide-login-chrome", "true");
+      var parent = node.parentElement;
+      if (parent && parent !== document.body && parent.querySelectorAll("a").length <= 4) {
+        parent.setAttribute("data-spv-hide-login-chrome", "true");
+      }
+    }
+
+    if (!footer) {
+      footer = document.createElement("nav");
+      footer.id = "spv-native-login-footer";
+      footer.setAttribute("aria-label", lang === "de" ? "Rechtliches" : "Legal");
+      document.documentElement.appendChild(footer);
+    }
+    footer.hidden = false;
+    var markup =
+      '<a data-external="true" href="' + hrefs.privacy + '">' + labels.privacy + "</a>" +
+      "<span aria-hidden='true'>·</span>" +
+      '<a data-external="true" href="' + hrefs.terms + '">' + labels.terms + "</a>" +
+      "<span aria-hidden='true'>·</span>" +
+      '<a data-external="true" href="' + hrefs.support + '">' + labels.support + "</a>";
+    if (footer.getAttribute("data-spv-footer") !== markup) {
+      footer.setAttribute("data-spv-footer", markup);
+      footer.innerHTML = markup;
+    }
   }
 
   function applyReadableStatusBar() {
@@ -225,17 +324,43 @@
     ensureBillingChip();
     ensureBanner();
     applyReadableStatusBar();
+    applyNativeLoginFooter();
+    if (window.SPVBottomNav && window.SPVBottomNav.render) {
+      window.SPVBottomNav.render();
+    }
   }
 
   function startNativeMode() {
     if (!isNative() || window.__growthOsNativeBridgeStarted) return;
     window.__growthOsNativeBridgeStarted = true;
+    hideSplashSoon();
     applyNativeChrome();
     document.addEventListener("click", interceptClicks, true);
 
+    if (window.SPVAppPreferences && window.SPVAppPreferences.start) {
+      window.SPVAppPreferences.start().catch(function () {});
+    }
+    if (window.SPVBottomNav && window.SPVBottomNav.start) {
+      window.SPVBottomNav.start();
+    }
+    if (window.SPVBillingBridge && window.SPVBillingBridge.start) {
+      window.SPVBillingBridge.start().catch(function () {});
+    }
+
+    var chromeSyncing = false;
     var observer = new MutationObserver(function () {
-      hidePurchaseUi(document);
-      ensureBillingChip();
+      if (chromeSyncing) return;
+      chromeSyncing = true;
+      try {
+        hidePurchaseUi(document);
+        ensureBillingChip();
+        applyNativeLoginFooter();
+        if (window.SPVBottomNav && window.SPVBottomNav.render) {
+          window.SPVBottomNav.render();
+        }
+      } finally {
+        chromeSyncing = false;
+      }
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
 
@@ -294,6 +419,9 @@
   if (window.SPVInAppReview && window.SPVInAppReview.onPositiveMilestone) {
     window.SPVNative.onPositiveMilestone = window.SPVInAppReview.onPositiveMilestone;
   }
+  if (window.SPVBillingBridge && window.SPVBillingBridge.status) {
+    window.SPVNative.billingStatus = window.SPVBillingBridge.status;
+  }
 
   window.GrowthOsNative = {
     isNativePlatform: isNative,
@@ -336,6 +464,7 @@
   }
 
   if (typeof document !== "undefined") {
+    if (isNative()) hideSplashSoon();
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", startNativeMode);
     } else {
