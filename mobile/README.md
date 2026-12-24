@@ -16,7 +16,7 @@ This folder has its own `package.json` and `capacitor.config.ts`. It does not pa
 | Client portal hosts | `https://portal.scalepoint-ventures.com`, `https://<tenant>.portal.scalepoint-ventures.com` |
 | E-signature host | `https://sign.scalepoint-ventures.com` |
 | iOS deployment target | `15.0` |
-| App version | `1.2.1` |
+| App version | `1.2.2` |
 | Brand | Navy `#111E32`, teal `#469189` |
 | Adaptive launcher icon | Background `#0A1628`, teal accent `#14B8A6` |
 
@@ -85,7 +85,7 @@ The iOS and Android apps do not sell digital goods. Store commission is 0%. Subs
 
 ## Native workspace chrome
 
-When a signed-in workspace is open in the native app, the wrapper shows a full-width bottom bar for Deals, Contacts / Kontakte, Tasks / Aufgaben, and Profile / Profil. The floating web pill is hidden, and the page gets bottom padding so the last row stays tappable. After login on a workspace host, a narrow mobile viewport dismisses the desktop sidebar and opens Deals so content is visible immediately. Sidebar dismissal leaves the native bottom tab bar, Account / Konto panel, and login mini-footer visible. The Profile tab injects an Account / Konto panel with a language picker, Sign out / Abmelden, and legal links. Sign out clears the saved workspace preference, auth storage, and readable session cookies, then returns to `https://crm.scalepoint-ventures.com`.
+When a signed-in workspace is open in the native app, the wrapper shows a full-width bottom bar for Deals, Contacts / Kontakte, Tasks / Aufgaben, and Profile / Profil. The floating web pill is hidden, and the page gets bottom padding so the last row stays tappable. After login on a workspace host, a narrow mobile viewport dismisses the desktop sidebar and opens Deals so content is visible immediately. Sidebar dismissal leaves the native bottom tab bar, Account / Konto panel, and login mini-footer visible. The Profile tab injects an Account / Konto panel with a language picker, Sign out / Abmelden, and legal links. Sign out awaits a native cookie and website-data wipe on Android and iOS, clears the saved workspace preference, auth storage, and session cookies, then returns to `https://crm.scalepoint-ventures.com`. A persisted logged-out flag prevents the wrapper from restoring the previous workspace subdomain after logout.
 
 The login screen keeps a minimal native footer: Privacy · Terms · Support, or Datenschutz · AGB · Support. Those links stay visible; only the older web login chrome is hidden. Login inputs, buttons, and the password visibility toggle use 44×44 px touch targets.
 
@@ -131,7 +131,7 @@ Also required:
 
 ## CI
 
-- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.2.1`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
+- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.2.2`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
 - `.github/workflows/mobile-ios.yml` — unsigned/simulator-style project build always; signed IPA when Apple secrets exist; TestFlight upload only on `push` to `main` or `workflow_dispatch`. The job uses `macos-26-intel` so the build can start while GitHub's arm64 macOS pool is failing to assign runners.
 
 See `STORE-SUBMISSION.md` for the Simten QA and submission checklist.

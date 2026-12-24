@@ -2,6 +2,7 @@
   var AUTH_HOST = "crm.scalepoint-ventures.com";
   var AUTH_HOST_SUFFIX = ".crm.scalepoint-ventures.com";
   var AUTH_ORIGIN = "https://crm.scalepoint-ventures.com";
+  var APP_ORIGIN = "https://app.crm.scalepoint-ventures.com";
   var ACCOUNT_PANEL_ID = "spv-native-account-panel";
   var STYLE_ID = "spv-native-workspace-style";
   var LANDING_PATH = "/objects/opportunities";
@@ -525,16 +526,124 @@
     });
   }
 
-  function callLogoutEndpoint(refreshToken) {
+  function logoutMetadataUrls() {
     var origin = AUTH_ORIGIN;
     try {
       origin = currentUrl().origin || AUTH_ORIGIN;
     } catch (e) {}
-    var urls = [origin + "/metadata", AUTH_ORIGIN + "/metadata"];
+    var urls = [];
+    var candidates = [origin + "/metadata", APP_ORIGIN + "/metadata", AUTH_ORIGIN + "/metadata"];
+    for (var i = 0; i < candidates.length; i++) {
+      if (urls.indexOf(candidates[i]) === -1) urls.push(candidates[i]);
+    }
+    return urls;
+  }
+
+  function callLogoutEndpoint(refreshToken) {
+    var urls = logoutMetadataUrls();
     var tasks = [];
     for (var i = 0; i < urls.length; i++) {
-      if (tasks.length && urls[i] === urls[0]) continue;
       tasks.push(postSignOut(urls[i], refreshToken));
+    }
+    return Promise.all(tasks);
+  }
+
+  function plugin(name) {
+    var c = cap();
+    return c && c.Plugins ? c.Plugins[name] : null;
+  }
+
+  function waitForNativeSessionClear(startFn) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      var previous = root.__SPV_NATIVE_SESSION_CLEARED;
+      function finish(result) {
+        if (settled) return;
+        settled = true;
+        root.__SPV_NATIVE_SESSION_CLEARED = previous;
+        resolve(result);
+      }
+      root.__SPV_NATIVE_SESSION_CLEARED = function () {
+        finish({ ok: true });
+      };
+      try {
+        startFn();
+      } catch (e) {
+        finish({ ok: false, reason: "native-clear-failed" });
+        return;
+      }
+      try {
+        root.setTimeout(function () {
+          finish({ ok: true, timedOut: true });
+        }, 2500);
+      } catch (e2) {
+        finish({ ok: true, timedOut: true });
+      }
+    });
+  }
+
+  function clearCapacitorCookies() {
+    var cookies = plugin("CapacitorCookies");
+    if (cookies && typeof cookies.clearAllCookies === "function") {
+      return Promise.resolve(cookies.clearAllCookies()).catch(function () {
+        return null;
+      });
+    }
+    try {
+      if (root.CapacitorCookies && typeof root.CapacitorCookies.clearAllCookies === "function") {
+        return Promise.resolve(root.CapacitorCookies.clearAllCookies()).catch(function () {
+          return null;
+        });
+      }
+    } catch (e) {}
+    return Promise.resolve(null);
+  }
+
+  function clearNativeSession() {
+    var tasks = [clearCapacitorCookies()];
+    try {
+      if (root.GrowthOsSession && typeof root.GrowthOsSession.clearSessionCookies === "function") {
+        tasks.push(
+          waitForNativeSessionClear(function () {
+            try {
+              root.GrowthOsSession.clearSessionCookies("");
+            } catch (e2) {
+              root.GrowthOsSession.clearSessionCookies();
+            }
+          }),
+        );
+      } else if (root.GrowthOsSession && typeof root.GrowthOsSession.signOutNative === "function") {
+        tasks.push(
+          waitForNativeSessionClear(function () {
+            root.GrowthOsSession.signOutNative("");
+          }),
+        );
+      }
+    } catch (e3) {}
+    try {
+      var handler =
+        root.webkit &&
+        root.webkit.messageHandlers &&
+        root.webkit.messageHandlers.GrowthOsSession;
+      if (handler && typeof handler.postMessage === "function") {
+        tasks.push(
+          waitForNativeSessionClear(function () {
+            handler.postMessage({ action: "clearSessionCookies", callbackId: "sign-out" });
+          }),
+        );
+      }
+    } catch (e4) {}
+    return Promise.all(tasks).then(function () {
+      return { ok: true };
+    });
+  }
+
+  function markLoggedOutAndClearWorkspace() {
+    var tasks = [];
+    if (root.SPVAppPreferences && root.SPVAppPreferences.markLoggedOut) {
+      tasks.push(Promise.resolve(root.SPVAppPreferences.markLoggedOut()).catch(function () {}));
+    } else if (root.SPVAppPreferences && root.SPVAppPreferences.clearWorkspace) {
+      tasks.push(Promise.resolve(root.SPVAppPreferences.clearWorkspace()).catch(function () {}));
     }
     return Promise.all(tasks);
   }
@@ -580,27 +689,25 @@
 
   function signOut() {
     root.__SPV_SIGNING_OUT = true;
-    var clearWorkspace = function () {
-      if (root.SPVAppPreferences && root.SPVAppPreferences.clearWorkspace) {
-        return Promise.resolve(root.SPVAppPreferences.clearWorkspace()).catch(function () {});
-      }
-      return Promise.resolve();
-    };
     var refreshToken = readRefreshToken();
     clearAuthStorage();
     expireAuthCookies();
-    var visible = findVisibleLogoutControl();
-    if (visible) clickNode(visible);
-    return withTimeout(
-      Promise.all([clearWorkspace(), callLogoutEndpoint(refreshToken)]),
-      2500,
-    ).then(function () {
-      return clearWorkspace();
-    }).then(function () {
-      expireAuthCookies();
-      navigateLoggedOut();
-      return { ok: true, method: "session-cleared" };
-    });
+    return markLoggedOutAndClearWorkspace()
+      .then(function () {
+        return withTimeout(callLogoutEndpoint(refreshToken), 2500);
+      })
+      .then(function () {
+        return withTimeout(clearNativeSession(), 4000);
+      })
+      .then(function () {
+        return markLoggedOutAndClearWorkspace();
+      })
+      .then(function () {
+        clearAuthStorage();
+        expireAuthCookies();
+        navigateLoggedOut();
+        return { ok: true, method: "session-cleared" };
+      });
   }
 
   function openExternal(url) {
@@ -816,6 +923,7 @@
     dismissDesktopSidebar: dismissDesktopSidebar,
     landInWorkspace: landInWorkspace,
     findLogoutControl: findLogoutControl,
+    clearNativeSession: clearNativeSession,
     signOut: signOut,
     setLocale: setLocale,
     renderAccountPanel: renderAccountPanel,
@@ -829,6 +937,8 @@
   root.SPVNativeWorkspace = api;
   root.SPVNative = root.SPVNative || {};
   root.SPVNative.signOut = signOut;
+  root.SPVNative.clearSessionCookies = clearNativeSession;
+  root.SPVNative.signOutNative = signOut;
   root.SPVNative.setLocale = setLocale;
   root.SPVNative.handleBackButton = handleBackButton;
 

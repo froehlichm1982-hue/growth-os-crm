@@ -1,6 +1,7 @@
 (function (root) {
   var WORKSPACE_KEY = "spv.lastWorkspaceSubdomain";
   var LOCALE_KEY = "spv.locale";
+  var LOGGED_OUT_KEY = "spv.loggedOut";
   var AUTH_HOST = "crm.scalepoint-ventures.com";
   var AUTH_HOST_SUFFIX = ".crm.scalepoint-ventures.com";
   var AUTH_ORIGIN = "https://crm.scalepoint-ventures.com";
@@ -146,6 +147,7 @@
   function persistWorkspace(subdomain) {
     var clean = String(subdomain || "").toLowerCase();
     if (!SUBDOMAIN_RE.test(clean)) return Promise.resolve("");
+    if (root.__SPV_SIGNING_OUT) return Promise.resolve("");
     return writeStored(WORKSPACE_KEY, clean).then(function () {
       return clean;
     });
@@ -193,6 +195,33 @@
     return Promise.resolve();
   }
 
+  function markLoggedOut() {
+    writeMemory(LOGGED_OUT_KEY, "1");
+    writeMemory(WORKSPACE_KEY, "");
+    return Promise.all([writeStored(LOGGED_OUT_KEY, "1"), clearWorkspace()]).then(function () {
+      return true;
+    });
+  }
+
+  function clearLoggedOut() {
+    writeMemory(LOGGED_OUT_KEY, "");
+    var Preferences = plugin("Preferences");
+    if (Preferences && typeof Preferences.remove === "function") {
+      return Promise.resolve(Preferences.remove({ key: LOGGED_OUT_KEY })).catch(function () {});
+    }
+    if (Preferences && typeof Preferences.set === "function") {
+      return Promise.resolve(Preferences.set({ key: LOGGED_OUT_KEY, value: "" })).catch(function () {});
+    }
+    return Promise.resolve();
+  }
+
+  function isLoggedOutValue(value) {
+    var raw = String(value || "")
+      .trim()
+      .toLowerCase();
+    return raw === "1" || raw === "true" || raw === "yes";
+  }
+
   function currentHref() {
     try {
       return (root.location && root.location.href) || AUTH_ORIGIN + "/";
@@ -209,7 +238,10 @@
     var tasks = [];
     if (!(stored === "de" || stored === "en")) tasks.push(persistLocale(locale));
     else applyLocale(stored);
-    if (workspace && !root.__SPV_SIGNING_OUT) tasks.push(persistWorkspace(workspace));
+    if (workspace && !root.__SPV_SIGNING_OUT) {
+      tasks.push(clearLoggedOut());
+      tasks.push(persistWorkspace(workspace));
+    }
     return Promise.all(tasks).then(function () {
       return { workspace: workspace, locale: locale };
     });
@@ -241,12 +273,16 @@
     }
     restored = true;
     var href = currentHref();
-    return Promise.all([readStored(WORKSPACE_KEY), readStored(LOCALE_KEY)]).then(function (values) {
+    return Promise.all([readStored(WORKSPACE_KEY), readStored(LOCALE_KEY), readStored(LOGGED_OUT_KEY)]).then(function (values) {
       var subdomain = String(values[0] || "").toLowerCase();
       var locale = normalizeLocale(values[1] || "");
+      var loggedOut = isLoggedOutValue(values[2] || readMemory(LOGGED_OUT_KEY) || "");
       if (locale === "de" || locale === "en") {
         cachedLocale = locale;
         applyLocale(locale);
+      }
+      if (loggedOut) {
+        return { restored: false, reason: "logged-out", workspace: subdomain, locale: locale };
       }
       if (!shouldRestoreWorkspace(href, subdomain)) {
         return { restored: false, reason: "skip", workspace: subdomain, locale: locale };
@@ -302,6 +338,7 @@
   var api = {
     WORKSPACE_KEY: WORKSPACE_KEY,
     LOCALE_KEY: LOCALE_KEY,
+    LOGGED_OUT_KEY: LOGGED_OUT_KEY,
     normalizeLocale: normalizeLocale,
     detectLocale: detectLocale,
     workspaceFromHost: workspaceFromHost,
@@ -313,6 +350,8 @@
     applyLocale: applyLocale,
     setLocale: setLocale,
     clearWorkspace: clearWorkspace,
+    markLoggedOut: markLoggedOut,
+    clearLoggedOut: clearLoggedOut,
     captureCurrentContext: captureCurrentContext,
     shouldRestoreWorkspace: shouldRestoreWorkspace,
     restoreWorkspace: restoreWorkspace,

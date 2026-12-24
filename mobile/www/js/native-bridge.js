@@ -529,6 +529,24 @@
     },
     hidePurchaseUi: hidePurchaseUi,
     isAppHost: isAppHost,
+    clearSessionCookies: function () {
+      if (window.SPVNativeWorkspace && window.SPVNativeWorkspace.clearNativeSession) {
+        return window.SPVNativeWorkspace.clearNativeSession();
+      }
+      if (window.SPVNative && window.SPVNative.clearSessionCookies) {
+        return window.SPVNative.clearSessionCookies();
+      }
+      return Promise.resolve({ ok: false, reason: "unavailable" });
+    },
+    signOutNative: function () {
+      if (window.SPVNativeWorkspace && window.SPVNativeWorkspace.signOut) {
+        return window.SPVNativeWorkspace.signOut();
+      }
+      if (window.SPVNative && window.SPVNative.signOut) {
+        return window.SPVNative.signOut();
+      }
+      return Promise.resolve({ ok: false, reason: "unavailable" });
+    },
     onPositiveMilestone: function (milestone, options) {
       if (window.SPVInAppReview && window.SPVInAppReview.onPositiveMilestone) {
         return window.SPVInAppReview.onPositiveMilestone(milestone, options);

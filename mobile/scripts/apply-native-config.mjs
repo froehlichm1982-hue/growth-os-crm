@@ -24,7 +24,7 @@ const bridgeJs = `${ssoJs}\n${reviewJs}\n${billingJs}\n${prefsJs}\n${bottomNavJs
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const LAUNCHER_LABEL = 'SPV CRM';
-const APP_VERSION_NAME = '1.2.1';
+const APP_VERSION_NAME = '1.2.2';
 const IOS_DEPLOYMENT_TARGET = '15.0';
 const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
 # Conservative: Capacitor discovers plugins and WebView bridges by class name.
@@ -335,7 +335,11 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Window;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebStorage;
 import android.webkit.WebView;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -354,6 +358,7 @@ public class MainActivity extends BridgeActivity {
         if (this.bridge == null) {
             return;
         }
+        installSessionBridge();
         installSsoWebViewClient();
         this.bridge.addWebViewListener(new WebViewListener() {
             @Override
@@ -441,11 +446,72 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void installSessionBridge() {
+        if (this.bridge == null || this.bridge.getWebView() == null) {
+            return;
+        }
+        this.bridge.getWebView().addJavascriptInterface(new SessionBridge(), "GrowthOsSession");
+    }
+
     private void injectNativeBridge(WebView webView) {
         if (webView == null) {
             return;
         }
         webView.post(() -> webView.evaluateJavascript(NATIVE_BRIDGE_JS, null));
+    }
+
+    private void clearSessionCookies(final String callbackId) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                final WebView webView =
+                    MainActivity.this.bridge != null ? MainActivity.this.bridge.getWebView() : null;
+                final CookieManager cookieManager = CookieManager.getInstance();
+                cookieManager.removeAllCookies(new ValueCallback<Boolean>() {
+                    @Override
+                    public void onReceiveValue(Boolean value) {
+                        cookieManager.flush();
+                        try {
+                            WebStorage.getInstance().deleteAllData();
+                        } catch (Exception ignored) {
+                        }
+                        if (webView != null) {
+                            try {
+                                webView.clearCache(true);
+                            } catch (Exception ignored) {
+                            }
+                            String quoted = JSONObject.quote(callbackId == null ? "" : callbackId);
+                            webView.evaluateJavascript(
+                                "window.__SPV_NATIVE_SESSION_CLEARED && window.__SPV_NATIVE_SESSION_CLEARED(" + quoted + ")",
+                                null
+                            );
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    public class SessionBridge {
+        @JavascriptInterface
+        public void clearSessionCookies(String callbackId) {
+            MainActivity.this.clearSessionCookies(callbackId);
+        }
+
+        @JavascriptInterface
+        public void clearSessionCookies() {
+            MainActivity.this.clearSessionCookies("");
+        }
+
+        @JavascriptInterface
+        public void signOutNative(String callbackId) {
+            MainActivity.this.clearSessionCookies(callbackId);
+        }
+
+        @JavascriptInterface
+        public void signOutNative() {
+            MainActivity.this.clearSessionCookies("");
+        }
     }
 }
 `,
@@ -680,20 +746,23 @@ import Capacitor
 import WebKit
 
 @objc(GrowthOsBridgeViewController)
-class GrowthOsBridgeViewController: CAPBridgeViewController {
+class GrowthOsBridgeViewController: CAPBridgeViewController, WKScriptMessageHandler {
     private var ssoNavigationProxy: SsoNavigationProxy?
     private var didInstallUserScript = false
+    private var didInstallSessionHandler = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
         injectNativeBridge()
         installSsoNavigationProxy()
+        installSessionBridge()
     }
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         injectNativeBridge()
         installSsoNavigationProxy()
+        installSessionBridge()
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle {
@@ -712,6 +781,84 @@ class GrowthOsBridgeViewController: CAPBridgeViewController {
         webView.backgroundColor = UIColor(red: 245.0/255.0, green: 245.0/255.0, blue: 240.0/255.0, alpha: 1.0)
         webView.isOpaque = false
         setNeedsStatusBarAppearanceUpdate()
+    }
+
+    private func installSessionBridge() {
+        guard let webView = self.webView else { return }
+        if didInstallSessionHandler {
+            return
+        }
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: "GrowthOsSession")
+        webView.configuration.userContentController.add(self, name: "GrowthOsSession")
+        didInstallSessionHandler = true
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "GrowthOsSession" else { return }
+        var callbackId = ""
+        var action = "clearSessionCookies"
+        if let body = message.body as? [String: Any] {
+            if let value = body["callbackId"] {
+                callbackId = String(describing: value)
+            }
+            if let value = body["action"] {
+                action = String(describing: value)
+            }
+        } else if let body = message.body as? String {
+            action = body
+        }
+        if action != "clearSessionCookies" && action != "signOutNative" {
+            return
+        }
+        clearSessionCookies(callbackId: callbackId)
+    }
+
+    @objc func clearSessionCookies() {
+        clearSessionCookies(callbackId: "")
+    }
+
+    @objc func signOutNative() {
+        clearSessionCookies(callbackId: "")
+    }
+
+    private func clearSessionCookies(callbackId: String) {
+        let dataStore = WKWebsiteDataStore.default()
+        dataStore.httpCookieStore.getAllCookies { cookies in
+            let group = DispatchGroup()
+            for cookie in cookies {
+                group.enter()
+                dataStore.httpCookieStore.delete(cookie) {
+                    group.leave()
+                }
+            }
+            group.notify(queue: .main) {
+                dataStore.removeData(
+                    ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(),
+                    modifiedSince: Date.distantPast
+                ) {
+                    if let stored = HTTPCookieStorage.shared.cookies {
+                        for cookie in stored {
+                            HTTPCookieStorage.shared.deleteCookie(cookie)
+                        }
+                    }
+                    HTTPCookieStorage.shared.removeCookies(since: Date.distantPast)
+                    self.notifySessionCleared(callbackId: callbackId)
+                }
+            }
+        }
+    }
+
+    private func notifySessionCleared(callbackId: String) {
+        guard let webView = self.webView else { return }
+        let quoted: String
+        if let data = try? JSONSerialization.data(withJSONObject: [callbackId], options: []),
+           let json = String(data: data, encoding: .utf8) {
+            quoted = json
+        } else {
+            quoted = "[\\"\\"]"
+        }
+        let script = "window.__SPV_NATIVE_SESSION_CLEARED && window.__SPV_NATIVE_SESSION_CLEARED((\\(quoted))[0])"
+        webView.evaluateJavaScript(script, completionHandler: nil)
     }
 
     private func installSsoNavigationProxy() {
