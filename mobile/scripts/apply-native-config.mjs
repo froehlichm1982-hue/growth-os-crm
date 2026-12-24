@@ -21,7 +21,56 @@ const bridgeJs = `${ssoJs}\n${reviewJs}\n${billingJs}\n${prefsJs}\n${bottomNavJs
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const LAUNCHER_LABEL = 'SPV CRM';
+const APP_VERSION_NAME = '1.1.0';
 const IOS_DEPLOYMENT_TARGET = '15.0';
+const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
+# Conservative: Capacitor discovers plugins and WebView bridges by class name.
+
+-keepattributes *Annotation*
+-keepattributes Signature
+-keepattributes InnerClasses
+-keepattributes EnclosingMethod
+-keepattributes JavascriptInterface
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+# Capacitor runtime and plugin annotations
+-keep class com.getcapacitor.** { *; }
+-keep interface com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keep public class * extends com.getcapacitor.Plugin { *; }
+-keepclassmembers class * {
+    @com.getcapacitor.PluginMethod public *;
+    @com.getcapacitor.annotation.PermissionCallback <methods>;
+    @com.getcapacitor.annotation.ActivityCallback <methods>;
+    @com.getcapacitor.annotation.Permission <methods>;
+}
+
+# Official Capacitor plugins used by this app
+-keep class com.capacitorjs.plugins.** { *; }
+
+# Community and RevenueCat plugins
+-keep class com.getcapacitor.community.** { *; }
+-keep class com.getcapacitor.community.inappreview.** { *; }
+-keep class com.revenuecat.purchases.** { *; }
+-keep class com.revenuecat.purchases.capacitor.** { *; }
+-dontwarn com.revenuecat.**
+
+# App activity and WebView bridge
+-keep class com.scalepointventures.crm.** { *; }
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepclassmembers class * extends android.webkit.WebViewClient {
+    public *;
+}
+
+# Cordova compatibility layer shipped by Capacitor
+-keep public class * extends org.apache.cordova.* {
+    public <methods>;
+    public <fields>;
+}
+`;
 const STATUS_BAR_COLOR = '#F5F5F0';
 const SPLASH_BACKGROUND = '#111E32';
 
@@ -167,9 +216,29 @@ function patchAndroidGradle() {
     ) {
       throw new Error('android/app/build.gradle is missing a versionCode assignment');
     }
+    if (/versionName\s+"[^"]*"/.test(appGradle)) {
+      appGradle = appGradle.replace(/versionName\s+"[^"]*"/, `versionName "${APP_VERSION_NAME}"`);
+    } else {
+      throw new Error('android/app/build.gradle is missing a versionName assignment');
+    }
+    appGradle = appGradle.replace(/minifyEnabled\s+(true|false)/, 'minifyEnabled true');
+    if (!/minifyEnabled\s+true/.test(appGradle)) {
+      throw new Error('android/app/build.gradle is missing minifyEnabled');
+    }
+    if (/shrinkResources\s+(true|false)/.test(appGradle)) {
+      appGradle = appGradle.replace(/shrinkResources\s+(true|false)/, 'shrinkResources true');
+    } else {
+      appGradle = appGradle.replace(
+        /minifyEnabled true/,
+        'minifyEnabled true\n            shrinkResources true',
+      );
+    }
     resolveAndroidVersionCode();
     writeIfChanged(appGradlePath, appGradle);
   }
+
+  const proguardPath = join(root, 'android/app/proguard-rules.pro');
+  writeIfChanged(proguardPath, PROGUARD_RULES);
 }
 
 function patchAndroid() {
@@ -534,6 +603,10 @@ function patchIos() {
     /<key>CFBundleName<\/key>\s*<string>[^<]*<\/string>/,
     `<key>CFBundleName</key>\n\t<string>${APP_DISPLAY_NAME}</string>`,
   );
+  info = info.replace(
+    /<key>CFBundleShortVersionString<\/key>\s*<string>[^<]*<\/string>/,
+    `<key>CFBundleShortVersionString</key>\n\t<string>${APP_VERSION_NAME}</string>`,
+  );
   if (!info.includes('spvcrm')) {
     info = info.replace(
       '</dict>\n</plist>',
@@ -737,6 +810,7 @@ final class SsoNavigationProxy: NSObject, WKNavigationDelegate {
       /IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g,
       `IPHONEOS_DEPLOYMENT_TARGET = ${IOS_DEPLOYMENT_TARGET};`,
     );
+    pbx = pbx.replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${APP_VERSION_NAME};`);
     writeIfChanged(pbxPath, pbx);
   }
 

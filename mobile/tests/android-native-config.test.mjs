@@ -39,10 +39,17 @@ test('apply-native enforces Android SDK 36 and minSdk 24', () => {
     assert.match(variables, /compileSdkVersion\s*=\s*36/);
     assert.match(variables, /targetSdkVersion\s*=\s*36/);
     assert.match(readFileSync(rootGradlePath, 'utf8'), /com\.android\.tools\.build:gradle:8\.9\.1/);
-    assert.match(
-      readFileSync(appGradlePath, 'utf8'),
-      /versionCode\(\(\(System\.getenv\("ANDROID_VERSION_CODE"\)/,
-    );
+    const appGradle = readFileSync(appGradlePath, 'utf8');
+    assert.match(appGradle, /versionCode\(\(\(System\.getenv\("ANDROID_VERSION_CODE"\)/);
+    assert.match(appGradle, /versionName "1\.1\.0"/);
+    assert.match(appGradle, /minifyEnabled true/);
+    assert.match(appGradle, /shrinkResources true/);
+    const proguard = readFileSync(join(root, 'android/app/proguard-rules.pro'), 'utf8');
+    assert.match(proguard, /com\.getcapacitor\.\*\*/);
+    assert.match(proguard, /com\.capacitorjs\.plugins\.\*\*/);
+    assert.match(proguard, /com\.getcapacitor\.community\.inappreview/);
+    assert.match(proguard, /com\.revenuecat\.purchases/);
+    assert.match(proguard, /com\.scalepointventures\.crm\.\*\*/);
   } finally {
     writeFileSync(variablesPath, originalVariables);
     runApplyNative();
@@ -83,4 +90,5 @@ test('Play upload dry-run validates the AAB and default draft status', () => {
   assert.match(result.stdout, /Play track: internal/);
   assert.match(result.stdout, /Release status: draft/);
   assert.match(result.stdout, /dry run: skipping Google Play upload/);
+  assert.match(`${result.stdout}${result.stderr}`, /mapping\.txt not found/);
 });

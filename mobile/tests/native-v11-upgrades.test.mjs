@@ -305,11 +305,20 @@ test('RevenueCat billing bridge is a safe no-op until public API keys exist', as
   assert.equal(packageJson.dependencies['@capacitor/preferences'], '7.0.4');
   assert.match(billingSource, /com\.scalepointventures\.crm\.solo\.monthly/);
   assert.match(billingSource, /com\.scalepointventures\.crm\.solo\.yearly/);
+  assert.match(billingSource, /spv_crm_solo_monthly/);
+  assert.match(billingSource, /spv_crm_solo_yearly/);
+  assert.equal('spv_crm_solo_monthly'.length <= 40, true);
+  assert.equal('spv_crm_solo_yearly'.length <= 40, true);
+  assert.equal(billingSource.includes('team'), false);
+  assert.equal(billingSource.includes('b2b'), false);
 
   const missing = loadBilling();
+  assert.equal(missing.api.SKUS.soloMonthly, 'spv_crm_solo_monthly');
+  assert.equal(missing.api.SKUS.soloYearly, 'spv_crm_solo_yearly');
   const snapshot = missing.api.status();
   assert.equal(snapshot.ready, false);
   assert.equal(snapshot.reason, 'missing-api-key');
+  assert.equal(snapshot.skus.soloMonthly, 'spv_crm_solo_monthly');
   const started = await missing.api.start();
   assert.equal(started.reason, 'missing-api-key');
   assert.equal(missing.configureCalls.length, 0);
@@ -318,6 +327,16 @@ test('RevenueCat billing bridge is a safe no-op until public API keys exist', as
   const purchase = await missing.api.purchaseSku(missing.api.SKUS.soloMonthly);
   assert.equal(purchase.ok, false);
   assert.equal(purchase.reason, 'missing-api-key');
+
+  const ios = loadBilling({
+    Capacitor: {
+      isNativePlatform: () => true,
+      getPlatform: () => 'ios',
+      Plugins: {},
+    },
+  });
+  assert.equal(ios.api.SKUS.soloMonthly, 'com.scalepointventures.crm.solo.monthly');
+  assert.equal(ios.api.SKUS.soloYearly, 'com.scalepointventures.crm.solo.yearly');
 
   const configured = loadBilling({ SPV_REVENUECAT_API_KEY: 'rc_public_test_key' });
   const ready = await configured.api.configure();

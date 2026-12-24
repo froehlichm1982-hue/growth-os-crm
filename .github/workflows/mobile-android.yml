@@ -83,6 +83,10 @@ jobs:
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
+      - name: Build release with R8
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --stacktrace
+
       - name: Check signing secrets
         id: signing
         env:
@@ -157,5 +161,14 @@ jobs:
           PLAY_PACKAGE_NAME: com.scalepointventures.crm
           PLAY_TRACK: internal
           PLAY_AAB_PATH: android/app/build/outputs/bundle/release/app-release.aab
+          PLAY_MAPPING_PATH: android/app/build/outputs/mapping/release/mapping.txt
           PLAY_RELEASE_STATUS: ${{ github.event.inputs.play_release_status || 'draft' }}
         run: node scripts/upload-play-internal.mjs
+
+      - name: Upload R8 mapping
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: growth-os-crm-release-mapping
+          path: mobile/android/app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: ignore

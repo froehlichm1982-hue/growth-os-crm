@@ -7,6 +7,10 @@ const AAB_PATH = resolve(
   process.env.PLAY_AAB_PATH ||
     'android/app/build/outputs/bundle/release/app-release.aab',
 );
+const MAPPING_PATH = resolve(
+  process.env.PLAY_MAPPING_PATH ||
+    'android/app/build/outputs/mapping/release/mapping.txt',
+);
 const ACCESS_TOKEN = process.env.PLAY_ACCESS_TOKEN || '';
 const REQUESTED_STATUS = (process.env.PLAY_RELEASE_STATUS || 'draft').trim().toLowerCase();
 const DRY_RUN = process.env.PLAY_DRY_RUN === '1' || process.argv.includes('--dry-run');
@@ -112,6 +116,32 @@ async function uploadBundle(token, editId, aabBytes) {
   });
 }
 
+async function uploadMapping(token, editId, versionCode) {
+  if (!existsSync(MAPPING_PATH)) {
+    console.warn(`mapping.txt not found at ${MAPPING_PATH}; skipping Play deobfuscation upload`);
+    return;
+  }
+  const mappingBytes = readFileSync(MAPPING_PATH);
+  if (mappingBytes.length === 0) {
+    console.warn(`mapping.txt at ${MAPPING_PATH} is empty; skipping Play deobfuscation upload`);
+    return;
+  }
+  try {
+    await playFetch(
+      `${UPLOAD_ROOT}/edits/${editId}/apks/${versionCode}/deobfuscationFiles/proguard?uploadType=media`,
+      {
+        method: 'POST',
+        token,
+        contentType: 'application/octet-stream',
+        body: mappingBytes,
+      },
+    );
+    console.log(`Uploaded mapping.txt for versionCode ${versionCode} (${mappingBytes.length} bytes)`);
+  } catch (error) {
+    console.warn(`mapping.txt upload failed (non-fatal): ${error.message}`);
+  }
+}
+
 async function main() {
   const status = normalizeStatus(REQUESTED_STATUS);
   if (!existsSync(AAB_PATH)) {
@@ -126,6 +156,11 @@ async function main() {
   console.log(`Play track: ${TRACK}`);
   console.log(`Release status: ${status}`);
   console.log(`AAB: ${AAB_PATH} (${aabBytes.length} bytes)`);
+  if (existsSync(MAPPING_PATH)) {
+    console.log(`mapping.txt: ${MAPPING_PATH}`);
+  } else {
+    console.warn(`mapping.txt not found at ${MAPPING_PATH}; Play deobfuscation upload will be skipped`);
+  }
 
   if (DRY_RUN) {
     console.log('dry run: skipping Google Play upload');
@@ -153,6 +188,7 @@ async function main() {
       throw new Error('Google Play bundle upload did not return a versionCode');
     }
     console.log(`Uploaded bundle versionCode ${versionCode}`);
+    await uploadMapping(ACCESS_TOKEN, editId, versionCode);
 
     let appliedStatus = status;
     try {

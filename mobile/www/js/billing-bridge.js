@@ -1,7 +1,11 @@
 (function (root) {
-  var SKUS = {
+  var IOS_SKUS = {
     soloMonthly: "com.scalepointventures.crm.solo.monthly",
     soloYearly: "com.scalepointventures.crm.solo.yearly",
+  };
+  var ANDROID_SKUS = {
+    soloMonthly: "spv_crm_solo_monthly",
+    soloYearly: "spv_crm_solo_yearly",
   };
   var started = false;
   var configured = false;
@@ -53,6 +57,19 @@
     return "";
   }
 
+  function platformName() {
+    try {
+      if (cap() && typeof cap().getPlatform === "function") {
+        return String(cap().getPlatform() || "");
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function currentSkus() {
+    return platformName() === "android" ? ANDROID_SKUS : IOS_SKUS;
+  }
+
   function purchasesPlugin() {
     return plugin("Purchases") || plugin("PurchasesPlugin") || null;
   }
@@ -61,15 +78,15 @@
     var key = publicApiKey();
     var pluginRef = purchasesPlugin();
     if (!isNative() && !root.__SPV_BILLING_ALLOW_NON_NATIVE) {
-      return { ready: false, configured: false, reason: "unavailable", skus: SKUS };
+      return { ready: false, configured: false, reason: "unavailable", skus: currentSkus() };
     }
     if (!key) {
-      return { ready: false, configured: false, reason: "missing-api-key", skus: SKUS };
+      return { ready: false, configured: false, reason: "missing-api-key", skus: currentSkus() };
     }
     if (!pluginRef || typeof pluginRef.configure !== "function") {
-      return { ready: false, configured: false, reason: "plugin-unavailable", skus: SKUS };
+      return { ready: false, configured: false, reason: "plugin-unavailable", skus: currentSkus() };
     }
-    return { ready: true, configured: configured, reason: configured ? "configured" : "ready", skus: SKUS };
+    return { ready: true, configured: configured, reason: configured ? "configured" : "ready", skus: currentSkus() };
   }
 
   function configure() {
@@ -86,7 +103,7 @@
       })
       .catch(function () {
         configured = false;
-        return { ready: false, configured: false, reason: "configure-failed", skus: SKUS };
+        return { ready: false, configured: false, reason: "configure-failed", skus: currentSkus() };
       });
   }
 
@@ -110,7 +127,8 @@
 
   function purchaseSku(sku) {
     var productId = String(sku || "");
-    var allowed = productId === SKUS.soloMonthly || productId === SKUS.soloYearly;
+    var skus = currentSkus();
+    var allowed = productId === skus.soloMonthly || productId === skus.soloYearly;
     if (!allowed) {
       return Promise.resolve({ ok: false, reason: "unknown-sku", sku: productId });
     }
@@ -141,8 +159,8 @@
   }
 
   var api = {
-    SKUS: SKUS,
     publicApiKey: publicApiKey,
+    skus: currentSkus,
     status: status,
     configure: configure,
     getOfferings: getOfferings,
@@ -150,6 +168,11 @@
     start: start,
     resetForTests: resetForTests,
   };
+
+  Object.defineProperty(api, "SKUS", {
+    enumerable: true,
+    get: currentSkus,
+  });
 
   root.SPVBillingBridge = api;
   root.SPVNative = root.SPVNative || {};

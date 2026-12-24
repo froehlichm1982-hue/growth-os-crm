@@ -79,7 +79,7 @@ The injected bridge detects `Capacitor.isNativePlatform()` (and the native user-
 
 The iOS and Android apps do not sell digital goods. Store commission is 0%. Subscription changes stay on the web, administered by the customer company.
 
-`@revenuecat/purchases-capacitor@11.3.3` is installed because that 11.x line is the Capacitor 7 compatible SDK (`@capacitor/core >=7`). `www/js/billing-bridge.js` prepares the reverse-DNS products `com.scalepointventures.crm.solo.monthly` and `com.scalepointventures.crm.solo.yearly`. Until RevenueCat public API keys are configured, the helper is a safe no-op and does not call `Purchases.configure`.
+`@revenuecat/purchases-capacitor@11.3.3` is installed because that 11.x line is the Capacitor 7 compatible SDK (`@capacitor/core >=7`). `www/js/billing-bridge.js` prepares Solo products only: Android uses `spv_crm_solo_monthly` and `spv_crm_solo_yearly` (Google Play 40-character limit), and iOS keeps `com.scalepointventures.crm.solo.monthly` and `com.scalepointventures.crm.solo.yearly`. Team / B2B plans stay on web Stripe. Until RevenueCat public API keys are configured, the helper is a safe no-op and does not call `Purchases.configure`.
 
 ## Native workspace chrome
 
@@ -127,7 +127,7 @@ Also required:
 
 ## CI
 
-- `.github/workflows/mobile-android.yml` — debug APK always; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24) and sets a monotonic `versionCode` from `github.run_number`. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
+- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.1.0`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
 - `.github/workflows/mobile-ios.yml` — unsigned/simulator-style project build always; signed IPA when Apple secrets exist; TestFlight upload only on `push` to `main` or `workflow_dispatch`. The job uses `macos-26-intel` so the build can start while GitHub's arm64 macOS pool is failing to assign runners.
 
 See `STORE-SUBMISSION.md` for the Simten QA and submission checklist.
