@@ -25,7 +25,7 @@ Any other host opens in the system browser through `@capacitor/browser`.
 
 The local `www/` shell is the offline / error fallback (`server.errorPath`). It is a real native start screen: safe-area insets, reconnect, share, haptics, and legal links. That is the Guideline 4.2 surface when the network or remote host is unavailable.
 
-Email + password sign-in stays inside the WebView. Google and Apple SSO on native use a separate handoff: the app opens `@capacitor/browser` (Safari View Controller / Chrome Custom Tabs), then redeems a one-time code with an in-memory nonce. Session tokens, codes, and nonces are never stored in `localStorage` or `@capacitor/preferences`.
+Email + password sign-in stays inside the WebView. Google and Apple SSO on native use a separate handoff: the app opens `@capacitor/browser` (Safari View Controller / Chrome Custom Tabs), then redeems a one-time code with an in-memory nonce. The live CRM starts Google sign-in with `window.open("/auth/google", "_self")`. The native wrapper intercepts that call, `/auth/google` navigations, and `accounts.google.com` redirects in both injected JavaScript and the Android/iOS WebView delegates, so the system browser flow still launches when a button tap would otherwise be dropped. Deep-link return uses `spvcrm://auth-return` and App Links on `crm.scalepoint-ventures.com`. Session tokens, codes, and nonces are never stored in `localStorage` or `@capacitor/preferences`.
 
 Override the start URL for staging:
 

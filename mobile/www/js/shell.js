@@ -134,6 +134,9 @@
     if (StatusBar && StatusBar.setStyle) {
       StatusBar.setStyle({ style: "DARK" }).catch(function () {});
     }
+    if (StatusBar && StatusBar.setOverlaysWebView) {
+      StatusBar.setOverlaysWebView({ overlay: false }).catch(function () {});
+    }
     if (SplashScreen && SplashScreen.hide) {
       SplashScreen.hide().catch(function () {});
     }

@@ -10,10 +10,14 @@
   var ALLOWED_PROVIDERS = { google: true, apple: true };
   var MIN_CODE_LENGTH = 32;
   var NONCE_BYTES = 32;
+  var SSO_RESTART_GUARD_MS = 1500;
 
   var activeNonce = null;
   var redeemInFlight = false;
   var started = false;
+  var hooksInstalled = false;
+  var lastSsoStartAt = 0;
+  var originalOpen = null;
 
   function cap() {
     return root.Capacitor;
@@ -143,8 +147,27 @@
     return parseAuthReturnUrl(rawUrl) !== null;
   }
 
+  function oauthProviderFromUrl(rawUrl) {
+    try {
+      var parsed = new URL(rawUrl, AUTH_ORIGIN);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+      var host = parsed.hostname.toLowerCase();
+      if (host === "accounts.google.com") return "google";
+      if (host === "appleid.apple.com") return "apple";
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isGoogleOauthUrl(rawUrl) {
+    return oauthProviderFromUrl(rawUrl) === "google";
+  }
+
   function ssoProviderFromUrl(rawUrl) {
     try {
+      var oauthProvider = oauthProviderFromUrl(rawUrl);
+      if (oauthProvider) return oauthProvider;
       var parsed = new URL(rawUrl, AUTH_ORIGIN);
       var host = parsed.hostname.toLowerCase();
       if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
@@ -194,6 +217,7 @@
     activeNonce = null;
     redeemInFlight = false;
     started = false;
+    lastSsoStartAt = 0;
   }
 
   function closeBrowser() {
@@ -249,12 +273,19 @@
       return Promise.reject(new Error("Mobile SSO requires the native app"));
     }
 
+    var now = Date.now();
+    if (activeNonce && now - lastSsoStartAt < SSO_RESTART_GUARD_MS) {
+      return Promise.resolve();
+    }
+
     var nonce = generateNonce();
     activeNonce = nonce;
+    lastSsoStartAt = now;
     var tenant = opts.tenant ? String(opts.tenant) : "";
     var startUrl = buildStartUrl(normalized, nonce, tenant);
     return openSystemBrowser(startUrl).catch(function (err) {
       consumeNonce();
+      lastSsoStartAt = 0;
       throw err;
     });
   }
@@ -317,8 +348,98 @@
     } catch (e) {}
   }
 
+  function interceptWindowOpen(url, target, features) {
+    if (url && interceptSsoNavigation(String(url))) {
+      return null;
+    }
+    if (typeof originalOpen === "function") {
+      return originalOpen.call(root, url, target, features);
+    }
+    return null;
+  }
+
+  function patchLocationMethod(name) {
+    try {
+      var loc = root.location;
+      if (!loc || typeof loc[name] !== "function") return;
+      var original = loc[name].bind(loc);
+      loc[name] = function (url) {
+        if (interceptSsoNavigation(String(url))) return;
+        return original(url);
+      };
+    } catch (e) {}
+  }
+
+  function patchLocationHref() {
+    try {
+      var proto = root.Location && root.Location.prototype;
+      var desc = proto && Object.getOwnPropertyDescriptor(proto, "href");
+      if (!desc || typeof desc.set !== "function" || desc.configurable === false) return;
+      Object.defineProperty(proto, "href", {
+        configurable: true,
+        enumerable: desc.enumerable,
+        get: desc.get,
+        set: function (value) {
+          if (interceptSsoNavigation(String(value))) return;
+          return desc.set.call(this, value);
+        },
+      });
+    } catch (e) {}
+  }
+
+  function onSsoClick(event) {
+    if (!isNative() || !event || !event.target || !event.target.closest) return;
+    var control = event.target.closest(
+      "a, button, [role='button'], [role='link'], [data-provider], [onclick]",
+    );
+    if (!control) return;
+    var href =
+      control.href ||
+      (control.getAttribute && (control.getAttribute("href") || control.getAttribute("data-href"))) ||
+      "";
+    if (href && interceptSsoNavigation(href)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    var hint = (
+      ((control.getAttribute && control.getAttribute("data-provider")) || "") +
+      " " +
+      ((control.getAttribute && control.getAttribute("aria-label")) || "") +
+      " " +
+      (control.innerText || control.textContent || "")
+    ).toLowerCase();
+    var provider = /\bapple\b/.test(hint) ? "apple" : /\bgoogle\b/.test(hint) ? "google" : "";
+    if (!provider) return;
+    event.preventDefault();
+    event.stopPropagation();
+    startMobileSso(provider, {}).catch(function () {});
+  }
+
+  function installNavigationHooks() {
+    if (hooksInstalled) return;
+    hooksInstalled = true;
+
+    if (typeof root.open === "function") {
+      originalOpen = root.open.bind(root);
+      root.open = interceptWindowOpen;
+    } else {
+      root.open = interceptWindowOpen;
+    }
+
+    patchLocationMethod("assign");
+    patchLocationMethod("replace");
+    patchLocationHref();
+
+    if (root.document && typeof root.document.addEventListener === "function") {
+      root.document.addEventListener("click", onSsoClick, true);
+    }
+  }
+
   function start() {
-    if (started || !isNative()) return;
+    if (!isNative()) return;
+    installNavigationHooks();
+    if (started) return;
     started = true;
 
     var App = plugin("App");
@@ -342,11 +463,14 @@
     resolveSafeRedirect: resolveSafeRedirect,
     ssoProviderFromUrl: ssoProviderFromUrl,
     isSsoStartUrl: isSsoStartUrl,
+    isGoogleOauthUrl: isGoogleOauthUrl,
+    oauthProviderFromUrl: oauthProviderFromUrl,
     tenantFromUrl: tenantFromUrl,
     buildStartUrl: buildStartUrl,
     startMobileSso: startMobileSso,
     handleAuthReturn: handleAuthReturn,
     interceptSsoNavigation: interceptSsoNavigation,
+    installNavigationHooks: installNavigationHooks,
     consumeNonce: consumeNonce,
     peekNonce: peekNonce,
     resetForTests: resetForTests,
@@ -357,9 +481,14 @@
   root.SPVNative = root.SPVNative || {};
   root.SPVNative.startMobileSso = startMobileSso;
   root.SPVNative.handleMobileSsoReturn = handleAuthReturn;
+  root.SPVNative.interceptSsoNavigation = interceptSsoNavigation;
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
+  }
+
+  if (isNative()) {
+    installNavigationHooks();
   }
 
   if (root.document) {

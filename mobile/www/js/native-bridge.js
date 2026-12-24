@@ -126,9 +126,15 @@
     var target = event.target;
     if (!target || !target.closest) return;
 
-    var ssoControl = target.closest("a[href], button, [role='button']");
+    var ssoControl = target.closest(
+      "a, button, [role='button'], [role='link'], [data-provider], [onclick]",
+    );
     if (ssoControl && window.SPVMobileSso) {
-      var controlHref = ssoControl.href || (ssoControl.getAttribute && ssoControl.getAttribute("href")) || "";
+      var controlHref =
+        ssoControl.href ||
+        (ssoControl.getAttribute &&
+          (ssoControl.getAttribute("href") || ssoControl.getAttribute("data-href"))) ||
+        "";
       if (controlHref && window.SPVMobileSso.interceptSsoNavigation(controlHref)) {
         event.preventDefault();
         event.stopPropagation();
@@ -136,20 +142,20 @@
       }
       var path = (window.location.pathname || "").toLowerCase();
       var onAuthScreen = path === "/" || /welcome|sign-?in|login|auth/.test(path);
-      if (onAuthScreen) {
-        var controlHint = (
-          (ssoControl.getAttribute("data-provider") || "") +
-          " " +
-          (ssoControl.getAttribute("aria-label") || "") +
-          " " +
-          (ssoControl.innerText || ssoControl.textContent || "")
-        ).toLowerCase();
-        var hintedProvider = /\bapple\b/.test(controlHint)
-          ? "apple"
-          : /\bgoogle\b/.test(controlHint)
-            ? "google"
-            : "";
-        if (hintedProvider && window.SPVNative && window.SPVNative.startMobileSso) {
+      var controlHint = (
+        (ssoControl.getAttribute("data-provider") || "") +
+        " " +
+        (ssoControl.getAttribute("aria-label") || "") +
+        " " +
+        (ssoControl.innerText || ssoControl.textContent || "")
+      ).toLowerCase();
+      var hintedProvider = /\bapple\b/.test(controlHint)
+        ? "apple"
+        : /\bgoogle\b/.test(controlHint)
+          ? "google"
+          : "";
+      if (hintedProvider && (onAuthScreen || /continue with google|mit google|sign in with google/.test(controlHint))) {
+        if (window.SPVNative && window.SPVNative.startMobileSso) {
           event.preventDefault();
           event.stopPropagation();
           window.SPVNative.startMobileSso(hintedProvider, {}).catch(function () {});
@@ -190,10 +196,25 @@
       "html.growth-os-native a[href*='billing.scalepoint-ventures.com']," +
       "html.growth-os-native iframe[src*='stripe.com']," +
       "html.growth-os-native [data-native-hide-purchase='true']{display:none!important}" +
+      "html.growth-os-native{--growth-os-safe-top:env(safe-area-inset-top,0px);--growth-os-safe-bottom:env(safe-area-inset-bottom,0px)}" +
       "#growth-os-native-banner{position:sticky;top:0;z-index:2147483646;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#111e32;color:#f4f7fb;font:600 13px/1.35 Inter,system-ui,sans-serif;text-align:center}" +
       "#growth-os-native-banner[hidden]{display:none!important}" +
       "#growth-os-native-billing-chip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483646;padding:12px 14px;border-radius:12px;background:#111e32;color:#f4f7fb;border:1px solid #469189;font:500 13px/1.4 Inter,system-ui,sans-serif}";
     document.documentElement.appendChild(style);
+  }
+
+  function applyReadableStatusBar() {
+    var StatusBar = plugin("StatusBar");
+    if (!StatusBar) return;
+    if (StatusBar.setStyle) {
+      StatusBar.setStyle({ style: "LIGHT" }).catch(function () {});
+    }
+    if (StatusBar.setBackgroundColor) {
+      StatusBar.setBackgroundColor({ color: "#F5F5F0" }).catch(function () {});
+    }
+    if (StatusBar.setOverlaysWebView) {
+      StatusBar.setOverlaysWebView({ overlay: false }).catch(function () {});
+    }
   }
 
   function applyNativeChrome() {
@@ -203,6 +224,7 @@
     hidePurchaseUi(document);
     ensureBillingChip();
     ensureBanner();
+    applyReadableStatusBar();
   }
 
   function startNativeMode() {
@@ -262,6 +284,12 @@
   window.SPVNative.isAppHost = isAppHost;
   if (window.SPVMobileSso && window.SPVMobileSso.startMobileSso) {
     window.SPVNative.startMobileSso = window.SPVMobileSso.startMobileSso;
+  }
+  if (window.SPVMobileSso && window.SPVMobileSso.interceptSsoNavigation) {
+    window.SPVNative.interceptSsoNavigation = window.SPVMobileSso.interceptSsoNavigation;
+  }
+  if (window.SPVMobileSso && window.SPVMobileSso.installNavigationHooks) {
+    window.SPVMobileSso.installNavigationHooks();
   }
   if (window.SPVInAppReview && window.SPVInAppReview.onPositiveMilestone) {
     window.SPVNative.onPositiveMilestone = window.SPVInAppReview.onPositiveMilestone;

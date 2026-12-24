@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#111E32</color>
+    <color name="colorPrimaryDark">#F5F5F0</color>
+    <color name="colorAccent">#469189</color>
+    <color name="growth_os_navy">#111E32</color>
+    <color name="growth_os_teal">#469189</color>
+    <color name="growth_os_status_bar">#F5F5F0</color>
+    <color name="growth_os_splash">#111E32</color>
+</resources>

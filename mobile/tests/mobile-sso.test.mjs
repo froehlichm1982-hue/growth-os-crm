@@ -54,6 +54,14 @@ function loadSso(overrides = {}) {
         navigations.push(url);
         this.href = url;
       },
+      replace(url) {
+        navigations.push(url);
+        this.href = url;
+      },
+    },
+    open(url) {
+      navigations.push(url);
+      return { closed: false };
     },
     localStorage,
     sessionStorage,
@@ -213,4 +221,84 @@ test('SSO sources do not persist tokens, codes, or nonces', () => {
   assert.match(bridgeSource, /startMobileSso/);
   assert.match(bridgeSource, /\/auth\/google|interceptSsoNavigation/);
   assert.match(ssoSource, /credentials:\s*"include"/);
+  assert.match(ssoSource, /window\.open|root\.open/);
+  assert.match(ssoSource, /accounts\.google\.com/);
+});
+
+test('recognizes Google OAuth start URLs on CRM hosts and accounts.google.com', () => {
+  const { api } = loadSso();
+  assert.equal(api.ssoProviderFromUrl('/auth/google'), 'google');
+  assert.equal(
+    api.ssoProviderFromUrl('https://crm.scalepoint-ventures.com/auth/google?workspaceInviteHash=abc'),
+    'google',
+  );
+  assert.equal(
+    api.ssoProviderFromUrl('https://acme.crm.scalepoint-ventures.com/auth/google'),
+    'google',
+  );
+  assert.equal(
+    api.ssoProviderFromUrl('https://accounts.google.com/o/oauth2/v2/auth?client_id=abc'),
+    'google',
+  );
+  assert.equal(api.isGoogleOauthUrl('https://accounts.google.com/o/oauth2/v2/auth'), true);
+  assert.equal(api.ssoProviderFromUrl('https://crm.scalepoint-ventures.com/welcome'), null);
+  assert.equal(api.ssoProviderFromUrl('https://evil.example/auth/google'), null);
+});
+
+test('window.open to /auth/google launches the system browser instead of the WebView', async () => {
+  const ctx = loadSso();
+  ctx.api.installNavigationHooks();
+  const opened = ctx.sandbox.open(
+    'https://crm.scalepoint-ventures.com/auth/google?workspaceInviteHash=abc',
+    '_self',
+  );
+  assert.equal(opened, null);
+  await Promise.resolve();
+  assert.equal(ctx.browserCalls.length, 1);
+  assert.equal(ctx.browserCalls[0].type, 'open');
+  const startUrl = new URL(ctx.browserCalls[0].opts.url);
+  assert.equal(startUrl.pathname, '/api/auth/start');
+  assert.equal(startUrl.searchParams.get('provider'), 'google');
+  assert.equal(startUrl.searchParams.get('client'), 'mobile');
+  assert.equal(ctx.navigations.length, 0);
+});
+
+test('location.assign and accounts.google.com redirects start Google SSO', async () => {
+  const ctx = loadSso();
+  ctx.api.installNavigationHooks();
+  ctx.sandbox.location.assign('https://crm.scalepoint-ventures.com/auth/google');
+  await Promise.resolve();
+  assert.equal(ctx.browserCalls.length, 1);
+  assert.equal(ctx.navigations.length, 0);
+
+  ctx.api.resetForTests();
+  ctx.browserCalls.length = 0;
+  assert.equal(
+    ctx.api.interceptSsoNavigation('https://accounts.google.com/o/oauth2/v2/auth?client_id=abc'),
+    true,
+  );
+  await Promise.resolve();
+  assert.equal(ctx.browserCalls.length, 1);
+  assert.equal(new URL(ctx.browserCalls[0].opts.url).searchParams.get('provider'), 'google');
+});
+
+test('deep-link return from Custom Tabs redeems the code and re-enters the app', async () => {
+  const ctx = loadSso();
+  ctx.api.installNavigationHooks();
+  ctx.sandbox.open('/auth/google', '_self');
+  await Promise.resolve();
+  const nonce = ctx.api.peekNonce();
+  assert.ok(nonce);
+
+  const custom = await ctx.api.handleAuthReturn(`spvcrm://auth-return?code=${VALID_CODE}`);
+  assert.equal(custom.ok, true);
+  assert.equal(custom.handled, true);
+  assert.equal(ctx.browserCalls.some((call) => call.type === 'close'), true);
+  assert.equal(ctx.sandbox.location.href, 'https://acme.crm.scalepoint-ventures.com/objects/companies');
+
+  const replay = await ctx.api.handleAuthReturn(
+    `https://crm.scalepoint-ventures.com/mobile/auth-return?code=${VALID_CODE}`,
+  );
+  assert.equal(replay.ok, false);
+  assert.equal(replay.reason, 'missing-nonce');
 });
