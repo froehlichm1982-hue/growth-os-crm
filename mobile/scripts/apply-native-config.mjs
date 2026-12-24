@@ -2,7 +2,9 @@
 import {
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
+  statSync,
   writeFileSync,
   copyFileSync,
 } from 'node:fs';
@@ -11,7 +13,66 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ssoJs = readFileSync(join(root, 'www/js/mobile-sso.js'), 'utf8');
-const bridgeJs = `${ssoJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
+const reviewJs = readFileSync(join(root, 'www/js/in-app-review.js'), 'utf8');
+const billingJs = readFileSync(join(root, 'www/js/billing-bridge.js'), 'utf8');
+const prefsJs = readFileSync(join(root, 'www/js/app-preferences.js'), 'utf8');
+const bottomNavJs = readFileSync(join(root, 'www/js/bottom-nav.js'), 'utf8');
+const bridgeJs = `${ssoJs}\n${reviewJs}\n${billingJs}\n${prefsJs}\n${bottomNavJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
+
+const APP_DISPLAY_NAME = 'ScalePoint CRM';
+const LAUNCHER_LABEL = 'SPV CRM';
+const APP_VERSION_NAME = '1.1.0';
+const IOS_DEPLOYMENT_TARGET = '15.0';
+const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
+# Conservative: Capacitor discovers plugins and WebView bridges by class name.
+
+-keepattributes *Annotation*
+-keepattributes Signature
+-keepattributes InnerClasses
+-keepattributes EnclosingMethod
+-keepattributes JavascriptInterface
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+# Capacitor runtime and plugin annotations
+-keep class com.getcapacitor.** { *; }
+-keep interface com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keep public class * extends com.getcapacitor.Plugin { *; }
+-keepclassmembers class * {
+    @com.getcapacitor.PluginMethod public *;
+    @com.getcapacitor.annotation.PermissionCallback <methods>;
+    @com.getcapacitor.annotation.ActivityCallback <methods>;
+    @com.getcapacitor.annotation.Permission <methods>;
+}
+
+# Official Capacitor plugins used by this app
+-keep class com.capacitorjs.plugins.** { *; }
+
+# Community and RevenueCat plugins
+-keep class com.getcapacitor.community.** { *; }
+-keep class com.getcapacitor.community.inappreview.** { *; }
+-keep class com.revenuecat.purchases.** { *; }
+-keep class com.revenuecat.purchases.capacitor.** { *; }
+-dontwarn com.revenuecat.**
+
+# App activity and WebView bridge
+-keep class com.scalepointventures.crm.** { *; }
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepclassmembers class * extends android.webkit.WebViewClient {
+    public *;
+}
+
+# Cordova compatibility layer shipped by Capacitor
+-keep public class * extends org.apache.cordova.* {
+    public <methods>;
+    public <fields>;
+}
+`;
+const STATUS_BAR_COLOR = '#F5F5F0';
+const SPLASH_BACKGROUND = '#111E32';
 
 const ANDROID_COMPILE_SDK = 36;
 const ANDROID_TARGET_SDK = 36;
@@ -23,6 +84,67 @@ function writeIfChanged(path, contents) {
   mkdirSync(dirname(path), { recursive: true });
   if (existsSync(path) && readFileSync(path, 'utf8') === contents) return;
   writeFileSync(path, contents);
+}
+
+const JAVA_STRING_CHUNK_BYTES = 30000;
+
+function javaStringLiteral(value) {
+  return JSON.stringify(value);
+}
+
+function javaUtf8Length(value) {
+  return Buffer.byteLength(value, 'utf8');
+}
+
+function javaStringExpression(value) {
+  const chunks = [];
+  let current = '';
+  for (const line of value.split(/(?<=\n)/)) {
+    if (current && javaUtf8Length(current) + javaUtf8Length(line) > JAVA_STRING_CHUNK_BYTES) {
+      chunks.push(current);
+      current = '';
+    }
+    if (javaUtf8Length(line) > JAVA_STRING_CHUNK_BYTES) {
+      if (current) {
+        chunks.push(current);
+        current = '';
+      }
+      let piece = '';
+      for (const char of line) {
+        if (piece && javaUtf8Length(piece) + javaUtf8Length(char) > JAVA_STRING_CHUNK_BYTES) {
+          chunks.push(piece);
+          piece = '';
+        }
+        piece += char;
+      }
+      current = piece;
+      continue;
+    }
+    current += line;
+  }
+  if (current) chunks.push(current);
+  if (chunks.length === 0) chunks.push('');
+  return chunks;
+}
+
+function javaBridgeInitializer(value) {
+  const chunks = javaStringExpression(value);
+  const appends = chunks
+    .map((chunk) => `        builder.append(${javaStringLiteral(chunk)});`)
+    .join('\n');
+  return `private static final String NATIVE_BRIDGE_JS;
+
+    static {
+        StringBuilder builder = new StringBuilder(${javaUtf8Length(value) + 16});
+${appends}
+        NATIVE_BRIDGE_JS = builder.toString();
+    }`;
+}
+
+function copyIfDifferent(src, dest) {
+  if (!existsSync(src) || src === dest) return;
+  mkdirSync(dirname(dest), { recursive: true });
+  copyFileSync(src, dest);
 }
 
 function replaceGradleInt(contents, key, value) {
@@ -94,9 +216,29 @@ function patchAndroidGradle() {
     ) {
       throw new Error('android/app/build.gradle is missing a versionCode assignment');
     }
+    if (/versionName\s+"[^"]*"/.test(appGradle)) {
+      appGradle = appGradle.replace(/versionName\s+"[^"]*"/, `versionName "${APP_VERSION_NAME}"`);
+    } else {
+      throw new Error('android/app/build.gradle is missing a versionName assignment');
+    }
+    appGradle = appGradle.replace(/minifyEnabled\s+(true|false)/, 'minifyEnabled true');
+    if (!/minifyEnabled\s+true/.test(appGradle)) {
+      throw new Error('android/app/build.gradle is missing minifyEnabled');
+    }
+    if (/shrinkResources\s+(true|false)/.test(appGradle)) {
+      appGradle = appGradle.replace(/shrinkResources\s+(true|false)/, 'shrinkResources true');
+    } else {
+      appGradle = appGradle.replace(
+        /minifyEnabled true/,
+        'minifyEnabled true\n            shrinkResources true',
+      );
+    }
     resolveAndroidVersionCode();
     writeIfChanged(appGradlePath, appGradle);
   }
+
+  const proguardPath = join(root, 'android/app/proguard-rules.pro');
+  writeIfChanged(proguardPath, PROGUARD_RULES);
 }
 
 function patchAndroid() {
@@ -162,20 +304,30 @@ function patchAndroid() {
     mainActivityPath,
     `package com.scalepointventures.crm;
 
+import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.Window;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.WebViewListener;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
-    private static final String NATIVE_BRIDGE_JS = ${JSON.stringify(bridgeJs)};
+    ${javaBridgeInitializer(bridgeJs)}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        applyReadableStatusBar();
         if (this.bridge == null) {
             return;
         }
+        installSsoWebViewClient();
         this.bridge.addWebViewListener(new WebViewListener() {
             @Override
             public void onPageLoaded(WebView webView) {
@@ -190,6 +342,78 @@ public class MainActivity extends BridgeActivity {
         injectNativeBridge(this.bridge.getWebView());
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        applyReadableStatusBar();
+    }
+
+    private void applyReadableStatusBar() {
+        Window window = getWindow();
+        if (window == null) {
+            return;
+        }
+        window.setStatusBarColor(Color.parseColor("${STATUS_BAR_COLOR}"));
+        WindowInsetsControllerCompat controller =
+            WindowCompat.getInsetsController(window, window.getDecorView());
+        controller.setAppearanceLightStatusBars(true);
+    }
+
+    private void installSsoWebViewClient() {
+        this.bridge.setWebViewClient(new BridgeWebViewClient(this.bridge) {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (request != null && request.getUrl() != null && interceptSsoUrl(view, request.getUrl().toString())) {
+                    return true;
+                }
+                return super.shouldOverrideUrlLoading(view, request);
+            }
+
+            @Deprecated
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (interceptSsoUrl(view, url)) {
+                    return true;
+                }
+                return super.shouldOverrideUrlLoading(view, url);
+            }
+        });
+    }
+
+    private boolean interceptSsoUrl(WebView webView, String url) {
+        if (!isSsoNavigation(url)) {
+            return false;
+        }
+        injectNativeBridge(webView);
+        String quoted = JSONObject.quote(url == null ? "" : url);
+        String script =
+            "window.SPVMobileSso && window.SPVMobileSso.interceptSsoNavigation(" + quoted + ")";
+        if (webView != null) {
+            webView.evaluateJavascript(script, null);
+        }
+        return true;
+    }
+
+    private boolean isSsoNavigation(String rawUrl) {
+        if (rawUrl == null || rawUrl.isEmpty()) {
+            return false;
+        }
+        try {
+            Uri uri = Uri.parse(rawUrl);
+            String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+            String path = uri.getPath() == null ? "" : uri.getPath().replaceAll("/+$", "");
+            if ("accounts.google.com".equals(host) || "appleid.apple.com".equals(host)) {
+                return true;
+            }
+            boolean crmHost =
+                "crm.scalepoint-ventures.com".equals(host) ||
+                host.endsWith(".crm.scalepoint-ventures.com");
+            return crmHost && ("/auth/google".equals(path) || "/auth/apple".equals(path));
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     private void injectNativeBridge(WebView webView) {
         if (webView == null) {
             return;
@@ -200,31 +424,136 @@ public class MainActivity extends BridgeActivity {
 `,
   );
 
-  const colorsPath = join(root, 'android/app/src/main/res/values/colors.xml');
-  if (existsSync(colorsPath)) {
-    let colors = readFileSync(colorsPath, 'utf8');
-    if (!colors.includes('growth_os_navy')) {
-      colors = colors.replace(
-        '</resources>',
-        '    <color name="growth_os_navy">#111E32</color>\n    <color name="growth_os_teal">#469189</color>\n</resources>',
-      );
-      writeIfChanged(colorsPath, colors);
-    }
+  const stringsPath = join(root, 'android/app/src/main/res/values/strings.xml');
+  if (existsSync(stringsPath)) {
+    let strings = readFileSync(stringsPath, 'utf8');
+    strings = strings.replace(
+      /<string name="app_name">[^<]*<\/string>/,
+      `<string name="app_name">${LAUNCHER_LABEL}</string>`,
+    );
+    strings = strings.replace(
+      /<string name="title_activity_main">[^<]*<\/string>/,
+      `<string name="title_activity_main">${LAUNCHER_LABEL}</string>`,
+    );
+    writeIfChanged(stringsPath, strings);
   }
 
-  const iconSrc = join(root, 'resources/icon.png');
-  const splashSrc = join(root, 'resources/splash.png');
-  const mipmap = join(root, 'android/app/src/main/res/mipmap-xxxhdpi');
-  mkdirSync(mipmap, { recursive: true });
-  if (existsSync(iconSrc)) {
-    copyFileSync(iconSrc, join(mipmap, 'ic_launcher.png'));
-    copyFileSync(iconSrc, join(mipmap, 'ic_launcher_round.png'));
-    copyFileSync(iconSrc, join(mipmap, 'ic_launcher_foreground.png'));
+  writeIfChanged(
+    join(root, 'android/app/src/main/res/values/colors.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#111E32</color>
+    <color name="colorPrimaryDark">${STATUS_BAR_COLOR}</color>
+    <color name="colorAccent">#469189</color>
+    <color name="growth_os_navy">#111E32</color>
+    <color name="growth_os_teal">#469189</color>
+    <color name="growth_os_status_bar">${STATUS_BAR_COLOR}</color>
+    <color name="growth_os_splash">${SPLASH_BACKGROUND}</color>
+</resources>
+`,
+  );
+
+  writeIfChanged(
+    join(root, 'android/app/src/main/res/values/ic_launcher_background.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">${SPLASH_BACKGROUND}</color>
+</resources>
+`,
+  );
+
+  writeIfChanged(
+    join(root, 'android/app/src/main/res/values/styles.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:statusBarColor">@color/growth_os_status_bar</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/growth_os_status_bar</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:statusBarColor">@color/growth_os_status_bar</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/growth_os_status_bar</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/splash</item>
+        <item name="android:statusBarColor">@color/growth_os_splash</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>
+`,
+  );
+
+  writeIfChanged(
+    join(root, 'android/app/src/main/res/values-v31/styles.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/growth_os_splash</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/growth_os_splash</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:statusBarColor">@color/growth_os_splash</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
+`,
+  );
+
+  copyAndroidBrandAssets();
+}
+
+function walkFiles(dir, acc = []) {
+  if (!existsSync(dir)) return acc;
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) walkFiles(full, acc);
+    else acc.push(full);
   }
-  const drawable = join(root, 'android/app/src/main/res/drawable');
+  return acc;
+}
+
+function copyAndroidBrandAssets() {
+  const iconSrc = join(root, 'resources/icon.png');
+  const foregroundSrc = join(root, 'resources/icon-foreground.png');
+  const splashSrc = join(root, 'resources/splash.png');
+  const splashIconSrc = existsSync(join(root, 'resources/splash-icon.png'))
+    ? join(root, 'resources/splash-icon.png')
+    : join(root, 'www/assets/mark.png');
+  const resRoot = join(root, 'android/app/src/main/res');
+  const drawable = join(resRoot, 'drawable');
   mkdirSync(drawable, { recursive: true });
-  if (existsSync(splashSrc)) {
-    copyFileSync(splashSrc, join(drawable, 'splash.png'));
+
+  copyIfDifferent(splashSrc, join(drawable, 'splash.png'));
+  copyIfDifferent(splashIconSrc, join(drawable, 'splash_icon.png'));
+  copyIfDifferent(splashIconSrc, join(root, 'resources/splash-icon.png'));
+
+  for (const file of walkFiles(resRoot)) {
+    if (file.endsWith('/splash.png')) {
+      copyIfDifferent(splashSrc, file);
+    }
+    if (file.endsWith('/ic_launcher_foreground.png')) {
+      copyIfDifferent(foregroundSrc, file);
+    }
+    if (file.endsWith('/ic_launcher.png') || file.endsWith('/ic_launcher_round.png')) {
+      copyIfDifferent(iconSrc, file);
+    }
   }
 }
 
@@ -266,6 +595,18 @@ function patchIos() {
 
   let info = readFileSync(infoPath, 'utf8');
   info = info.replaceAll('growthoscrm', 'spvcrm');
+  info = info.replace(
+    /<key>CFBundleDisplayName<\/key>\s*<string>[^<]*<\/string>/,
+    `<key>CFBundleDisplayName</key>\n\t<string>${LAUNCHER_LABEL}</string>`,
+  );
+  info = info.replace(
+    /<key>CFBundleName<\/key>\s*<string>[^<]*<\/string>/,
+    `<key>CFBundleName</key>\n\t<string>${APP_DISPLAY_NAME}</string>`,
+  );
+  info = info.replace(
+    /<key>CFBundleShortVersionString<\/key>\s*<string>[^<]*<\/string>/,
+    `<key>CFBundleShortVersionString</key>\n\t<string>${APP_VERSION_NAME}</string>`,
+  );
   if (!info.includes('spvcrm')) {
     info = info.replace(
       '</dict>\n</plist>',
@@ -297,27 +638,116 @@ import WebKit
 
 @objc(GrowthOsBridgeViewController)
 class GrowthOsBridgeViewController: CAPBridgeViewController {
+    private var ssoNavigationProxy: SsoNavigationProxy?
+    private var didInstallUserScript = false
+
     override func viewDidLoad() {
         super.viewDidLoad()
         injectNativeBridge()
+        installSsoNavigationProxy()
     }
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         injectNativeBridge()
+        installSsoNavigationProxy()
+    }
+
+    override var preferredStatusBarStyle: UIStatusBarStyle {
+        return .darkContent
     }
 
     private func injectNativeBridge() {
         guard let webView = self.webView else { return }
         let source = Self.nativeBridgeSource
-        let script = WKUserScript(source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
-        webView.configuration.userContentController.addUserScript(script)
+        if !didInstallUserScript {
+            let script = WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+            webView.configuration.userContentController.addUserScript(script)
+            didInstallUserScript = true
+        }
         webView.evaluateJavaScript(source, completionHandler: nil)
-        webView.backgroundColor = UIColor(red: 17.0/255.0, green: 30.0/255.0, blue: 50.0/255.0, alpha: 1.0)
+        webView.backgroundColor = UIColor(red: 245.0/255.0, green: 245.0/255.0, blue: 240.0/255.0, alpha: 1.0)
         webView.isOpaque = false
+        setNeedsStatusBarAppearanceUpdate()
+    }
+
+    private func installSsoNavigationProxy() {
+        guard let webView = self.webView else { return }
+        if webView.navigationDelegate is SsoNavigationProxy {
+            return
+        }
+        let proxy = SsoNavigationProxy(owner: self, forwarding: webView.navigationDelegate)
+        ssoNavigationProxy = proxy
+        webView.navigationDelegate = proxy
+    }
+
+    fileprivate func shouldInterceptSso(_ url: URL) -> Bool {
+        let host = (url.host ?? "").lowercased()
+        let path = url.path.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
+        if host == "accounts.google.com" || host == "appleid.apple.com" {
+            return true
+        }
+        let crmHost = host == "crm.scalepoint-ventures.com" || host.hasSuffix(".crm.scalepoint-ventures.com")
+        return crmHost && (path == "/auth/google" || path == "/auth/apple")
+    }
+
+    fileprivate func startSsoFromNative(_ url: URL) {
+        guard let webView = self.webView else { return }
+        let payload: [String: String] = ["url": url.absoluteString]
+        guard
+            let data = try? JSONSerialization.data(withJSONObject: payload, options: []),
+            let json = String(data: data, encoding: .utf8)
+        else {
+            return
+        }
+        let script = "window.SPVMobileSso && window.SPVMobileSso.interceptSsoNavigation((\\(json)).url)"
+        webView.evaluateJavaScript(Self.nativeBridgeSource, completionHandler: nil)
+        webView.evaluateJavaScript(script, completionHandler: nil)
     }
 
     private static let nativeBridgeSource: String = ${JSON.stringify(bridgeJs)}
+}
+
+final class SsoNavigationProxy: NSObject, WKNavigationDelegate {
+    weak var owner: GrowthOsBridgeViewController?
+    weak var forwarding: NSObject?
+
+    init(owner: GrowthOsBridgeViewController, forwarding: WKNavigationDelegate?) {
+        self.owner = owner
+        self.forwarding = forwarding as? NSObject
+        super.init()
+    }
+
+    override func responds(to aSelector: Selector!) -> Bool {
+        if super.responds(to: aSelector) {
+            return true
+        }
+        return forwarding?.responds(to: aSelector) ?? false
+    }
+
+    override func forwardingTarget(for aSelector: Selector!) -> Any? {
+        if let forwarding, forwarding.responds(to: aSelector) {
+            return forwarding
+        }
+        return super.forwardingTarget(for: aSelector)
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationAction: WKNavigationAction,
+        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+    ) {
+        if let url = navigationAction.request.url, owner?.shouldInterceptSso(url) == true {
+            owner?.startSsoFromNative(url)
+            decisionHandler(.cancel)
+            return
+        }
+        if let delegate = forwarding as? WKNavigationDelegate {
+            delegate.webView?(webView, decidePolicyFor: navigationAction, decisionHandler: decisionHandler)
+            return
+        }
+        decisionHandler(.allow)
+    }
 }
 `,
   );
@@ -376,7 +806,19 @@ class GrowthOsBridgeViewController: CAPBridgeViewController {
       );
     }
     pbx = pbx.replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, 'PRODUCT_BUNDLE_IDENTIFIER = com.scalepointventures.crm;');
+    pbx = pbx.replace(
+      /IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g,
+      `IPHONEOS_DEPLOYMENT_TARGET = ${IOS_DEPLOYMENT_TARGET};`,
+    );
+    pbx = pbx.replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${APP_VERSION_NAME};`);
     writeIfChanged(pbxPath, pbx);
+  }
+
+  const podfilePath = join(root, 'ios/App/Podfile');
+  if (existsSync(podfilePath)) {
+    let podfile = readFileSync(podfilePath, 'utf8');
+    podfile = podfile.replace(/platform :ios, '[^']+'/, `platform :ios, '${IOS_DEPLOYMENT_TARGET}'`);
+    writeIfChanged(podfilePath, podfile);
   }
 
   const iconSrc = join(root, 'resources/icon.png');

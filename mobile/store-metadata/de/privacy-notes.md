@@ -10,6 +10,7 @@ https://scalepoint-ventures.com/de/growthos/legal/privacy
 Die native Hülle speichert nur:
 
 - Zeitpunkt der letzten Neuverbindung (`@capacitor/preferences`)
+- Zeitstempel der In-App-Bewertungsdrossel und Merker für das erste Meilenstein-Ereignis (`@capacitor/preferences`)
 - übliche WebView-Cookies / Website-Daten der CRM-Hosts
 
 Es gibt keine Werbe-SDKs und keine Tracking-Abfrage.

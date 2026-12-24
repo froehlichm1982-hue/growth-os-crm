@@ -10,6 +10,7 @@ https://scalepoint-ventures.com/growthos/legal/privacy
 The native shell stores only:
 
 - last reconnect timestamp (`@capacitor/preferences`)
+- in-app review throttle timestamps and first-milestone flags (`@capacitor/preferences`)
 - standard WebView cookies / website data for the CRM origins
 
 The wrapper does not run advertising SDKs and does not request tracking permission.

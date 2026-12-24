@@ -1,18 +1,18 @@
 
-# Growth OS CRM — English store listing
+# ScalePoint CRM — English store listing
 
 ## App Store
 
-- **Title (30):** Growth OS CRM
+- **Title (30):** ScalePoint CRM
 - **Subtitle (30):** Pipeline and next steps
 - **Keywords (100):** crm,pipeline,deals,sales,contacts,b2b,workspace,scalepoint,growth
 - **Promotional text:** Sign in to your company workspace and keep every deal moving.
 
 ### Full description
 
-Growth OS CRM is the mobile companion for your company workspace.
+ScalePoint CRM is the mobile companion for your company workspace.
 
-See the pipeline, open a deal, check the next task, and stay aligned with contacts — from the same Growth OS CRM your team already uses on the web.
+See the pipeline, open a deal, check the next task, and stay aligned with contacts — from the same ScalePoint CRM your team already uses on the web.
 
 What you can do
 - Sign in with your work email and password
@@ -21,7 +21,7 @@ What you can do
 - Keep working when you switch between workspace screens
 
 Built for company teams
-Growth OS CRM is a business app. Your administrator manages seats, plans, and billing on the web. The mobile apps do not sell subscriptions.
+ScalePoint CRM is a business app. Your administrator manages seats, plans, and billing on the web. The mobile apps do not sell subscriptions.
 
 Privacy
 Workspaces are hosted in the EU (Helsinki, Finland). Read the privacy policy before you sign in.
@@ -31,7 +31,7 @@ https://scalepoint-ventures.com/growthos/crm/faq
 
 ## Google Play
 
-- **Title (30):** Growth OS CRM
+- **Title (30):** ScalePoint CRM
 - **Short description (80):** Company CRM for pipeline, contacts, and the next step on every deal.
 - **Full description:** same as the App Store full description above.
 

@@ -9,7 +9,7 @@
         "components": [
           {
             "/": "/*",
-            "comment": "Open Growth OS CRM workspace and login URLs in the native app"
+            "comment": "Open ScalePoint CRM workspace and login URLs in the native app"
           }
         ]
       }

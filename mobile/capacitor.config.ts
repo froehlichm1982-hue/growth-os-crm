@@ -12,6 +12,9 @@ const serverUrl = (
 const allowNavigation = [
   'crm.scalepoint-ventures.com',
   '*.crm.scalepoint-ventures.com',
+  'portal.scalepoint-ventures.com',
+  '*.portal.scalepoint-ventures.com',
+  'sign.scalepoint-ventures.com',
 ];
 
 const extraHost = (() => {
@@ -31,10 +34,10 @@ if (extraHost && !allowNavigation.includes(extraHost)) {
 
 const config: CapacitorConfig = {
   appId: 'com.scalepointventures.crm',
-  appName: 'Growth OS CRM',
+  appName: 'ScalePoint CRM',
   webDir: 'www',
   backgroundColor: '#111E32',
-  loggingBehavior: 'debug',
+  loggingBehavior: 'none',
   appendUserAgent: 'GrowthOSCRMNative/1.0',
   server: {
     url: serverUrl,
@@ -60,18 +63,18 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 1200,
-      launchAutoHide: true,
+      launchShowDuration: 0,
+      launchAutoHide: false,
       backgroundColor: '#111E32',
       androidSplashResourceName: 'splash',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
-      splashFullScreen: true,
-      splashImmersive: true,
+      splashFullScreen: false,
+      splashImmersive: false,
     },
     StatusBar: {
-      style: 'DARK',
-      backgroundColor: '#111E32',
+      style: 'LIGHT',
+      backgroundColor: '#F5F5F0',
       overlaysWebView: false,
     },
     PushNotifications: {

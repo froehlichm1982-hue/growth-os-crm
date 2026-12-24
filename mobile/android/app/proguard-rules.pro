@@ -1,21 +1,47 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# ScalePoint CRM release keep rules.
+# Conservative: Capacitor discovers plugins and WebView bridges by class name.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+-keepattributes *Annotation*
+-keepattributes Signature
+-keepattributes InnerClasses
+-keepattributes EnclosingMethod
+-keepattributes JavascriptInterface
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Capacitor runtime and plugin annotations
+-keep class com.getcapacitor.** { *; }
+-keep interface com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keep public class * extends com.getcapacitor.Plugin { *; }
+-keepclassmembers class * {
+    @com.getcapacitor.PluginMethod public *;
+    @com.getcapacitor.annotation.PermissionCallback <methods>;
+    @com.getcapacitor.annotation.ActivityCallback <methods>;
+    @com.getcapacitor.annotation.Permission <methods>;
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Official Capacitor plugins used by this app
+-keep class com.capacitorjs.plugins.** { *; }
+
+# Community and RevenueCat plugins
+-keep class com.getcapacitor.community.** { *; }
+-keep class com.getcapacitor.community.inappreview.** { *; }
+-keep class com.revenuecat.purchases.** { *; }
+-keep class com.revenuecat.purchases.capacitor.** { *; }
+-dontwarn com.revenuecat.**
+
+# App activity and WebView bridge
+-keep class com.scalepointventures.crm.** { *; }
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepclassmembers class * extends android.webkit.WebViewClient {
+    public *;
+}
+
+# Cordova compatibility layer shipped by Capacitor
+-keep public class * extends org.apache.cordova.* {
+    public <methods>;
+    public <fields>;
+}
