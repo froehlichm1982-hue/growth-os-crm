@@ -37,6 +37,61 @@ function writeIfChanged(path, contents) {
   writeFileSync(path, contents);
 }
 
+const JAVA_STRING_CHUNK_BYTES = 30000;
+
+function javaStringLiteral(value) {
+  return JSON.stringify(value);
+}
+
+function javaUtf8Length(value) {
+  return Buffer.byteLength(value, 'utf8');
+}
+
+function javaStringExpression(value) {
+  const chunks = [];
+  let current = '';
+  for (const line of value.split(/(?<=\n)/)) {
+    if (current && javaUtf8Length(current) + javaUtf8Length(line) > JAVA_STRING_CHUNK_BYTES) {
+      chunks.push(current);
+      current = '';
+    }
+    if (javaUtf8Length(line) > JAVA_STRING_CHUNK_BYTES) {
+      if (current) {
+        chunks.push(current);
+        current = '';
+      }
+      let piece = '';
+      for (const char of line) {
+        if (piece && javaUtf8Length(piece) + javaUtf8Length(char) > JAVA_STRING_CHUNK_BYTES) {
+          chunks.push(piece);
+          piece = '';
+        }
+        piece += char;
+      }
+      current = piece;
+      continue;
+    }
+    current += line;
+  }
+  if (current) chunks.push(current);
+  if (chunks.length === 0) chunks.push('');
+  return chunks;
+}
+
+function javaBridgeInitializer(value) {
+  const chunks = javaStringExpression(value);
+  const appends = chunks
+    .map((chunk) => `        builder.append(${javaStringLiteral(chunk)});`)
+    .join('\n');
+  return `private static final String NATIVE_BRIDGE_JS;
+
+    static {
+        StringBuilder builder = new StringBuilder(${javaUtf8Length(value) + 16});
+${appends}
+        NATIVE_BRIDGE_JS = builder.toString();
+    }`;
+}
+
 function copyIfDifferent(src, dest) {
   if (!existsSync(src) || src === dest) return;
   mkdirSync(dirname(dest), { recursive: true });
@@ -194,7 +249,7 @@ import com.getcapacitor.WebViewListener;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
-    private static final String NATIVE_BRIDGE_JS = ${JSON.stringify(bridgeJs)};
+    ${javaBridgeInitializer(bridgeJs)}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {

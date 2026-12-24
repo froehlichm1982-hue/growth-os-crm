@@ -65,6 +65,18 @@ test('apply-native enforces iOS 15.0, SPV CRM launcher labels, and ScalePoint CR
     assert.match(mainActivity, /sign\.scalepoint-ventures\.com/);
     assert.match(mainActivity, /SPVInAppReview/);
     assert.match(mainActivity, /ScalePoint CRM/);
+    const literals = [...mainActivity.matchAll(/"(?:\\.|[^"\\])*"/g)].map((match) => match[0]);
+    assert.ok(literals.length > 1);
+    for (const literal of literals) {
+      const decoded = JSON.parse(literal);
+      assert.ok(
+        Buffer.byteLength(decoded, 'utf8') <= 65535,
+        `Java string constant exceeds 65535 bytes: ${decoded.slice(0, 40)}`,
+      );
+    }
+    assert.match(mainActivity, /builder\.append\("/);
+    assert.match(mainActivity, /NATIVE_BRIDGE_JS = builder\.toString\(\)/);
+    assert.equal(mainActivity.includes('NATIVE_BRIDGE_JS = "'), false);
   } finally {
     writeFileSync(podfilePath, originalPodfile);
     writeFileSync(pbxPath, originalPbx);
