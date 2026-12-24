@@ -240,6 +240,19 @@ test('bottom nav stays hidden on login and appears on workspace object routes', 
   assert.equal(nav.children[3].href, 'https://acme.crm.scalepoint-ventures.com/settings/profile');
 });
 
+test('bottom nav uses distinct outline icons for contacts and profile', () => {
+  assert.match(navSource, /id === "contacts"/);
+  assert.match(navSource, /id === "profile"|return open \+/);
+  const contactsBlock = navSource.slice(navSource.indexOf('id === "contacts"'), navSource.indexOf('id === "tasks"'));
+  const profileBlock = navSource.slice(navSource.lastIndexOf("return open +"));
+  assert.match(contactsBlock, /circle cx="9\.5"/);
+  assert.match(contactsBlock, /M16\.15 5\.05/);
+  assert.match(profileBlock, /circle cx="12" cy="12"/);
+  assert.equal(contactsBlock.includes('circle cx="12" cy="12"'), false);
+  assert.notEqual(contactsBlock, profileBlock);
+  assert.match(navSource, /stroke-width:1\.75/);
+});
+
 test('bottom nav labels switch between English and German', () => {
   const english = loadNav('https://acme.crm.scalepoint-ventures.com/objects/people', 'en');
   english.api.render();

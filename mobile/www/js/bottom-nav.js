@@ -124,22 +124,39 @@
       "#" + NAV_ID + "[hidden]{display:none!important}" +
       "#" + NAV_ID + " a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;color:#111E32;text-decoration:none;border-radius:12px}" +
       "#" + NAV_ID + " a[aria-current='page']{color:#469189;background:rgba(70,145,137,0.12)}" +
-      "#" + NAV_ID + " .spv-nav-icon{width:22px;height:22px;display:block}" +
+      "#" + NAV_ID + " .spv-nav-icon{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}" +
       "#" + NAV_ID + " .spv-nav-label{letter-spacing:0.01em}";
     (root.document.head || root.document.documentElement).appendChild(style);
   }
 
   function iconSvg(id) {
+    var open = '<svg class="spv-nav-icon" viewBox="0 0 24 24" aria-hidden="true">';
     if (id === "deals") {
-      return '<svg class="spv-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-9Zm2.5-.5a.5.5 0 0 0-.5.5V9h12V7.5a.5.5 0 0 0-.5-.5h-11ZM18 11H6v5.5a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5V11Z"/></svg>';
+      return open +
+        '<rect x="3.5" y="7.25" width="17" height="12.25" rx="2"></rect>' +
+        '<path d="M8.25 7.25V5.9A1.9 1.9 0 0 1 10.15 4h3.7A1.9 1.9 0 0 1 15.75 5.9v1.35"></path>' +
+        '<path d="M3.5 12.1h17"></path>' +
+        "</svg>";
     }
     if (id === "contacts") {
-      return '<svg class="spv-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5Z"/></svg>';
+      return open +
+        '<path d="M16 20.25v-1.4a3.6 3.6 0 0 0-3.6-3.6H6.6A3.6 3.6 0 0 0 3 18.85v1.4"></path>' +
+        '<circle cx="9.5" cy="8" r="3.15"></circle>' +
+        '<path d="M21 20.25v-1.35a3.4 3.4 0 0 0-2.55-3.28"></path>' +
+        '<path d="M16.15 5.05a3.15 3.15 0 0 1 0 5.9"></path>' +
+        "</svg>";
     }
     if (id === "tasks") {
-      return '<svg class="spv-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.2 16.2 5.8 12.8l1.4-1.4 2 2 6-6 1.4 1.4-7.4 7.4ZM5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v12h12V6H6Z"/></svg>';
+      return open +
+        '<rect x="4" y="4" width="16" height="16" rx="2.2"></rect>' +
+        '<path d="m8.1 12.15 2.45 2.45 5.35-5.4"></path>' +
+        "</svg>";
     }
-    return '<svg class="spv-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-7 8v-1.2C5 16.5 8.1 15 12 15s7 1.5 7 3.8V20H5Z"/></svg>';
+    return open +
+      '<circle cx="12" cy="12" r="8.25"></circle>' +
+      '<circle cx="12" cy="10" r="2.7"></circle>' +
+      '<path d="M7.15 17.55a5.7 5.7 0 0 1 9.7 0"></path>' +
+      "</svg>";
   }
 
   function hideWebPill(doc) {
