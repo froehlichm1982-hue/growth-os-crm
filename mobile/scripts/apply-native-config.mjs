@@ -20,6 +20,7 @@ const bottomNavJs = readFileSync(join(root, 'www/js/bottom-nav.js'), 'utf8');
 const bridgeJs = `${ssoJs}\n${reviewJs}\n${billingJs}\n${prefsJs}\n${bottomNavJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
+const LAUNCHER_LABEL = 'SPV CRM';
 const IOS_DEPLOYMENT_TARGET = '15.0';
 const STATUS_BAR_COLOR = '#F5F5F0';
 const SPLASH_BACKGROUND = '#111E32';
@@ -304,11 +305,11 @@ public class MainActivity extends BridgeActivity {
     let strings = readFileSync(stringsPath, 'utf8');
     strings = strings.replace(
       /<string name="app_name">[^<]*<\/string>/,
-      `<string name="app_name">${APP_DISPLAY_NAME}</string>`,
+      `<string name="app_name">${LAUNCHER_LABEL}</string>`,
     );
     strings = strings.replace(
       /<string name="title_activity_main">[^<]*<\/string>/,
-      `<string name="title_activity_main">${APP_DISPLAY_NAME}</string>`,
+      `<string name="title_activity_main">${LAUNCHER_LABEL}</string>`,
     );
     writeIfChanged(stringsPath, strings);
   }
@@ -472,7 +473,7 @@ function patchIos() {
   info = info.replaceAll('growthoscrm', 'spvcrm');
   info = info.replace(
     /<key>CFBundleDisplayName<\/key>\s*<string>[^<]*<\/string>/,
-    `<key>CFBundleDisplayName</key>\n\t<string>${APP_DISPLAY_NAME}</string>`,
+    `<key>CFBundleDisplayName</key>\n\t<string>${LAUNCHER_LABEL}</string>`,
   );
   info = info.replace(
     /<key>CFBundleName<\/key>\s*<string>[^<]*<\/string>/,

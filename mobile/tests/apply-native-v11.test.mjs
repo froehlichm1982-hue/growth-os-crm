@@ -25,7 +25,7 @@ function runApplyNative() {
   return result;
 }
 
-test('apply-native enforces iOS 15.0 and ScalePoint CRM display names', () => {
+test('apply-native enforces iOS 15.0, SPV CRM launcher labels, and ScalePoint CRM product name', () => {
   const originalPodfile = readFileSync(podfilePath, 'utf8');
   const originalPbx = readFileSync(pbxPath, 'utf8');
   const originalInfo = readFileSync(infoPath, 'utf8');
@@ -36,11 +36,14 @@ test('apply-native enforces iOS 15.0 and ScalePoint CRM display names', () => {
   writeFileSync(
     infoPath,
     originalInfo
-      .replace(/<string>ScalePoint CRM<\/string>/g, '<string>Growth OS CRM</string>'),
+      .replace(/<string>ScalePoint CRM<\/string>/g, '<string>Growth OS CRM</string>')
+      .replace(/<string>SPV CRM<\/string>/g, '<string>Growth OS CRM</string>'),
   );
   writeFileSync(
     stringsPath,
-    originalStrings.replace(/ScalePoint CRM/g, 'Growth OS CRM'),
+    originalStrings
+      .replace(/ScalePoint CRM/g, 'Growth OS CRM')
+      .replace(/SPV CRM/g, 'Growth OS CRM'),
   );
 
   try {
@@ -50,12 +53,12 @@ test('apply-native enforces iOS 15.0 and ScalePoint CRM display names', () => {
     assert.equal(pbx.includes('IPHONEOS_DEPLOYMENT_TARGET = 14.0;'), false);
     assert.match(pbx, /IPHONEOS_DEPLOYMENT_TARGET = 15\.0;/);
     const info = readFileSync(infoPath, 'utf8');
-    assert.match(info, /<key>CFBundleDisplayName<\/key>\s*<string>ScalePoint CRM<\/string>/);
+    assert.match(info, /<key>CFBundleDisplayName<\/key>\s*<string>SPV CRM<\/string>/);
     assert.match(info, /<key>CFBundleName<\/key>\s*<string>ScalePoint CRM<\/string>/);
     assert.match(info, /<string>spvcrm<\/string>/);
     const strings = readFileSync(stringsPath, 'utf8');
-    assert.match(strings, /<string name="app_name">ScalePoint CRM<\/string>/);
-    assert.match(strings, /<string name="title_activity_main">ScalePoint CRM<\/string>/);
+    assert.match(strings, /<string name="app_name">SPV CRM<\/string>/);
+    assert.match(strings, /<string name="title_activity_main">SPV CRM<\/string>/);
     assert.match(strings, /com\.scalepointventures\.crm/);
     const mainActivity = readFileSync(mainActivityPath, 'utf8');
     assert.match(mainActivity, /portal\.scalepoint-ventures\.com/);

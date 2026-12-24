@@ -8,6 +8,7 @@ This folder has its own `package.json` and `capacitor.config.ts`. It does not pa
 | Item | Value |
 |---|---|
 | App name | ScalePoint CRM |
+| Home-screen launcher label | SPV CRM |
 | Bundle ID / Application ID | `com.scalepointventures.crm` |
 | Custom URL scheme | `spvcrm://` |
 | Live start URL | `https://crm.scalepoint-ventures.com` |
