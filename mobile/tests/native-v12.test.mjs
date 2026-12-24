@@ -13,8 +13,14 @@ const bridgeSource = readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')
 const reviewSource = readFileSync(join(root, 'www/js/in-app-review.js'), 'utf8');
 
 function pngSize(path) {
-  const data = readFileSync(path);
-  assert.equal(data.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), true);
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  let data = readFileSync(path);
+  for (let attempt = 0; attempt < 5 && (data.length < 24 || !data.subarray(0, 8).equals(signature)); attempt++) {
+    const waitUntil = Date.now() + 20;
+    while (Date.now() < waitUntil) {}
+    data = readFileSync(path);
+  }
+  assert.equal(data.subarray(0, 8).equals(signature), true);
   return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) };
 }
 

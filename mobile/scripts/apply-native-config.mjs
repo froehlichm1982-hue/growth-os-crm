@@ -7,6 +7,8 @@ import {
   statSync,
   writeFileSync,
   copyFileSync,
+  renameSync,
+  unlinkSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -89,10 +91,16 @@ const ANDROID_MIN_SDK = 24;
 const ANDROID_AGP_VERSION = '8.9.1';
 const ANDROID_GRADLE_VERSION = '8.11.1';
 
+function writeAtomically(path, contents) {
+  const tmp = `${path}.${process.pid}.${Date.now()}.tmp`;
+  writeFileSync(tmp, contents);
+  renameSync(tmp, path);
+}
+
 function writeIfChanged(path, contents) {
   mkdirSync(dirname(path), { recursive: true });
   if (existsSync(path) && readFileSync(path, 'utf8') === contents) return;
-  writeFileSync(path, contents);
+  writeAtomically(path, contents);
 }
 
 const JAVA_STRING_CHUNK_BYTES = 30000;
@@ -153,7 +161,17 @@ ${appends}
 function copyIfDifferent(src, dest) {
   if (!existsSync(src) || src === dest) return;
   mkdirSync(dirname(dest), { recursive: true });
-  copyFileSync(src, dest);
+  if (existsSync(dest) && readFileSync(src).equals(readFileSync(dest))) return;
+  const tmp = `${dest}.${process.pid}.${Date.now()}.tmp`;
+  copyFileSync(src, tmp);
+  try {
+    renameSync(tmp, dest);
+  } catch (error) {
+    try {
+      unlinkSync(tmp);
+    } catch {}
+    throw error;
+  }
 }
 
 function replaceGradleInt(contents, key, value) {
