@@ -209,7 +209,7 @@
     var tasks = [];
     if (!(stored === "de" || stored === "en")) tasks.push(persistLocale(locale));
     else applyLocale(stored);
-    if (workspace) tasks.push(persistWorkspace(workspace));
+    if (workspace && !root.__SPV_SIGNING_OUT) tasks.push(persistWorkspace(workspace));
     return Promise.all(tasks).then(function () {
       return { workspace: workspace, locale: locale };
     });
@@ -233,6 +233,9 @@
 
   function restoreWorkspace(options) {
     var opts = options || {};
+    if (root.__SPV_SIGNING_OUT) {
+      return Promise.resolve({ restored: false, reason: "signing-out" });
+    }
     if (restored && !opts.force) {
       return Promise.resolve({ restored: false, reason: "already-restored" });
     }

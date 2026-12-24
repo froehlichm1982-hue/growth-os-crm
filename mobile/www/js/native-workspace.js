@@ -137,7 +137,8 @@
       "#" + ACCOUNT_PANEL_ID + " .spv-account-signout{width:100%;background:#111E32;color:#fff;border-color:#111E32}" +
       "#" + ACCOUNT_PANEL_ID + " a{color:#0F766E}" +
       "html.growth-os-native.spv-native-bottom-nav body,html.growth-os-native.spv-native-bottom-nav #root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}" +
-      "@media (max-width:820px){html.growth-os-native.spv-mobile-sidebar-dismissed [data-spv-mobile-sidebar='true']{display:none!important;visibility:hidden!important;pointer-events:none!important}}";
+      "@media (max-width:820px){html.growth-os-native.spv-mobile-sidebar-dismissed [data-spv-mobile-sidebar='true']:not([id^='spv-']):not([id^='spv-'] *){display:none!important;visibility:hidden!important;pointer-events:none!important}}" +
+      "html.growth-os-native #spv-native-bottom-nav:not([hidden]){display:flex!important;visibility:visible!important;pointer-events:auto!important}";
     (root.document.head || root.document.documentElement).appendChild(style);
   }
 
@@ -161,11 +162,94 @@
     return false;
   }
 
+  function nodeId(node) {
+    if (!node) return "";
+    if (node.id) return String(node.id);
+    if (node.getAttribute) return String(node.getAttribute("id") || "");
+    return "";
+  }
+
+  function attributeNames(node) {
+    var names = [];
+    if (!node) return names;
+    if (node.attributes && node.attributes.length) {
+      for (var i = 0; i < node.attributes.length; i++) {
+        var attr = node.attributes[i];
+        if (attr && attr.name) names.push(String(attr.name));
+      }
+    }
+    if (node.attrs) {
+      for (var key in node.attrs) {
+        if (Object.prototype.hasOwnProperty.call(node.attrs, key)) names.push(String(key));
+      }
+    }
+    return names;
+  }
+
+  function hasNativeSpvMarker(node) {
+    var names = attributeNames(node);
+    for (var i = 0; i < names.length; i++) {
+      if (names[i].indexOf("data-spv-") === 0 && names[i] !== "data-spv-mobile-sidebar") {
+        return true;
+      }
+    }
+    if (node && node.getAttribute) {
+      var known = [
+        "data-spv-tab",
+        "data-spv-account",
+        "data-spv-account-markup",
+        "data-spv-footer",
+        "data-spv-hide-web-pill",
+        "data-spv-hide-login-chrome",
+      ];
+      for (var k = 0; k < known.length; k++) {
+        if (node.getAttribute(known[k]) != null) return true;
+      }
+    }
+    return false;
+  }
+
+  function isNativeChromeNode(node) {
+    var current = node;
+    while (current && current !== root.document) {
+      var id = nodeId(current);
+      if (
+        id.indexOf("spv-") === 0 ||
+        id === "spv-native-bottom-nav" ||
+        id === ACCOUNT_PANEL_ID ||
+        id === "spv-native-login-footer"
+      ) {
+        return true;
+      }
+      if (hasNativeSpvMarker(current)) return true;
+      current = current.parentElement || current.parentNode || null;
+    }
+    return false;
+  }
+
+  function restoreNativeChrome() {
+    if (!root.document) return;
+    var ids = ["spv-native-bottom-nav", ACCOUNT_PANEL_ID, "spv-native-login-footer"];
+    for (var i = 0; i < ids.length; i++) {
+      var node = root.document.getElementById(ids[i]);
+      if (!node) continue;
+      if (node.removeAttribute) node.removeAttribute("data-spv-mobile-sidebar");
+      if (node.style && node.style.display === "none") node.style.display = "";
+    }
+    var marked = queryAll("[id^='spv-'], [data-spv-mobile-sidebar='true']");
+    for (var m = 0; m < marked.length; m++) {
+      if (!isNativeChromeNode(marked[m])) continue;
+      if (marked[m].removeAttribute) marked[m].removeAttribute("data-spv-mobile-sidebar");
+      if (marked[m].style && marked[m].style.display === "none") marked[m].style.display = "";
+    }
+  }
+
   function dismissDesktopSidebar() {
     if (!root.document || !isNarrowViewport()) return { dismissed: false, reason: "wide" };
     var dismissed = false;
+    restoreNativeChrome();
     var drawerInput = root.document.getElementById("navigation-drawer-input");
-    if (drawerInput && drawerInput.checked) {
+    if (drawerInput && drawerInput.checked && !isNativeChromeNode(drawerInput)) {
       drawerInput.checked = false;
       dismissed = true;
     }
@@ -173,6 +257,7 @@
       "button[aria-label], [role='button'][aria-label], button[aria-expanded='true']",
     );
     for (var i = 0; i < candidates.length; i++) {
+      if (isNativeChromeNode(candidates[i])) continue;
       var label = String(
         (candidates[i].getAttribute && candidates[i].getAttribute("aria-label")) ||
           candidates[i].textContent ||
@@ -186,9 +271,11 @@
       "aside, [id*='navigation-drawer'], [class*='NavigationDrawer'], nav[aria-label*='Navigation' i], nav[aria-label*='Seitenleiste' i]",
     );
     for (var d = 0; d < drawers.length; d++) {
+      if (isNativeChromeNode(drawers[d])) continue;
       drawers[d].setAttribute("data-spv-mobile-sidebar", "true");
       dismissed = true;
     }
+    restoreNativeChrome();
     if (dismissed && root.document.documentElement) {
       root.document.documentElement.classList.add("spv-mobile-sidebar-dismissed");
     }
@@ -233,6 +320,7 @@
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
       if (node.closest && node.closest("#" + ACCOUNT_PANEL_ID)) continue;
+      if (isNativeChromeNode(node)) continue;
       var label = (
         ((node.getAttribute && (node.getAttribute("aria-label") || node.getAttribute("title"))) || "") +
         " " +
@@ -245,26 +333,274 @@
     return null;
   }
 
-  function signOut() {
-    var existing = findLogoutControl();
-    if (existing && clickNode(existing)) {
-      if (root.SPVAppPreferences && root.SPVAppPreferences.clearWorkspace) {
-        root.SPVAppPreferences.clearWorkspace().catch(function () {});
+  function isVisibleControl(node) {
+    if (!node || node.hidden) return false;
+    if (node.getAttribute && node.getAttribute("aria-hidden") === "true") return false;
+    try {
+      if (root.getComputedStyle) {
+        var style = root.getComputedStyle(node);
+        if (style && (style.display === "none" || style.visibility === "hidden" || style.opacity === "0")) {
+          return false;
+        }
       }
-      return Promise.resolve({ ok: true, method: "control" });
+    } catch (e) {}
+    try {
+      if (typeof node.getBoundingClientRect === "function") {
+        var rect = node.getBoundingClientRect();
+        if (rect && (rect.width === 0 || rect.height === 0)) return false;
+      }
+    } catch (e2) {}
+    if (node.offsetWidth === 0 || node.offsetHeight === 0) return false;
+    return true;
+  }
+
+  function findVisibleLogoutControl() {
+    var node = findLogoutControl();
+    return isVisibleControl(node) ? node : null;
+  }
+
+  function storageKeys(storage) {
+    var keys = [];
+    if (!storage) return keys;
+    try {
+      if (typeof storage.length === "number" && typeof storage.key === "function") {
+        for (var i = 0; i < storage.length; i++) {
+          var key = storage.key(i);
+          if (key) keys.push(String(key));
+        }
+      }
+    } catch (e) {}
+    return keys;
+  }
+
+  function isAuthOrWorkspaceKey(key) {
+    var name = String(key || "");
+    if (!name) return false;
+    if (
+      name === "tokenPair" ||
+      name === "tokenPairState" ||
+      name === "isCookieAuthActiveState" ||
+      name === "spv.lastWorkspaceSubdomain" ||
+      name === "currentUserState" ||
+      name === "currentWorkspaceState" ||
+      name === "currentWorkspaceMemberState" ||
+      name === "currentUserWorkspaceState"
+    ) {
+      return true;
     }
-    var parsed = currentUrl();
-    if (isProfilePath(parsed.pathname) === false && isWorkspaceHost(parsed.hostname) && root.location) {
-      root.location.href = parsed.origin + "/settings/profile";
-      return Promise.resolve({ ok: true, method: "profile" });
+    return /token|auth|session|workspace|login|jwt|cookie|refresh|access/i.test(name);
+  }
+
+  function clearStorageKeys(storage, clearAll) {
+    if (!storage) return;
+    var keys = storageKeys(storage);
+    if (!keys.length) {
+      keys = [
+        "tokenPair",
+        "tokenPairState",
+        "isCookieAuthActiveState",
+        "spv.lastWorkspaceSubdomain",
+        "currentUserState",
+        "currentWorkspaceState",
+        "currentWorkspaceMemberState",
+        "currentUserWorkspaceState",
+      ];
     }
-    if (root.SPVAppPreferences && root.SPVAppPreferences.clearWorkspace) {
-      root.SPVAppPreferences.clearWorkspace().catch(function () {});
+    for (var i = 0; i < keys.length; i++) {
+      if (!clearAll && !isAuthOrWorkspaceKey(keys[i])) continue;
+      try {
+        if (typeof storage.removeItem === "function") storage.removeItem(keys[i]);
+      } catch (e) {}
     }
-    if (root.location) {
-      root.location.href = AUTH_ORIGIN + "/welcome";
+    if (clearAll) {
+      try {
+        if (typeof storage.clear === "function") storage.clear();
+      } catch (e2) {}
     }
-    return Promise.resolve({ ok: true, method: "welcome" });
+  }
+
+  function clearAuthStorage() {
+    try {
+      clearStorageKeys(root.localStorage, false);
+    } catch (e) {}
+    try {
+      clearStorageKeys(root.sessionStorage, true);
+    } catch (e2) {}
+  }
+
+  function cookieNames() {
+    var names = [];
+    var raw = "";
+    try {
+      raw = (root.document && root.document.cookie) || "";
+    } catch (e) {}
+    String(raw)
+      .split(";")
+      .forEach(function (part) {
+        var name = String(part.split("=")[0] || "").trim();
+        if (name && names.indexOf(name) === -1) names.push(name);
+      });
+    var known = [
+      "tokenPair",
+      "growthos-session",
+      "__Host-growthos-session",
+      "growthos-impersonator-session",
+      "__Host-growthos-impersonator-session",
+      "twenty-session",
+      "__Host-twenty-session",
+      "twenty-impersonator-session",
+      "__Host-twenty-impersonator-session",
+    ];
+    for (var i = 0; i < known.length; i++) {
+      if (names.indexOf(known[i]) === -1) names.push(known[i]);
+    }
+    return names;
+  }
+
+  function expireCookie(name, domain) {
+    if (!root.document) return;
+    var expired = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+    try {
+      root.document.cookie = expired;
+    } catch (e) {}
+    if (name.indexOf("__Host-") === 0) {
+      try {
+        root.document.cookie = expired + "; Secure";
+      } catch (e2) {}
+      return;
+    }
+    if (domain) {
+      try {
+        root.document.cookie = expired + "; domain=" + domain;
+      } catch (e3) {}
+    }
+  }
+
+  function expireAuthCookies() {
+    var host = "";
+    try {
+      host = currentUrl().hostname || "";
+    } catch (e) {}
+    var domains = ["", host, host ? "." + host : "", AUTH_HOST, "." + AUTH_HOST, AUTH_HOST_SUFFIX];
+    var names = cookieNames();
+    for (var i = 0; i < names.length; i++) {
+      for (var d = 0; d < domains.length; d++) {
+        expireCookie(names[i], domains[d]);
+      }
+    }
+  }
+
+  function readRefreshToken() {
+    try {
+      var raw = root.localStorage && root.localStorage.getItem && root.localStorage.getItem("tokenPairState");
+      if (!raw && root.localStorage && root.localStorage.getItem) {
+        raw = root.localStorage.getItem("tokenPair");
+      }
+      if (!raw) return "";
+      var parsed = JSON.parse(raw);
+      return (
+        (parsed && parsed.refreshToken && (parsed.refreshToken.token || parsed.refreshToken)) ||
+        ""
+      );
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function postSignOut(url, refreshToken) {
+    if (!root.fetch) return Promise.resolve(null);
+    var body = {
+      query: "mutation SignOut($refreshToken: String) { signOut(refreshToken: $refreshToken) }",
+      variables: refreshToken ? { refreshToken: refreshToken } : {},
+    };
+    return Promise.resolve(
+      root.fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    ).catch(function () {
+      return null;
+    });
+  }
+
+  function callLogoutEndpoint(refreshToken) {
+    var origin = AUTH_ORIGIN;
+    try {
+      origin = currentUrl().origin || AUTH_ORIGIN;
+    } catch (e) {}
+    var urls = [origin + "/metadata", AUTH_ORIGIN + "/metadata"];
+    var tasks = [];
+    for (var i = 0; i < urls.length; i++) {
+      if (tasks.length && urls[i] === urls[0]) continue;
+      tasks.push(postSignOut(urls[i], refreshToken));
+    }
+    return Promise.all(tasks);
+  }
+
+  function navigateLoggedOut() {
+    if (!root.location) return;
+    try {
+      if (typeof root.location.replace === "function") {
+        root.location.replace(AUTH_ORIGIN);
+        return;
+      }
+    } catch (e) {}
+    root.location.href = AUTH_ORIGIN;
+  }
+
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      var timer = null;
+      try {
+        timer = root.setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          resolve(null);
+        }, ms);
+      } catch (e) {}
+      Promise.resolve(promise).then(
+        function (value) {
+          if (settled) return;
+          settled = true;
+          if (timer) root.clearTimeout(timer);
+          resolve(value);
+        },
+        function () {
+          if (settled) return;
+          settled = true;
+          if (timer) root.clearTimeout(timer);
+          resolve(null);
+        },
+      );
+    });
+  }
+
+  function signOut() {
+    root.__SPV_SIGNING_OUT = true;
+    var clearWorkspace = function () {
+      if (root.SPVAppPreferences && root.SPVAppPreferences.clearWorkspace) {
+        return Promise.resolve(root.SPVAppPreferences.clearWorkspace()).catch(function () {});
+      }
+      return Promise.resolve();
+    };
+    var refreshToken = readRefreshToken();
+    clearAuthStorage();
+    expireAuthCookies();
+    var visible = findVisibleLogoutControl();
+    if (visible) clickNode(visible);
+    return withTimeout(
+      Promise.all([clearWorkspace(), callLogoutEndpoint(refreshToken)]),
+      2500,
+    ).then(function () {
+      return clearWorkspace();
+    }).then(function () {
+      expireAuthCookies();
+      navigateLoggedOut();
+      return { ok: true, method: "session-cleared" };
+    });
   }
 
   function openExternal(url) {
