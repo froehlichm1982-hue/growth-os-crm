@@ -394,10 +394,10 @@ test('Profile Solo card shows prices, restore target, and Solo active badge', as
 
 test('v1.4.1 version bump keeps P0 native markers intact', () => {
   runApplyNative();
-  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.4.2');
-  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.4\.2"/);
-  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.4\.2<\/string>/);
-  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.4\.2;/);
+  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.5.0');
+  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.5\.0"/);
+  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.5\.0<\/string>/);
+  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.5\.0;/);
   assert.match(workspaceSource, /#spv-native-bottom-nav/);
   assert.match(workspaceSource, /GrowthOsSession/);
   const manifest = readFileSync(join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');

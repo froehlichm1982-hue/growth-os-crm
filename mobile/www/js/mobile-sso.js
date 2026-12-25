@@ -206,9 +206,28 @@
     };
   }
 
+  function parseGoogleRedirectReturnUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== "string") return null;
+    try {
+      var parsed = new URL(rawUrl, AUTH_ORIGIN);
+      if (parsed.protocol !== "https:") return null;
+      if (!isAllowedAppHost(parsed.hostname.toLowerCase())) return null;
+      if (normalizePath(parsed.pathname) !== "/auth/google/redirect") return null;
+      return {
+        url: parsed.href,
+        source: "universal-link",
+        kind: "google-redirect",
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
   function parseAuthReturnUrl(rawUrl) {
     var verify = parseVerifyReturnUrl(rawUrl);
     if (verify) return verify;
+    var googleRedirect = parseGoogleRedirectReturnUrl(rawUrl);
+    if (googleRedirect) return googleRedirect;
     if (!rawUrl || typeof rawUrl !== "string") return null;
     var parsed;
     try {
@@ -577,6 +596,8 @@
   function handleAuthReturn(rawUrl) {
     var verify = parseVerifyReturnUrl(rawUrl);
     if (verify) return handleVerifyReturn(verify);
+    var googleRedirect = parseGoogleRedirectReturnUrl(rawUrl);
+    if (googleRedirect) return handleVerifyReturn(googleRedirect);
 
     var parsed = parseAuthReturnUrl(rawUrl);
     if (!parsed) return Promise.resolve({ handled: false });
@@ -762,6 +783,7 @@
     resolveGoogleBrowserUrl: resolveGoogleBrowserUrl,
     isExactGoogleBrowserUrl: isExactGoogleBrowserUrl,
     parseVerifyReturnUrl: parseVerifyReturnUrl,
+    parseGoogleRedirectReturnUrl: parseGoogleRedirectReturnUrl,
     startMobileSso: startMobileSso,
     showSsoError: showSsoError,
     hideSsoError: hideSsoError,

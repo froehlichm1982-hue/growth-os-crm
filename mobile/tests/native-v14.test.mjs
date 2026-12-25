@@ -447,7 +447,7 @@ test('Solo billing card stays hidden without keys and never exposes checkout lin
   assert.equal(teamMarkup.includes('solo-monthly'), false);
 });
 
-test('v1.4.2 keeps P0 sidebar exclusion, cookie wipe, and version bumps', () => {
+test('v1.5.0 keeps P0 sidebar exclusion, cookie wipe, and version bumps', () => {
   assert.match(workspaceSource, /#spv-native-bottom-nav/);
   assert.match(workspaceSource, /id\.indexOf\("spv-"\) === 0/);
   assert.match(workspaceSource, /GrowthOsSession/);
@@ -456,10 +456,10 @@ test('v1.4.2 keeps P0 sidebar exclusion, cookie wipe, and version bumps', () => 
     encoding: 'utf8',
   });
   assert.equal(applied.status, 0, applied.stderr || applied.stdout);
-  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.4.2');
-  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.4\.2"/);
-  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.4\.2<\/string>/);
-  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.4\.2;/);
+  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.5.0');
+  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.5\.0"/);
+  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.5\.0<\/string>/);
+  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.5\.0;/);
   const mainActivity = readFileSync(join(root, 'android/app/src/main/java/com/scalepointventures/crm/MainActivity.java'), 'utf8');
   assert.match(mainActivity, /onReceivedError/);
   assert.match(mainActivity, /GrowthOsSession/);
