@@ -16,7 +16,7 @@ This folder has its own `package.json` and `capacitor.config.ts`. It does not pa
 | Client portal hosts | `https://portal.scalepoint-ventures.com`, `https://<tenant>.portal.scalepoint-ventures.com` |
 | E-signature host | `https://sign.scalepoint-ventures.com` |
 | iOS deployment target | `15.0` |
-| App version | `1.4.0` |
+| App version | `1.4.1` |
 | Brand | Navy `#111E32`, teal `#469189` |
 | Adaptive launcher icon | Background `#0A1628`, teal accent `#14B8A6` |
 
@@ -81,7 +81,7 @@ The injected bridge detects `Capacitor.isNativePlatform()` (and the native user-
 
 Stripe checkout, billing portal, and other external purchase links stay hidden in the native apps (Apple 3.1.1). Team / B2B plans stay on the web and show a non-clickable **Managed on web by company admin** note.
 
-When `REVENUECAT_ANDROID_KEY` / `REVENUECAT_IOS_KEY` are configured, the Profile Account panel shows a Solo Plan card with monthly / yearly purchase and **Restore Purchases / Käufe wiederherstellen**. Android Solo SKUs stay `spv_crm_solo_monthly` / `spv_crm_solo_yearly`; iOS keeps `com.scalepointventures.crm.solo.monthly` / `.yearly`. Until those public API keys exist, the helper is a safe no-op and the Solo card stays hidden.
+When `REVENUECAT_ANDROID_KEY` / `REVENUECAT_IOS_KEY` are configured, the Profile Account panel shows a Solo Plan card with monthly / yearly purchase and **Restore Purchases / Käufe wiederherstellen**. Prices render as `14,99 €/Monat` · `149,99 €/Jahr` or `€14.99/month` · `€149.99/year`, and switch to the live RevenueCat package price when Offering `default` returns one. An active entitlement `solo` shows **Solo aktiv / Solo active**. Purchases use Offering `default` packages `$rc_monthly` / `$rc_annual`, with a SKU fallback. Android Solo SKUs stay `spv_crm_solo_monthly` / `spv_crm_solo_yearly`; iOS keeps `com.scalepointventures.crm.solo.monthly` / `.yearly`. Until those public API keys exist, the helper is a safe no-op and the Solo card stays hidden. CI injects the public SDK keys from GitHub secrets at Capacitor sync / `apply-native` time; they are never committed.
 
 `@revenuecat/purchases-capacitor@11.3.3` is installed because that 11.x line is the Capacitor 7 compatible SDK (`@capacitor/core >=7`).
 
@@ -133,7 +133,7 @@ Also required:
 
 ## CI
 
-- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.4.0`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
+- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.4.1`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
 - `.github/workflows/mobile-ios.yml` — unsigned/simulator-style project build always; signed IPA when Apple secrets exist; TestFlight upload only on `push` to `main` or `workflow_dispatch`. The job uses `macos-26-intel` so the build can start while GitHub's arm64 macOS pool is failing to assign runners.
 
 See `STORE-SUBMISSION.md` for the Simten QA and submission checklist.

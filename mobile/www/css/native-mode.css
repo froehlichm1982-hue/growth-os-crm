@@ -470,6 +470,29 @@ html.growth-os-native.spv-native-bottom-nav #root {
   min-height: 44px;
 }
 
+#spv-native-solo-card .spv-solo-prices {
+  margin: 0 0 10px;
+  padding: 0 0 0 18px;
+  color: #111e32;
+}
+
+#spv-native-solo-card .spv-solo-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 0 0 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #14b8a6;
+  color: #ffffff;
+  font: 700 12px/1.2 Inter, system-ui, sans-serif;
+}
+
+#spv-native-solo-card [data-spv-account="restore-purchases"] {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 #spv-native-sso-error {
   position: fixed;
   left: 12px;

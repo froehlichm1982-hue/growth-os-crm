@@ -120,6 +120,9 @@
           soloBody: "Solo-Abo in der App. Team-Pläne bleiben im Web.",
           monthly: "Monatlich",
           yearly: "Jährlich",
+          monthlyPrice: "14,99 €/Monat",
+          yearlyPrice: "149,99 €/Jahr",
+          soloActive: "Solo aktiv",
           restore: "Käufe wiederherstellen",
           managed: "Vom Unternehmensadministrator im Web verwaltet",
         }
@@ -140,6 +143,9 @@
           soloBody: "Solo subscription in the app. Team plans stay on the web.",
           monthly: "Monthly",
           yearly: "Yearly",
+          monthlyPrice: "€14.99/month",
+          yearlyPrice: "€149.99/year",
+          soloActive: "Solo active",
           restore: "Restore Purchases",
           managed: "Managed on web by company admin",
         };
@@ -169,6 +175,9 @@
       "#spv-native-quick-actions button,#spv-native-quick-actions a{flex:1 1 0;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 8px;border-radius:12px;border:1px solid rgba(17,30,50,0.16);background:#fff;color:#111e32;text-decoration:none;font:650 14px/1.2 Inter,system-ui,sans-serif}" +
       "#spv-native-solo-card{margin:0 0 12px;padding:14px;border-radius:14px;background:#fff;border:1px solid rgba(17,30,50,0.14);color:#111e32}" +
       "#spv-native-solo-card button{min-width:44px;min-height:44px}" +
+      "#spv-native-solo-card .spv-solo-prices{margin:0 0 10px;padding:0 0 0 18px;color:#111e32}" +
+      "#spv-native-solo-card .spv-solo-badge{display:inline-flex;align-items:center;min-height:28px;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:#14B8A6;color:#fff;font:700 12px/1.2 Inter,system-ui,sans-serif}" +
+      "#spv-native-solo-card [data-spv-account='restore-purchases']{min-width:44px;min-height:44px}" +
       "@media (max-width:640px){html.growth-os-native .rdg-row,html.growth-os-native [data-spv-mobile-card='true']{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.18);border-radius:14px;background:#fff;color:#111e32}}";
     (root.document.head || root.document.documentElement).appendChild(style);
   }
@@ -917,16 +926,26 @@
       );
     }
     var skus = state.skus || {};
+    var billing = root.SPVBillingBridge;
+    var livePrices = billing && billing.packagePrices ? billing.packagePrices() : {};
+    var monthlyPrice = livePrices.monthly || labels.monthlyPrice;
+    var yearlyPrice = livePrices.yearly || labels.yearlyPrice;
+    var soloActive = !!(billing && billing.isEntitlementActive && billing.isEntitlementActive("solo"));
     return (
-      "<div id='spv-native-solo-card' data-spv-solo-mode='solo'>" +
+      "<div id='spv-native-solo-card' data-spv-solo-mode='solo' data-spv-solo-active='" + (soloActive ? "true" : "false") + "'>" +
       "<h3>" + labels.soloPlan + "</h3>" +
+      (soloActive ? "<div class='spv-solo-badge' data-spv-solo-badge='true'>" + labels.soloActive + "</div>" : "") +
       "<p>" + labels.soloBody + "</p>" +
+      "<ul class='spv-solo-prices'>" +
+      "<li>" + monthlyPrice + "</li>" +
+      "<li>" + yearlyPrice + "</li>" +
+      "</ul>" +
       "<div class='spv-account-row'>" +
-      "<button type='button' data-spv-account='solo-monthly' data-sku='" + (skus.soloMonthly || "") + "'>" + labels.monthly + "</button>" +
-      "<button type='button' data-spv-account='solo-yearly' data-sku='" + (skus.soloYearly || "") + "'>" + labels.yearly + "</button>" +
+      "<button type='button' data-spv-account='solo-monthly' data-package='$rc_monthly' data-sku='" + (skus.soloMonthly || "") + "'>" + monthlyPrice + "</button>" +
+      "<button type='button' data-spv-account='solo-yearly' data-package='$rc_annual' data-sku='" + (skus.soloYearly || "") + "'>" + yearlyPrice + "</button>" +
       "</div>" +
       "<div class='spv-account-row'>" +
-      "<button type='button' data-spv-account='restore-purchases'>" + labels.restore + "</button>" +
+      "<button type='button' data-spv-account='restore-purchases' style='min-width:44px;min-height:44px'>" + labels.restore + "</button>" +
       "</div>" +
       "</div>"
     );
@@ -943,13 +962,34 @@
       if (!billing) return;
       if (action === "solo-monthly" || action === "solo-yearly") {
         event.preventDefault();
+        var period = action === "solo-yearly" ? "yearly" : "monthly";
         var sku = target.getAttribute("data-sku") || (action === "solo-yearly" ? billing.skus().soloYearly : billing.skus().soloMonthly);
-        if (billing.purchaseSku) billing.purchaseSku(sku).catch(function () {});
+        var purchase = billing.purchaseSoloPlan
+          ? billing.purchaseSoloPlan(period)
+          : billing.purchaseSku
+            ? billing.purchaseSku(sku)
+            : Promise.resolve({ ok: false });
+        purchase
+          .then(function () {
+            return billing.refresh ? billing.refresh() : null;
+          })
+          .then(function () {
+            renderAccountPanel();
+          })
+          .catch(function () {});
         return;
       }
       if (action === "restore-purchases") {
         event.preventDefault();
-        if (billing.restorePurchases) billing.restorePurchases().catch(function () {});
+        var restore = billing.restorePurchases ? billing.restorePurchases() : Promise.resolve({ ok: false });
+        restore
+          .then(function () {
+            return billing.refresh ? billing.refresh() : null;
+          })
+          .then(function () {
+            renderAccountPanel();
+          })
+          .catch(function () {});
       }
     });
   }

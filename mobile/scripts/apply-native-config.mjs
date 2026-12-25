@@ -35,7 +35,7 @@ const bridgeJs = `${revenueCatBootstrap}\n${nativeCssBootstrap}\n${ssoJs}\n${rev
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const LAUNCHER_LABEL = 'SPV CRM';
-const APP_VERSION_NAME = '1.4.0';
+const APP_VERSION_NAME = '1.4.1';
 const IOS_DEPLOYMENT_TARGET = '15.0';
 const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
 # Conservative: Capacitor discovers plugins and WebView bridges by class name.
@@ -112,6 +112,31 @@ const ANDROID_BROWSER_QUERIES = `    <queries>
 `;
 const ANDROID_AGP_VERSION = '8.9.1';
 const ANDROID_GRADLE_VERSION = '8.11.1';
+
+function patchCapacitorPurchasesConfig() {
+  const androidApiKey = readPublicKey('REVENUECAT_ANDROID_KEY');
+  const iosApiKey = readPublicKey('REVENUECAT_IOS_KEY');
+  const paths = [
+    join(root, 'android/app/src/main/assets/capacitor.config.json'),
+    join(root, 'ios/App/App/capacitor.config.json'),
+  ];
+  for (const configPath of paths) {
+    if (!existsSync(configPath)) continue;
+    let parsed;
+    try {
+      parsed = JSON.parse(readFileSync(configPath, 'utf8'));
+    } catch {
+      continue;
+    }
+    parsed.plugins = parsed.plugins || {};
+    parsed.plugins.Purchases = {
+      ...(parsed.plugins.Purchases || {}),
+      androidApiKey,
+      iosApiKey,
+    };
+    writeIfChanged(configPath, `${JSON.stringify(parsed, null, '\t')}\n`);
+  }
+}
 
 function writeAtomically(path, contents) {
   const tmp = `${path}.${process.pid}.${Date.now()}.tmp`;
@@ -1193,4 +1218,5 @@ final class SsoNavigationProxy: NSObject, WKNavigationDelegate {
 
 patchAndroid();
 patchIos();
+patchCapacitorPurchasesConfig();
 console.log('native config applied');
