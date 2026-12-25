@@ -177,7 +177,7 @@
       "#spv-native-solo-card button{min-width:44px;min-height:44px}" +
       "#spv-native-solo-card .spv-solo-prices{margin:0 0 10px;padding:0 0 0 18px;color:#111e32}" +
       "#spv-native-solo-card .spv-solo-badge{display:inline-flex;align-items:center;min-height:28px;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:#14B8A6;color:#fff;font:700 12px/1.2 Inter,system-ui,sans-serif}" +
-      "#spv-native-solo-card [data-spv-account='restore-purchases']{min-width:44px;min-height:44px}" +
+      "#spv-native-solo-card [data-spv-account='restore-purchases']{display:inline-flex!important;visibility:visible!important;min-width:44px;min-height:44px}" +
       "@media (max-width:640px){html.growth-os-native .rdg-row,html.growth-os-native [data-spv-mobile-card='true']{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.18);border-radius:14px;background:#fff;color:#111e32}}";
     (root.document.head || root.document.documentElement).appendChild(style);
   }

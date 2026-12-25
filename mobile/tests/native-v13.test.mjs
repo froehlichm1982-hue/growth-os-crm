@@ -292,7 +292,7 @@ test('offline overlay is branded and retries the live CRM origin', () => {
   assert.equal(ctx.sandbox.location.href, 'https://crm.scalepoint-ventures.com');
 });
 
-test('apply-native injects Android and iOS main-frame offline fallbacks and bumps 1.4.1', () => {
+test('apply-native injects Android and iOS main-frame offline fallbacks and bumps 1.4.2', () => {
   const applied = spawnSync(process.execPath, [applyNative], {
     cwd: root,
     encoding: 'utf8',
@@ -325,10 +325,10 @@ test('apply-native injects Android and iOS main-frame offline fallbacks and bump
   const manifest = readFileSync(join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   assert.match(manifest, /ACCESS_NETWORK_STATE/);
 
-  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.4.1');
-  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.4\.1"/);
-  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.4\.1<\/string>/);
-  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.4\.1;/);
+  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.4.2');
+  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.4\.2"/);
+  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.4\.2<\/string>/);
+  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.4\.2;/);
   assert.match(readFileSync(join(root, 'android/app/src/main/res/values/strings.xml'), 'utf8'), /SPV CRM/);
 });
 

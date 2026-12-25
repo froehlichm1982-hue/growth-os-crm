@@ -489,6 +489,8 @@ html.growth-os-native.spv-native-bottom-nav #root {
 }
 
 #spv-native-solo-card [data-spv-account="restore-purchases"] {
+  display: inline-flex !important;
+  visibility: visible !important;
   min-width: 44px;
   min-height: 44px;
 }

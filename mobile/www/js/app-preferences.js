@@ -101,6 +101,12 @@
       if (parsed.protocol === "spvcrm:" && (parsed.hostname === "auth-return" || parsed.pathname.indexOf("auth-return") !== -1)) {
         return true;
       }
+      if (parsed.protocol === "https:" && parsed.pathname.replace(/\/+$/, "") === "/verify") {
+        var host = String(parsed.hostname || "").toLowerCase();
+        if (host === AUTH_HOST || (host.length > AUTH_HOST_SUFFIX.length && host.slice(-AUTH_HOST_SUFFIX.length) === AUTH_HOST_SUFFIX)) {
+          return true;
+        }
+      }
       return parsed.hostname === AUTH_HOST && parsed.pathname.indexOf("/mobile/auth-return") === 0;
     } catch (e2) {
       return false;

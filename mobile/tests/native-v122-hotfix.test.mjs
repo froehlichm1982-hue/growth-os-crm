@@ -404,6 +404,6 @@ test('apply-native injects the cookie-wipe bridge into Android and iOS wrappers'
   assert.match(ios, /modifiedSince: Date\.distantPast/);
 
   const appGradle = readFileSync(join(root, 'android/app/build.gradle'), 'utf8');
-  assert.match(appGradle, /versionName "1\.4\.1"/);
-  assert.match(readFileSync(join(root, 'package.json'), 'utf8'), /"version": "1\.4\.1"/);
+  assert.match(appGradle, /versionName "1\.4\.2"/);
+  assert.match(readFileSync(join(root, 'package.json'), 'utf8'), /"version": "1\.4\.2"/);
 });

@@ -74,11 +74,31 @@
     return Promise.resolve();
   }
 
+  function isNativeRestorePurchasesControl(el) {
+    if (!el) return false;
+    var action = el.getAttribute && el.getAttribute("data-spv-account");
+    if (action === "restore-purchases") return true;
+    if (el.closest && (el.closest("#spv-native-solo-card") || el.closest("#spv-native-account-panel"))) {
+      return true;
+    }
+    var label = ((el.innerText || el.textContent || "") + " " + ((el.getAttribute && el.getAttribute("aria-label")) || "")).trim();
+    return /restore purchases|käufe wiederherstellen/i.test(label);
+  }
+
   function hidePurchaseUi(root) {
     var scope = root || document;
     var nodes = scope.querySelectorAll("a, button, [role='button']");
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
+      if (isNativeRestorePurchasesControl(el)) {
+        if (el.removeAttribute) el.removeAttribute("data-native-hide-purchase");
+        if (el.style && typeof el.style.removeProperty === "function") {
+          el.style.removeProperty("display");
+        } else if (el.style) {
+          el.style.display = "";
+        }
+        continue;
+      }
       var href = el.getAttribute && (el.getAttribute("href") || "");
       var label = ((el.innerText || el.textContent || "") + " " + (el.getAttribute("aria-label") || "")).trim();
       if ((href && isBillingUrl(href)) || PURCHASE_TEXT.test(label)) {
@@ -536,6 +556,7 @@
   }
 
   var LOGIN_COPY = [
+    { en: "Welcome to ScalePoint CRM", de: "Willkommen bei ScalePoint CRM" },
     { en: "Welcome", de: "Willkommen" },
     { en: "Welcome back", de: "Willkommen zurück" },
     { en: "Sign in", de: "Anmelden" },

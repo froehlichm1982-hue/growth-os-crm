@@ -16,7 +16,7 @@ This folder has its own `package.json` and `capacitor.config.ts`. It does not pa
 | Client portal hosts | `https://portal.scalepoint-ventures.com`, `https://<tenant>.portal.scalepoint-ventures.com` |
 | E-signature host | `https://sign.scalepoint-ventures.com` |
 | iOS deployment target | `15.0` |
-| App version | `1.4.1` |
+| App version | `1.4.2` |
 | Brand | Navy `#111E32`, teal `#469189` |
 | Adaptive launcher icon | Background `#0A1628`, teal accent `#14B8A6` |
 
@@ -28,7 +28,7 @@ Any other host opens in the system browser through `@capacitor/browser`.
 
 The local `www/` shell is the offline / error fallback (`server.errorPath`). Android `onReceivedError` and iOS `didFailProvisionalNavigation` load `index.html?offline=1` for main-frame network failures so a reload while offline shows the branded ScalePoint CRM screen instead of the raw WebView error page. The shell has safe-area insets, a 44 px **Retry / Erneut versuchen** button, share, haptics, and legal links. That is the Guideline 4.2 surface when the network or remote host is unavailable. An injected overlay also covers in-session drops (`navigator.onLine`, the `offline` event, and `@capacitor/network`).
 
-Email + password sign-in stays inside the WebView. Google and Apple SSO on native use a separate handoff: the app opens `@capacitor/browser` (Safari View Controller / Chrome Custom Tabs), then redeems a one-time code with an in-memory nonce. The live CRM starts Google sign-in with `window.open("/auth/google", "_self")`. The native wrapper intercepts that call, `/auth/google` navigations, and `accounts.google.com` redirects in both injected JavaScript and the Android/iOS WebView delegates, so the system browser flow still launches when a button tap would otherwise be dropped. Deep-link return uses `spvcrm://auth-return` and App Links on `crm.scalepoint-ventures.com`. Session tokens, codes, and nonces are never stored in `localStorage` or `@capacitor/preferences`.
+Email + password sign-in stays inside the WebView. Native Google SSO opens the live CRM start URL `https://app.crm.scalepoint-ventures.com/auth/google` in `@capacitor/browser` (Safari View Controller / Chrome Custom Tabs), preserving query parameters from the CRM button or intercept. If the intercepted URL already starts with `https://app.crm.scalepoint-ventures.com/auth/google`, `https://crm.scalepoint-ventures.com/auth/google`, or `https://accounts.google.com/`, that exact URL is opened. The live callback returns through `https://<workspace>.crm.scalepoint-ventures.com/verify?loginToken=…`. When the app receives that App Link, Universal Link, or an `spvcrm://` URL carrying the CRM verify target, it closes the system browser and navigates the WebView to the verified URL. The native wrapper intercepts `/auth/google` navigations and `accounts.google.com` redirects in both injected JavaScript and the Android/iOS WebView delegates, so the system browser flow still launches when a button tap would otherwise be dropped. Session tokens are never stored in `localStorage` or `@capacitor/preferences`.
 
 Override the start URL for staging:
 
@@ -133,7 +133,7 @@ Also required:
 
 ## CI
 
-- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.4.1`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
+- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.4.2`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
 - `.github/workflows/mobile-ios.yml` — unsigned/simulator-style project build always; signed IPA when Apple secrets exist; TestFlight upload only on `push` to `main` or `workflow_dispatch`. The job uses `macos-26-intel` so the build can start while GitHub's arm64 macOS pool is failing to assign runners.
 
 See `STORE-SUBMISSION.md` for the Simten QA and submission checklist.

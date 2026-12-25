@@ -2,11 +2,14 @@
   var AUTH_ORIGIN = "https://crm.scalepoint-ventures.com";
   var AUTH_HOST = "crm.scalepoint-ventures.com";
   var AUTH_HOST_SUFFIX = ".crm.scalepoint-ventures.com";
+  var GOOGLE_START_URL = "https://app.crm.scalepoint-ventures.com/auth/google";
   var START_PATH = "/api/auth/start";
   var REDEEM_URL = AUTH_ORIGIN + "/api/sso/mobile-redeem";
   var RETURN_PATH = "/mobile/auth-return";
+  var VERIFY_PATH = "/verify";
   var CUSTOM_SCHEME = "spvcrm:";
   var CUSTOM_HOST = "auth-return";
+  var CUSTOM_VERIFY_HOST = "verify";
   var ALLOWED_PROVIDERS = { google: true, apple: true };
   var MIN_CODE_LENGTH = 32;
   var NONCE_BYTES = 32;
@@ -118,7 +121,94 @@
     return AUTH_ORIGIN + "/";
   }
 
+  function normalizePath(pathname) {
+    return String(pathname || "/").replace(/\/+$/, "") || "/";
+  }
+
+  function isVerifyPath(pathname) {
+    return normalizePath(pathname) === VERIFY_PATH;
+  }
+
+  function verifiedCrmUrl(value) {
+    if (!isSafeRedirectUrl(value)) return "";
+    try {
+      var parsed = new URL(String(value).trim(), AUTH_ORIGIN);
+      if (!isVerifyPath(parsed.pathname)) return "";
+      return parsed.href;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function crmTargetFromCustomScheme(parsed) {
+    var keys = ["url", "target", "redirect", "redirectUrl", "href", "next", "returnUrl", "crmUrl"];
+    var i;
+    for (i = 0; i < keys.length; i++) {
+      var candidate = parsed.searchParams.get(keys[i]) || "";
+      var verified = verifiedCrmUrl(candidate);
+      if (verified) return verified;
+    }
+    var pathValue = "";
+    try {
+      pathValue = decodeURIComponent(String(parsed.pathname || "").replace(/^\/+/, ""));
+    } catch (e) {
+      pathValue = String(parsed.pathname || "").replace(/^\/+/, "");
+    }
+    if (/^https:\/\//i.test(pathValue)) {
+      var fromPath = verifiedCrmUrl(pathValue + (parsed.search || ""));
+      if (fromPath) return fromPath;
+    }
+    var host = (parsed.hostname || parsed.host || "").toLowerCase();
+    if (host && isAllowedAppHost(host) && isVerifyPath(parsed.pathname)) {
+      return verifiedCrmUrl("https://" + host + parsed.pathname + (parsed.search || ""));
+    }
+    return "";
+  }
+
+  function parseVerifyReturnUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== "string") return null;
+    var parsed;
+    try {
+      parsed = new URL(rawUrl);
+    } catch (e) {
+      return null;
+    }
+
+    if (parsed.protocol === "https:" && isAllowedAppHost(parsed.hostname) && isVerifyPath(parsed.pathname)) {
+      var httpsTarget = verifiedCrmUrl(parsed.href);
+      if (!httpsTarget) return null;
+      return {
+        url: httpsTarget,
+        source: "universal-link",
+        kind: "verify",
+      };
+    }
+
+    if (parsed.protocol !== CUSTOM_SCHEME) return null;
+    var customHost = (parsed.hostname || parsed.host || "").toLowerCase();
+    var customPath = normalizePath(parsed.pathname);
+    var looksLikeVerify =
+      customHost === CUSTOM_VERIFY_HOST ||
+      customPath === VERIFY_PATH ||
+      customPath === "/" + CUSTOM_VERIFY_HOST ||
+      parsed.searchParams.has("url") ||
+      parsed.searchParams.has("target") ||
+      parsed.searchParams.has("redirect") ||
+      parsed.searchParams.has("redirectUrl") ||
+      parsed.searchParams.has("crmUrl");
+    if (!looksLikeVerify && customHost !== CUSTOM_HOST) return null;
+    var customTarget = crmTargetFromCustomScheme(parsed);
+    if (!customTarget) return null;
+    return {
+      url: customTarget,
+      source: "custom-scheme",
+      kind: "verify",
+    };
+  }
+
   function parseAuthReturnUrl(rawUrl) {
+    var verify = parseVerifyReturnUrl(rawUrl);
+    if (verify) return verify;
     if (!rawUrl || typeof rawUrl !== "string") return null;
     var parsed;
     try {
@@ -143,6 +233,7 @@
       code: code,
       url: parsed.href,
       source: isHttpsReturn ? "universal-link" : "custom-scheme",
+      kind: "legacy-code",
     };
   }
 
@@ -204,6 +295,37 @@
     url.searchParams.set("nonce", nonce);
     if (tenant) url.searchParams.set("tenant", tenant);
     return url.href;
+  }
+
+  function isExactGoogleBrowserUrl(rawUrl) {
+    var value = String(rawUrl || "").trim();
+    return (
+      value.indexOf(GOOGLE_START_URL) === 0 ||
+      value.indexOf("https://crm.scalepoint-ventures.com/auth/google") === 0 ||
+      value.indexOf("https://accounts.google.com/") === 0
+    );
+  }
+
+  function copySearchParams(fromUrl, toUrl) {
+    if (!fromUrl || !toUrl) return;
+    fromUrl.searchParams.forEach(function (value, key) {
+      toUrl.searchParams.set(key, value);
+    });
+  }
+
+  function resolveGoogleBrowserUrl(rawUrl, tenant) {
+    var source = String(rawUrl || "").trim();
+    if (isExactGoogleBrowserUrl(source)) return source;
+    var start = new URL(GOOGLE_START_URL);
+    if (source) {
+      try {
+        copySearchParams(new URL(source, AUTH_ORIGIN), start);
+      } catch (e) {}
+    }
+    if (tenant && !start.searchParams.get("tenant") && !start.searchParams.get("workspace")) {
+      start.searchParams.set("tenant", String(tenant));
+    }
+    return start.href;
   }
 
   function consumeNonce() {
@@ -408,8 +530,21 @@
     }
 
     var now = Date.now();
-    if (activeNonce && now - lastSsoStartAt < SSO_RESTART_GUARD_MS) {
+    if (lastSsoStartAt && now - lastSsoStartAt < SSO_RESTART_GUARD_MS) {
       return Promise.resolve();
+    }
+
+    var tenant = opts.tenant ? String(opts.tenant) : "";
+    var startUrl;
+    if (normalized === "google") {
+      startUrl = resolveGoogleBrowserUrl(opts.sourceUrl || "", tenant);
+      activeNonce = null;
+      lastSsoStartAt = now;
+      return openSystemBrowser(startUrl).catch(function (err) {
+        lastSsoStartAt = 0;
+        reportSsoFailure();
+        throw err;
+      });
     }
 
     var nonce;
@@ -421,8 +556,7 @@
     }
     activeNonce = nonce;
     lastSsoStartAt = now;
-    var tenant = opts.tenant ? String(opts.tenant) : "";
-    var startUrl = buildStartUrl(normalized, nonce, tenant);
+    startUrl = buildStartUrl(normalized, nonce, tenant);
     return openSystemBrowser(startUrl).catch(function (err) {
       consumeNonce();
       lastSsoStartAt = 0;
@@ -431,7 +565,19 @@
     });
   }
 
+  function handleVerifyReturn(parsed) {
+    return closeBrowser().then(function () {
+      if (!navigateWebView(parsed.url)) {
+        return { handled: true, ok: false, reason: "blocked-redirect" };
+      }
+      return { handled: true, ok: true, redirect: parsed.url, kind: "verify" };
+    });
+  }
+
   function handleAuthReturn(rawUrl) {
+    var verify = parseVerifyReturnUrl(rawUrl);
+    if (verify) return handleVerifyReturn(verify);
+
     var parsed = parseAuthReturnUrl(rawUrl);
     if (!parsed) return Promise.resolve({ handled: false });
 
@@ -475,7 +621,7 @@
     if (!isNative()) return false;
     var provider = ssoProviderFromUrl(rawUrl);
     if (!provider) return false;
-    startMobileSso(provider, { tenant: tenantFromUrl(rawUrl) }).catch(function () {
+    startMobileSso(provider, { tenant: tenantFromUrl(rawUrl), sourceUrl: rawUrl }).catch(function () {
       reportSsoFailure();
     });
     return true;
@@ -599,6 +745,7 @@
 
   var api = {
     AUTH_ORIGIN: AUTH_ORIGIN,
+    GOOGLE_START_URL: GOOGLE_START_URL,
     REDEEM_URL: REDEEM_URL,
     generateNonce: generateNonce,
     parseAuthReturnUrl: parseAuthReturnUrl,
@@ -612,6 +759,9 @@
     oauthProviderFromUrl: oauthProviderFromUrl,
     tenantFromUrl: tenantFromUrl,
     buildStartUrl: buildStartUrl,
+    resolveGoogleBrowserUrl: resolveGoogleBrowserUrl,
+    isExactGoogleBrowserUrl: isExactGoogleBrowserUrl,
+    parseVerifyReturnUrl: parseVerifyReturnUrl,
     startMobileSso: startMobileSso,
     showSsoError: showSsoError,
     hideSsoError: hideSsoError,
