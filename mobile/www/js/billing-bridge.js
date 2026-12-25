@@ -40,15 +40,27 @@
   }
 
   function publicApiKey() {
-    var fromWindow = readKey(root.SPV_REVENUECAT_API_KEY || root.SPV_REVENUECAT_PUBLIC_API_KEY);
+    var platform = platformName();
+    var fromWindow = "";
+    if (platform === "android") {
+      fromWindow = readKey(root.SPV_REVENUECAT_ANDROID_KEY || root.REVENUECAT_ANDROID_KEY);
+    } else if (platform === "ios") {
+      fromWindow = readKey(root.SPV_REVENUECAT_IOS_KEY || root.REVENUECAT_IOS_KEY);
+    }
+    if (!fromWindow) {
+      fromWindow = readKey(
+        root.SPV_REVENUECAT_API_KEY ||
+          root.SPV_REVENUECAT_PUBLIC_API_KEY ||
+          root.SPV_REVENUECAT_ANDROID_KEY ||
+          root.SPV_REVENUECAT_IOS_KEY ||
+          root.REVENUECAT_ANDROID_KEY ||
+          root.REVENUECAT_IOS_KEY,
+      );
+    }
     if (fromWindow) return fromWindow;
     try {
       var cfg = cap() && cap().config && cap().config.plugins && cap().config.plugins.Purchases;
       if (cfg) {
-        var platform = "";
-        try {
-          platform = cap().getPlatform ? String(cap().getPlatform() || "") : "";
-        } catch (e) {}
         if (platform === "ios") return readKey(cfg.iosApiKey || cfg.apiKey);
         if (platform === "android") return readKey(cfg.androidApiKey || cfg.apiKey);
         return readKey(cfg.apiKey || cfg.iosApiKey || cfg.androidApiKey);
@@ -140,11 +152,59 @@
         sku: productId,
       });
     }
+    var Purchases = purchasesPlugin();
+    if (Purchases && typeof Purchases.getProducts === "function") {
+      return Promise.resolve(Purchases.getProducts({ productIdentifiers: [productId] }))
+        .then(function (result) {
+          var products = (result && (result.products || result)) || [];
+          var product = products[0];
+          if (!product) return { ok: false, reason: "product-unavailable", sku: productId };
+          if (typeof Purchases.purchaseStoreProduct === "function") {
+            return Promise.resolve(Purchases.purchaseStoreProduct({ product: product })).then(function (purchase) {
+              return { ok: true, reason: "purchased", sku: productId, purchase: purchase || null };
+            });
+          }
+          return { ok: false, reason: "purchase-unavailable", sku: productId };
+        })
+        .catch(function () {
+          return { ok: false, reason: "purchase-failed", sku: productId };
+        });
+    }
+    if (Purchases && typeof Purchases.purchaseStoreProduct === "function") {
+      return Promise.resolve(Purchases.purchaseStoreProduct({ product: { identifier: productId } }))
+        .then(function (purchase) {
+          return { ok: true, reason: "purchased", sku: productId, purchase: purchase || null };
+        })
+        .catch(function () {
+          return { ok: false, reason: "purchase-failed", sku: productId };
+        });
+    }
     return Promise.resolve({
       ok: false,
-      reason: "purchase-ui-not-enabled",
+      reason: "purchase-unavailable",
       sku: productId,
     });
+  }
+
+  function restorePurchases() {
+    var snapshot = status();
+    if (!snapshot.ready || !configured) {
+      return Promise.resolve({
+        ok: false,
+        reason: snapshot.reason || "not-configured",
+      });
+    }
+    var Purchases = purchasesPlugin();
+    if (!Purchases || typeof Purchases.restorePurchases !== "function") {
+      return Promise.resolve({ ok: false, reason: "restore-unavailable" });
+    }
+    return Promise.resolve(Purchases.restorePurchases())
+      .then(function (result) {
+        return { ok: true, reason: "restored", result: result || null };
+      })
+      .catch(function () {
+        return { ok: false, reason: "restore-failed" };
+      });
   }
 
   function start() {
@@ -165,6 +225,7 @@
     configure: configure,
     getOfferings: getOfferings,
     purchaseSku: purchaseSku,
+    restorePurchases: restorePurchases,
     start: start,
     resetForTests: resetForTests,
   };
@@ -178,6 +239,7 @@
   root.SPVNative = root.SPVNative || {};
   root.SPVNative.billingStatus = status;
   root.SPVNative.configureBilling = configure;
+  root.SPVNative.restorePurchases = restorePurchases;
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;

@@ -3,6 +3,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      (function () {
+        var htmlLang = (document.documentElement.lang || "").toLowerCase();
+        var navLang = (navigator.language || "en").toLowerCase();
+        var lang = htmlLang.indexOf("de") === 0 || navLang.indexOf("de") === 0 ? "de" : "en";
+        document.documentElement.lang = lang;
+      })();
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
@@ -23,6 +31,12 @@
   <body>
     <div id="offline-banner" class="banner" hidden>
       <span data-i18n="offlineBanner">You are offline. ScalePoint CRM will reconnect automatically.</span>
+    </div>
+
+    <div id="spv-native-offline-overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="spv-native-offline-title">
+      <h1 id="spv-native-offline-title">ScalePoint CRM</h1>
+      <p data-i18n="offlineBody">No network connection. Check Wi-Fi or mobile data, then try again.</p>
+      <button type="button" id="spv-native-offline-retry" data-i18n="reconnect">Retry</button>
     </div>
 
     <main class="shell">

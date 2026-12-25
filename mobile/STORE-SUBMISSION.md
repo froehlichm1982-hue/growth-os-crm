@@ -8,7 +8,7 @@ ScalePoint CRM native wrapper. Do not submit until the checklist below is green.
 - Default language: English, with German listing copy
 - Target countries: AT, DE, FI, SE, CH, NL
 - Category: Business
-- Price: Free (B2B companion; no in-app purchase)
+- Price: Free (B2B companion; Solo IAP only when RevenueCat keys are configured; Team plans managed on the web)
 
 ## 1. Accounts and secrets
 
@@ -99,5 +99,5 @@ Publish these on a crawlable host before review. Until `/privacy` and friends ex
 ## 7. Guideline reminders
 
 - 4.2 Minimum functionality: native splash, offline shell, share, haptics, network banner, back-button handling
-- 3.1.3(a)/(b): no in-app purchase; reader / enterprise companion
+- 3.1.1 / 3.1.3: no external checkout links; Solo IAP only when RevenueCat keys are configured; Team plans stay managed on the web
 - 5.1.1(v): account deletion path for self-signup products

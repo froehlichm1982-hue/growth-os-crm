@@ -111,6 +111,17 @@
           terms: "AGB",
           support: "Support",
           deleteAccount: "Konto löschen",
+          search: "Suche",
+          call: "Anrufen",
+          email: "E-Mail",
+          note: "Notiz",
+          untitledTask: "Unbenannte Aufgabe",
+          soloPlan: "Solo-Plan",
+          soloBody: "Solo-Abo in der App. Team-Pläne bleiben im Web.",
+          monthly: "Monatlich",
+          yearly: "Jährlich",
+          restore: "Käufe wiederherstellen",
+          managed: "Vom Unternehmensadministrator im Web verwaltet",
         }
       : {
           account: "Account",
@@ -120,6 +131,17 @@
           terms: "Terms",
           support: "Support",
           deleteAccount: "Delete account",
+          search: "Search",
+          call: "Call",
+          email: "Email",
+          note: "Note",
+          untitledTask: "Untitled task",
+          soloPlan: "Solo Plan",
+          soloBody: "Solo subscription in the app. Team plans stay on the web.",
+          monthly: "Monthly",
+          yearly: "Yearly",
+          restore: "Restore Purchases",
+          managed: "Managed on web by company admin",
         };
   }
 
@@ -139,7 +161,15 @@
       "#" + ACCOUNT_PANEL_ID + " a{color:#0F766E}" +
       "html.growth-os-native.spv-native-bottom-nav body,html.growth-os-native.spv-native-bottom-nav #root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}" +
       "@media (max-width:820px){html.growth-os-native.spv-mobile-sidebar-dismissed [data-spv-mobile-sidebar='true']:not([id^='spv-']):not([id^='spv-'] *){display:none!important;visibility:hidden!important;pointer-events:none!important}}" +
-      "html.growth-os-native #spv-native-bottom-nav:not([hidden]){display:flex!important;visibility:visible!important;pointer-events:auto!important}";
+      "html.growth-os-native #spv-native-bottom-nav:not([hidden]){display:flex!important;visibility:visible!important;pointer-events:auto!important}" +
+      "#spv-native-search{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:2147483644;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;width:44px;height:44px;padding:0;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#f5f5f0;color:#111e32;font:700 11px/1 Inter,system-ui,sans-serif}" +
+      "#spv-native-search[hidden]{display:none!important}" +
+      "#spv-native-quick-actions{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:2147483644;display:flex;gap:8px;padding:8px;border-radius:16px;background:#f5f5f0;border:1px solid rgba(17,30,50,0.12)}" +
+      "#spv-native-quick-actions[hidden]{display:none!important}" +
+      "#spv-native-quick-actions button,#spv-native-quick-actions a{flex:1 1 0;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 8px;border-radius:12px;border:1px solid rgba(17,30,50,0.16);background:#fff;color:#111e32;text-decoration:none;font:650 14px/1.2 Inter,system-ui,sans-serif}" +
+      "#spv-native-solo-card{margin:0 0 12px;padding:14px;border-radius:14px;background:#fff;border:1px solid rgba(17,30,50,0.14);color:#111e32}" +
+      "#spv-native-solo-card button{min-width:44px;min-height:44px}" +
+      "@media (max-width:640px){html.growth-os-native .rdg-row,html.growth-os-native [data-spv-mobile-card='true']{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.18);border-radius:14px;background:#fff;color:#111e32}}";
     (root.document.head || root.document.documentElement).appendChild(style);
   }
 
@@ -190,7 +220,12 @@
   function hasNativeSpvMarker(node) {
     var names = attributeNames(node);
     for (var i = 0; i < names.length; i++) {
-      if (names[i].indexOf("data-spv-") === 0 && names[i] !== "data-spv-mobile-sidebar") {
+      if (
+        names[i].indexOf("data-spv-") === 0 &&
+        names[i] !== "data-spv-mobile-sidebar" &&
+        names[i] !== "data-spv-mobile-card" &&
+        names[i] !== "data-spv-mobile-list"
+      ) {
         return true;
       }
     }
@@ -747,6 +782,13 @@
       if (root.SPVNative && root.SPVNative.applyLoginLocaleToggle) {
         root.SPVNative.applyLoginLocaleToggle();
       }
+      if (root.SPVNative && root.SPVNative.applyLoginChromeLocalization) {
+        root.SPVNative.applyLoginChromeLocalization();
+      }
+      if (root.SPVNative && root.SPVNative.renderOfflineOverlay) {
+        root.SPVNative.renderOfflineOverlay();
+      }
+      applyMobileWorkspaceChrome();
       return clean;
     };
     if (root.SPVAppPreferences && root.SPVAppPreferences.setLocale) {
@@ -818,12 +860,343 @@
       "<a data-spv-account='terms' data-external='true' href='" + LEGAL.terms + "'>" + labels.terms + "</a>" +
       "<a data-spv-account='support' data-external='true' href='" + LEGAL.support + "'>" + labels.support + "</a>" +
       "<a data-spv-account='delete' data-external='true' href='" + ACCOUNT_DELETION_URL + "'>" + labels.deleteAccount + "</a>" +
-      "</div>";
+      "</div>" +
+      renderSoloPlanCard(labels);
     if (panel.getAttribute("data-spv-account-markup") !== markup) {
       panel.setAttribute("data-spv-account-markup", markup);
       panel.innerHTML = markup;
     }
-    return { visible: true, locale: lang };
+    bindSoloPlanCard(panel);
+    return { visible: true, locale: lang, billing: soloPlanState() };
+  }
+
+  function detectAccountKind() {
+    if (root.__SPV_ACCOUNT_KIND === "team" || root.__SPV_ACCOUNT_KIND === "solo") {
+      return root.__SPV_ACCOUNT_KIND;
+    }
+    var blob = "";
+    try {
+      blob += String((root.document && root.document.body && (root.document.body.innerText || root.document.body.textContent)) || "");
+    } catch (e) {}
+    try {
+      blob += " " + String((root.localStorage && root.localStorage.getItem && root.localStorage.getItem("currentWorkspaceState")) || "");
+    } catch (e2) {}
+    var lower = blob.toLowerCase();
+    if (/\b(team|growth|scale|seats?|mitglieder|workspace members)\b/.test(lower) && !/\bsolo\b/.test(lower)) {
+      return "team";
+    }
+    if (/\bsolo\b/.test(lower)) return "solo";
+    return "solo";
+  }
+
+  function soloPlanState() {
+    var billing = root.SPVBillingBridge;
+    var status = billing && billing.status ? billing.status() : { ready: false, reason: "unavailable", skus: {} };
+    var kind = detectAccountKind();
+    var keysReady = !!(status && (status.ready || status.configured || status.reason === "ready" || status.reason === "configured" || status.reason === "plugin-unavailable"));
+    if (status && status.reason === "missing-api-key") keysReady = false;
+    if (status && status.reason === "unavailable") keysReady = false;
+    if (!keysReady) {
+      return { visible: false, mode: "hidden", kind: kind, reason: (status && status.reason) || "missing-api-key", skus: (status && status.skus) || {} };
+    }
+    if (kind === "team") {
+      return { visible: true, mode: "managed", kind: kind, clickable: false, skus: status.skus || {} };
+    }
+    return { visible: true, mode: "solo", kind: kind, clickable: true, skus: status.skus || {} };
+  }
+
+  function renderSoloPlanCard(labels) {
+    var state = soloPlanState();
+    if (!state.visible) return "";
+    if (state.mode === "managed") {
+      return (
+        "<div id='spv-native-solo-card' data-spv-solo-mode='managed'>" +
+        "<h3>" + labels.soloPlan + "</h3>" +
+        "<p>" + labels.managed + "</p>" +
+        "</div>"
+      );
+    }
+    var skus = state.skus || {};
+    return (
+      "<div id='spv-native-solo-card' data-spv-solo-mode='solo'>" +
+      "<h3>" + labels.soloPlan + "</h3>" +
+      "<p>" + labels.soloBody + "</p>" +
+      "<div class='spv-account-row'>" +
+      "<button type='button' data-spv-account='solo-monthly' data-sku='" + (skus.soloMonthly || "") + "'>" + labels.monthly + "</button>" +
+      "<button type='button' data-spv-account='solo-yearly' data-sku='" + (skus.soloYearly || "") + "'>" + labels.yearly + "</button>" +
+      "</div>" +
+      "<div class='spv-account-row'>" +
+      "<button type='button' data-spv-account='restore-purchases'>" + labels.restore + "</button>" +
+      "</div>" +
+      "</div>"
+    );
+  }
+
+  function bindSoloPlanCard(panel) {
+    if (!panel || panel.getAttribute("data-spv-solo-bound") === "true") return;
+    panel.setAttribute("data-spv-solo-bound", "true");
+    panel.addEventListener("click", function (event) {
+      var target = event.target && event.target.closest ? event.target.closest("[data-spv-account]") : null;
+      if (!target) return;
+      var action = target.getAttribute("data-spv-account");
+      var billing = root.SPVBillingBridge;
+      if (!billing) return;
+      if (action === "solo-monthly" || action === "solo-yearly") {
+        event.preventDefault();
+        var sku = target.getAttribute("data-sku") || (action === "solo-yearly" ? billing.skus().soloYearly : billing.skus().soloMonthly);
+        if (billing.purchaseSku) billing.purchaseSku(sku).catch(function () {});
+        return;
+      }
+      if (action === "restore-purchases") {
+        event.preventDefault();
+        if (billing.restorePurchases) billing.restorePurchases().catch(function () {});
+      }
+    });
+  }
+
+  function isSignedInWorkspace() {
+    var parsed = currentUrl();
+    return isWorkspaceHost(parsed.hostname) && !isLoginPath(parsed.pathname);
+  }
+
+  function isNarrowMobile() {
+    try {
+      var width =
+        (root.innerWidth || 0) ||
+        (root.document && root.document.documentElement && root.document.documentElement.clientWidth) ||
+        0;
+      return width > 0 && width <= 640;
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function isRecordListPath(pathname) {
+    var path = String(pathname || "").toLowerCase();
+    return /\/objects\/(opportunities|people|tasks|companies)/.test(path);
+  }
+
+  function isRecordDetailPath(pathname) {
+    var path = String(pathname || "").toLowerCase();
+    return /\/object\/(opportunity|person|company|task)\//.test(path) ||
+      /\/objects\/(opportunities|people|companies)\/[^/]+/.test(path);
+  }
+
+  function isTasksPath(pathname) {
+    return /\/objects\/tasks|\/object\/task\//.test(String(pathname || "").toLowerCase());
+  }
+
+  function untitledTaskLabel() {
+    return copy().untitledTask;
+  }
+
+  function applyUntitledTaskFallback() {
+    if (!root.document || !isTasksPath(currentUrl().pathname)) return { updated: 0 };
+    var label = untitledTaskLabel();
+    var updated = 0;
+    var nodes = queryAll("a, span, div, p, td, [role='cell'], [role='gridcell'], [data-spv-mobile-card='true']");
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (isNativeChromeNode(node)) continue;
+      var text = String(node.textContent || "").trim();
+      if (text === "Untitled" || text === "Untitled task" || text === "Unbenannte Aufgabe") {
+        if (node.children && node.children.length) continue;
+        if (node.textContent !== label) {
+          node.textContent = label;
+          updated += 1;
+        }
+      }
+    }
+    return { updated: updated, label: label };
+  }
+
+  function applyMobileRecordCards() {
+    if (!root.document || !isNarrowMobile() || !isSignedInWorkspace()) return { marked: 0 };
+    var marked = 0;
+    var selectors = [
+      "tr",
+      "[role='row']",
+      ".rdg-row",
+      "[class*='RecordBoardCard']",
+      "[class*='BoardCard']",
+      "[class*='record-card']",
+      "[data-testid*='record-card']",
+      "[data-testid*='row-id']",
+    ];
+    for (var s = 0; s < selectors.length; s++) {
+      var nodes = queryAll(selectors[s]);
+      for (var i = 0; i < nodes.length; i++) {
+        var node = nodes[i];
+        if (!node || node === root.document.body || node === root.document.documentElement) continue;
+        if (isNativeChromeNode(node)) continue;
+        if (node.getAttribute && node.getAttribute("data-spv-mobile-card") === "true") {
+          marked += 1;
+          continue;
+        }
+        if (node.setAttribute) node.setAttribute("data-spv-mobile-card", "true");
+        marked += 1;
+      }
+    }
+    var lists = queryAll("table, .rdg, [role='table'], [role='grid'], [class*='RecordBoard'], [class*='RecordTable']");
+    for (var l = 0; l < lists.length; l++) {
+      if (lists[l] && lists[l].setAttribute && !isNativeChromeNode(lists[l])) {
+        lists[l].setAttribute("data-spv-mobile-list", "true");
+      }
+    }
+    return { marked: marked };
+  }
+
+  function dispatchSearchHotkey() {
+    try {
+      var eventInit = { key: "k", code: "KeyK", bubbles: true, cancelable: true, metaKey: true, ctrlKey: true };
+      var event = root.KeyboardEvent ? new root.KeyboardEvent("keydown", eventInit) : null;
+      if (event && root.document) root.document.dispatchEvent(event);
+      if (event && root.dispatchEvent) root.dispatchEvent(event);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function openQuickSearch() {
+    var candidates = queryAll(
+      "[data-testid='command-menu'], [data-testid*='search' i], button[aria-label*='Search' i], button[aria-label*='Suche' i], [aria-label*='Command' i]",
+    );
+    for (var i = 0; i < candidates.length; i++) {
+      if (isNativeChromeNode(candidates[i])) continue;
+      if (clickNode(candidates[i])) return { opened: true, method: "click" };
+    }
+    return { opened: dispatchSearchHotkey(), method: "hotkey" };
+  }
+
+  function ensureSearchTrigger() {
+    if (!root.document) return null;
+    var button = root.document.getElementById("spv-native-search");
+    var show = isSignedInWorkspace() && isNarrowMobile();
+    if (!button) {
+      button = root.document.createElement("button");
+      button.id = "spv-native-search";
+      button.type = "button";
+      root.document.documentElement.appendChild(button);
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        openQuickSearch();
+      });
+    }
+    var labels = copy();
+    if (button.hidden !== !show) button.hidden = !show;
+    if (button.textContent !== labels.search) button.textContent = labels.search;
+    if (button.getAttribute("aria-label") !== labels.search) button.setAttribute("aria-label", labels.search);
+    if (button.getAttribute("title") !== labels.search) button.setAttribute("title", labels.search);
+    if (button.style && typeof button.style.setProperty === "function") {
+      button.style.setProperty("min-width", "44px", "important");
+      button.style.setProperty("min-height", "44px", "important");
+      button.style.setProperty("width", "44px", "important");
+      button.style.setProperty("height", "44px", "important");
+    } else if (button.style) {
+      button.style.minWidth = "44px";
+      button.style.minHeight = "44px";
+      button.style.width = "44px";
+      button.style.height = "44px";
+    }
+    return button;
+  }
+
+  function firstHref(selector) {
+    var nodes = queryAll(selector);
+    for (var i = 0; i < nodes.length; i++) {
+      if (isNativeChromeNode(nodes[i])) continue;
+      var href = nodes[i].href || (nodes[i].getAttribute && nodes[i].getAttribute("href")) || "";
+      if (href) return href;
+    }
+    return "";
+  }
+
+  function firstPhoneOrEmail(kind) {
+    var href = kind === "tel" ? firstHref("a[href^='tel:']") : firstHref("a[href^='mailto:']");
+    if (href) return href;
+    var nodes = queryAll("a, span, div, p");
+    var re = kind === "tel" ? /\+?[0-9][0-9\s().-]{6,}[0-9]/ : /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+    for (var i = 0; i < nodes.length; i++) {
+      if (isNativeChromeNode(nodes[i])) continue;
+      var text = String(nodes[i].textContent || "").trim();
+      var match = text.match(re);
+      if (!match) continue;
+      if (kind === "tel") return "tel:" + match[0].replace(/[^\d+]/g, "");
+      return "mailto:" + match[0];
+    }
+    return "";
+  }
+
+  function openNoteComposer() {
+    var candidates = queryAll("button, a, [role='button'], [role='tab']");
+    for (var i = 0; i < candidates.length; i++) {
+      if (isNativeChromeNode(candidates[i])) continue;
+      var label = String(
+        ((candidates[i].getAttribute && (candidates[i].getAttribute("aria-label") || candidates[i].getAttribute("title"))) || "") +
+          " " +
+          (candidates[i].innerText || candidates[i].textContent || ""),
+      ).toLowerCase();
+      if (/\b(note|notiz|notes|notizen)\b/.test(label)) {
+        return clickNode(candidates[i]);
+      }
+    }
+    return false;
+  }
+
+  function ensureQuickActions() {
+    if (!root.document) return null;
+    var bar = root.document.getElementById("spv-native-quick-actions");
+    var show = isSignedInWorkspace() && isNarrowMobile() && isRecordDetailPath(currentUrl().pathname);
+    if (!bar) {
+      bar = root.document.createElement("div");
+      bar.id = "spv-native-quick-actions";
+      bar.setAttribute("role", "toolbar");
+      root.document.documentElement.appendChild(bar);
+      bar.addEventListener("click", function (event) {
+        var target = event.target && event.target.closest ? event.target.closest("[data-spv-quick]") : event.target;
+        if (!target || !target.getAttribute) return;
+        var action = target.getAttribute("data-spv-quick");
+        if (action === "note") {
+          event.preventDefault();
+          openNoteComposer();
+        }
+      });
+    }
+    var labels = copy();
+    var phone = firstPhoneOrEmail("tel");
+    var email = firstPhoneOrEmail("mailto");
+    var markup = "";
+    if (phone) {
+      markup += "<a data-spv-quick='call' href='" + phone + "'>" + labels.call + "</a>";
+    }
+    if (email) {
+      markup += "<a data-spv-quick='email' href='" + email + "'>" + labels.email + "</a>";
+    }
+    markup += "<button type='button' data-spv-quick='note'>" + labels.note + "</button>";
+    bar.hidden = !show;
+    bar.setAttribute("aria-label", locale() === "de" ? "Schnellaktionen" : "Quick actions");
+    if (bar.getAttribute("data-spv-quick-markup") !== markup) {
+      bar.setAttribute("data-spv-quick-markup", markup);
+      bar.innerHTML = markup;
+    }
+    return { visible: show, phone: phone, email: email };
+  }
+
+  function applyMobileWorkspaceChrome() {
+    if (!root.document) return { applied: false };
+    if (root.SPVAppPreferences && root.SPVAppPreferences.detectLocale) {
+      var lang = locale();
+      if (root.document.documentElement && root.document.documentElement.lang !== lang) {
+        root.document.documentElement.lang = lang;
+      }
+    }
+    applyMobileRecordCards();
+    applyUntitledTaskFallback();
+    ensureSearchTrigger();
+    ensureQuickActions();
+    return { applied: true, locale: locale() };
   }
 
   function overlayOpen() {
@@ -878,6 +1251,7 @@
       if (shouldLandInWorkspace()) landInWorkspace({ navigate: true });
     }
     renderAccountPanel();
+    applyMobileWorkspaceChrome();
   }
 
   function hookHistory() {
@@ -906,6 +1280,7 @@
     if (root.document && root.MutationObserver) {
       var observer = new root.MutationObserver(function () {
         renderAccountPanel();
+        applyMobileWorkspaceChrome();
         if (isNarrowViewport()) dismissDesktopSidebar();
       });
       observer.observe(root.document.documentElement, { childList: true, subtree: true });
@@ -917,9 +1292,13 @@
           root.SPVAppPreferences.syncCrmLocale(next === "de" ? "de" : next === "en" ? "en" : locale());
         }
         renderAccountPanel();
+        applyMobileWorkspaceChrome();
         if (root.SPVBottomNav && root.SPVBottomNav.render) root.SPVBottomNav.render();
         if (root.SPVNative && root.SPVNative.applyNativeLoginFooter) {
           root.SPVNative.applyNativeLoginFooter();
+        }
+        if (root.SPVNative && root.SPVNative.applyLoginChromeLocalization) {
+          root.SPVNative.applyLoginChromeLocalization();
         }
       });
     }
@@ -948,6 +1327,15 @@
     signOut: signOut,
     setLocale: setLocale,
     renderAccountPanel: renderAccountPanel,
+    soloPlanState: soloPlanState,
+    detectAccountKind: detectAccountKind,
+    untitledTaskLabel: untitledTaskLabel,
+    applyUntitledTaskFallback: applyUntitledTaskFallback,
+    applyMobileRecordCards: applyMobileRecordCards,
+    openQuickSearch: openQuickSearch,
+    ensureSearchTrigger: ensureSearchTrigger,
+    ensureQuickActions: ensureQuickActions,
+    applyMobileWorkspaceChrome: applyMobileWorkspaceChrome,
     closeOpenOverlay: closeOpenOverlay,
     handleBackButton: handleBackButton,
     sync: sync,
