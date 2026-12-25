@@ -88,6 +88,21 @@
     }
   }
 
+  function offlineCopy() {
+    var lang = loginLocale();
+    return lang === "de"
+      ? {
+          title: "ScalePoint CRM",
+          body: "Keine Netzverbindung. Prüfe WLAN oder mobile Daten und versuche es erneut.",
+          retry: "Erneut versuchen",
+        }
+      : {
+          title: "ScalePoint CRM",
+          body: "No network connection. Check Wi-Fi or mobile data, then try again.",
+          retry: "Retry",
+        };
+  }
+
   function ensureBanner() {
     if (document.getElementById("growth-os-native-banner")) return;
     var banner = document.createElement("div");
@@ -98,10 +113,62 @@
     document.documentElement.appendChild(banner);
   }
 
+  function ensureOfflineOverlay() {
+    var overlay = document.getElementById("spv-native-offline-overlay");
+    if (overlay) return overlay;
+    overlay = document.createElement("div");
+    overlay.id = "spv-native-offline-overlay";
+    overlay.hidden = true;
+    overlay.setAttribute("role", "alertdialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "spv-native-offline-title");
+    document.documentElement.appendChild(overlay);
+    overlay.addEventListener("click", function (event) {
+      var target = event.target;
+      if (!target || target.id !== "spv-native-offline-retry") return;
+      retryCrmWhenOnline();
+    });
+    return overlay;
+  }
+
+  function renderOfflineOverlay() {
+    var overlay = ensureOfflineOverlay();
+    var copy = offlineCopy();
+    overlay.innerHTML =
+      "<h1 id='spv-native-offline-title'>" + copy.title + "</h1>" +
+      "<p>" + copy.body + "</p>" +
+      "<button type='button' id='spv-native-offline-retry'>" + copy.retry + "</button>";
+    return overlay;
+  }
+
+  function retryCrmWhenOnline() {
+    var go = function (online) {
+      if (!online) {
+        renderOfflineOverlay();
+        var overlay = document.getElementById("spv-native-offline-overlay");
+        if (overlay) overlay.hidden = false;
+        return;
+      }
+      window.location.href = "https://crm.scalepoint-ventures.com";
+    };
+    var Network = plugin("Network");
+    if (Network && Network.getStatus) {
+      Network.getStatus().then(function (status) {
+        go(!!(status && status.connected));
+      }).catch(function () {
+        go(navigator.onLine !== false);
+      });
+      return;
+    }
+    go(navigator.onLine !== false);
+  }
+
   function setOffline(offline) {
     ensureBanner();
     var banner = document.getElementById("growth-os-native-banner");
     if (banner) banner.hidden = !offline;
+    var overlay = renderOfflineOverlay();
+    overlay.hidden = !offline;
   }
 
   function ensureBillingChip() {
@@ -199,16 +266,26 @@
       "html.growth-os-native{--growth-os-safe-top:env(safe-area-inset-top,0px);--growth-os-safe-bottom:env(safe-area-inset-bottom,0px)}" +
       "#growth-os-native-banner{position:sticky;top:0;z-index:2147483646;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#111e32;color:#f4f7fb;font:600 13px/1.35 Inter,system-ui,sans-serif;text-align:center}" +
       "#growth-os-native-banner[hidden]{display:none!important}" +
+      "#spv-native-offline-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));background:#111e32;color:#f4f7fb;text-align:center;font:500 16px/1.45 Inter,system-ui,sans-serif}" +
+      "#spv-native-offline-overlay[hidden]{display:none!important}" +
+      "#spv-native-offline-overlay button{min-width:44px;min-height:44px;padding:12px 20px;border:0;border-radius:12px;background:#14b8a6;color:#0a1628;font:700 16px/1.2 Inter,system-ui,sans-serif}" +
       "#growth-os-native-billing-chip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483646;padding:12px 14px;border-radius:12px;background:#111e32;color:#f4f7fb;border:1px solid #469189;font:500 13px/1.4 Inter,system-ui,sans-serif}" +
       "html.growth-os-native a[href*='portal.scalepoint-ventures.com']:not(#spv-native-login-footer a)," +
-      "html.growth-os-native [data-spv-hide-login-chrome='true']:not(#spv-native-login-footer):not(#spv-native-login-footer *){display:none!important}" +
-      "#spv-native-login-footer{display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin:20px 12px calc(16px + env(safe-area-inset-bottom,0px));font:500 13px/1.4 Inter,system-ui,sans-serif;visibility:visible!important;opacity:1!important}" +
+      "html.growth-os-native [data-spv-hide-login-chrome='true']:not(#spv-native-login-footer):not(#spv-native-login-footer *):not(#spv-native-login-locale){display:none!important}" +
+      "html.growth-os-native.spv-login-screen,html.growth-os-native.spv-login-screen body{max-height:100dvh;overflow-x:hidden}" +
+      "html.growth-os-native.spv-login-screen body,html.growth-os-native.spv-login-screen #root{padding-top:calc(52px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}" +
+      "#spv-native-login-locale{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:2147483646;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;width:44px;height:44px;padding:0;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#f5f5f0;color:#111e32;font-size:22px;line-height:1}" +
+      "#spv-native-login-locale[hidden]{display:none!important}" +
+      "#spv-native-login-footer{position:fixed!important;left:0;right:0;bottom:0;z-index:2147483645;display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;min-height:52px;max-height:72px;margin:0;padding:4px 12px calc(8px + env(safe-area-inset-bottom,0px));background:#f5f5f0;border-top:1px solid rgba(17,30,50,0.12);font:500 13px/1.4 Inter,system-ui,sans-serif;visibility:visible!important;opacity:1!important}" +
       "#spv-native-login-footer[hidden]{display:none!important}" +
-      "#spv-native-login-footer a{color:#469189;text-decoration:none;min-height:44px;min-width:44px;padding:8px 6px;display:inline-flex;align-items:center;justify-content:center}" +
-      "#spv-native-login-footer span{color:#8a93a3;display:inline-flex;align-items:center}" +
+      "#spv-native-login-footer a{color:#0f766e;text-decoration:none;min-height:44px;min-width:44px;padding:8px 6px;display:inline-flex;align-items:center;justify-content:center}" +
+      "#spv-native-login-footer span{color:#3d4a5c;display:inline-flex;align-items:center}" +
       "html.growth-os-native.spv-login-screen input,html.growth-os-native.spv-login-screen button,html.growth-os-native.spv-login-screen [role='button'],html.growth-os-native.spv-login-screen a{min-height:44px!important}" +
       "html.growth-os-native.spv-login-screen #sign-in-up-password,html.growth-os-native.spv-login-screen #sign-in-up-email,html.growth-os-native.spv-login-screen input[type='password'],html.growth-os-native.spv-login-screen input[type='email']{min-height:44px!important;min-width:44px!important}" +
-      "html.growth-os-native.spv-login-screen #reveal-password-button,html.growth-os-native.spv-login-screen [aria-label*='password' i],html.growth-os-native.spv-login-screen [aria-label*='Passwort' i]{min-height:44px!important;min-width:44px!important;width:44px;height:44px}";
+      "html.growth-os-native.spv-login-screen #reveal-password-button,html.growth-os-native.spv-login-screen [aria-label*='password' i],html.growth-os-native.spv-login-screen [aria-label*='Passwort' i]{min-height:44px!important;min-width:44px!important;width:44px;height:44px}" +
+      "html.growth-os-native button,html.growth-os-native a,html.growth-os-native [role='button'],html.growth-os-native [role='tab'],html.growth-os-native [role='menuitem'],html.growth-os-native [role='link'],html.growth-os-native input[type='submit'],html.growth-os-native input[type='button'],html.growth-os-native [class*='Chip'],html.growth-os-native [class*='chip']{min-width:44px!important;min-height:44px!important}" +
+      "html.growth-os-native.spv-native-bottom-nav body,html.growth-os-native.spv-native-bottom-nav #root{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}" +
+      "@media (max-width:640px){html.growth-os-native tbody,html.growth-os-native [role='rowgroup']{display:flex;flex-direction:column;gap:10px;padding:8px 12px 16px}html.growth-os-native tr,html.growth-os-native [role='row']{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.14);border-radius:14px;background:#fff;color:#111e32;overflow:visible}html.growth-os-native td,html.growth-os-native [role='cell']{display:block;width:100%;color:#111e32;white-space:normal;overflow:visible}}";
     document.documentElement.appendChild(style);
   }
 
@@ -299,31 +376,76 @@
   }
 
   function applyLoginTouchTargets() {
+    applyMobileTouchTargets();
+  }
+
+  function applyMobileTouchTargets() {
     if (!document.documentElement) return;
     if (isLoginScreen()) {
       document.documentElement.classList.add("spv-login-screen");
     } else {
       document.documentElement.classList.remove("spv-login-screen");
     }
-    if (!isLoginScreen() || !document.querySelectorAll) return;
+    if (!document.querySelectorAll) return;
     var controls = document.querySelectorAll(
-      "input, button, [role='button'], #reveal-password-button, [aria-label*='password' i], [aria-label*='Passwort' i]",
+      "input, button, a, [role='button'], [role='tab'], [role='menuitem'], [role='link'], [role='checkbox'], #reveal-password-button, [aria-label*='password' i], [aria-label*='Passwort' i]",
     );
     for (var i = 0; i < controls.length; i++) {
       var el = controls[i];
-      if (isNativeLoginFooterNode(el)) continue;
+      if (!el || !el.style) continue;
       el.style.setProperty("min-height", "44px", "important");
+      el.style.setProperty("min-width", "44px", "important");
       var label = String((el.getAttribute && (el.getAttribute("aria-label") || el.id)) || "");
       if (
         el.id === "reveal-password-button" ||
         /password|Passwort|👁/.test(label) ||
         (el.textContent && String(el.textContent).indexOf("👁") !== -1)
       ) {
-        el.style.setProperty("min-width", "44px", "important");
         el.style.setProperty("width", "44px", "important");
         el.style.setProperty("height", "44px", "important");
       }
     }
+  }
+
+  function applyLoginLocaleToggle() {
+    var button = document.getElementById("spv-native-login-locale");
+    if (!isLoginScreen()) {
+      if (button) button.hidden = true;
+      return { visible: false };
+    }
+    var lang = loginLocale();
+    if (!button) {
+      button = document.createElement("button");
+      button.id = "spv-native-login-locale";
+      button.type = "button";
+      button.textContent = "🌐";
+      document.documentElement.appendChild(button);
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var next = loginLocale() === "de" ? "en" : "de";
+        var apply = function () {
+          applyNativeLoginFooter();
+          applyLoginLocaleToggle();
+          setOffline(navigator.onLine === false);
+        };
+        if (window.SPVNativeWorkspace && window.SPVNativeWorkspace.setLocale) {
+          window.SPVNativeWorkspace.setLocale(next).then(apply).catch(apply);
+        } else if (window.SPVAppPreferences && window.SPVAppPreferences.setLocale) {
+          window.SPVAppPreferences.setLocale(next).then(apply).catch(apply);
+        } else {
+          apply();
+        }
+      });
+    }
+    button.hidden = false;
+    button.setAttribute("aria-label", lang === "de" ? "Sprache wechseln" : "Switch language");
+    button.setAttribute("title", lang === "de" ? "English" : "Deutsch");
+    button.style.setProperty("min-width", "44px", "important");
+    button.style.setProperty("min-height", "44px", "important");
+    button.style.setProperty("width", "44px", "important");
+    button.style.setProperty("height", "44px", "important");
+    return { visible: true, locale: lang };
   }
 
   function applyNativeLoginFooter() {
@@ -388,6 +510,9 @@
     ensureBanner();
     applyReadableStatusBar();
     applyNativeLoginFooter();
+    applyLoginLocaleToggle();
+    applyMobileTouchTargets();
+    if (navigator.onLine === false) setOffline(true);
     if (window.SPVBottomNav && window.SPVBottomNav.render) {
       window.SPVBottomNav.render();
     }
@@ -427,6 +552,8 @@
         hidePurchaseUi(document);
         ensureBillingChip();
         applyNativeLoginFooter();
+        applyLoginLocaleToggle();
+        applyMobileTouchTargets();
         if (window.SPVBottomNav && window.SPVBottomNav.render) {
           window.SPVBottomNav.render();
         }
@@ -449,10 +576,10 @@
       Network.addListener("networkStatusChange", function (status) {
         setOffline(!status.connected);
       });
-    } else {
-      window.addEventListener("offline", function () { setOffline(true); });
-      window.addEventListener("online", function () { setOffline(false); });
     }
+    window.addEventListener("offline", function () { setOffline(true); });
+    window.addEventListener("online", function () { setOffline(false); });
+    if (navigator.onLine === false) setOffline(true);
 
     var App = plugin("App");
     if (App && App.addListener) {
@@ -486,6 +613,9 @@
   window.SPVNative = window.SPVNative || {};
   window.SPVNative.isAppHost = isAppHost;
   window.SPVNative.applyNativeLoginFooter = applyNativeLoginFooter;
+  window.SPVNative.applyLoginLocaleToggle = applyLoginLocaleToggle;
+  window.SPVNative.setOffline = setOffline;
+  window.SPVNative.retryCrmWhenOnline = retryCrmWhenOnline;
   window.SPVNative.isLoginScreen = isLoginScreen;
   if (window.SPVMobileSso && window.SPVMobileSso.startMobileSso) {
     window.SPVNative.startMobileSso = window.SPVMobileSso.startMobileSso;
@@ -560,6 +690,8 @@
       isAppHost: isAppHost,
       isLoginScreen: isLoginScreen,
       applyNativeLoginFooter: applyNativeLoginFooter,
+      applyLoginLocaleToggle: applyLoginLocaleToggle,
+      setOffline: setOffline,
       hideLegacyLoginChrome: hideLegacyLoginChrome,
       LEGAL_HREFS: LEGAL_HREFS,
     };

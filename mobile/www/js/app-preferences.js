@@ -87,7 +87,7 @@
   function workspaceUrl(subdomain) {
     var clean = String(subdomain || "").toLowerCase();
     if (!SUBDOMAIN_RE.test(clean)) return "";
-    return "https://" + clean + AUTH_HOST_SUFFIX + "/";
+    return "https://" + clean + AUTH_HOST_SUFFIX + "/objects/opportunities";
   }
 
   function isAuthReturnUrl(url) {
@@ -162,12 +162,55 @@
     });
   }
 
+  var CRM_LOCALE_KEYS = [
+    "locale",
+    "lang",
+    "language",
+    "i18nextLng",
+    "twenty-locale",
+    "growthos.locale",
+    "crm.locale",
+    "spv.locale",
+  ];
+
+  function writeStorageLocale(storage, locale) {
+    if (!storage || typeof storage.setItem !== "function") return;
+    for (var i = 0; i < CRM_LOCALE_KEYS.length; i++) {
+      try {
+        storage.setItem(CRM_LOCALE_KEYS[i], locale);
+      } catch (e) {}
+    }
+  }
+
+  function syncCrmLocale(locale) {
+    var clean = locale === "de" ? "de" : "en";
+    try {
+      if (root.document && root.document.documentElement) {
+        root.document.documentElement.lang = clean;
+        root.document.documentElement.setAttribute("lang", clean);
+      }
+    } catch (e) {}
+    try {
+      writeStorageLocale(root.localStorage, clean);
+    } catch (e2) {}
+    try {
+      writeStorageLocale(root.sessionStorage, clean);
+    } catch (e3) {}
+    try {
+      if (root.document) {
+        root.document.cookie = "locale=" + clean + "; path=/; SameSite=Lax";
+        root.document.cookie = "lang=" + clean + "; path=/; SameSite=Lax";
+        root.document.cookie = "NEXT_LOCALE=" + clean + "; path=/; SameSite=Lax";
+      }
+    } catch (e4) {}
+    return clean;
+  }
+
   function applyLocale(locale) {
     var clean = normalizeLocale(locale);
     if (clean !== "de" && clean !== "en") clean = detectLocale();
     cachedLocale = clean;
-    if (!root.document || !root.document.documentElement) return clean;
-    root.document.documentElement.lang = clean;
+    syncCrmLocale(clean);
     return clean;
   }
 
@@ -348,6 +391,7 @@
     persistWorkspace: persistWorkspace,
     persistLocale: persistLocale,
     applyLocale: applyLocale,
+    syncCrmLocale: syncCrmLocale,
     setLocale: setLocale,
     clearWorkspace: clearWorkspace,
     markLoggedOut: markLoggedOut,

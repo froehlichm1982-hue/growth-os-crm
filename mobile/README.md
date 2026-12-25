@@ -16,7 +16,7 @@ This folder has its own `package.json` and `capacitor.config.ts`. It does not pa
 | Client portal hosts | `https://portal.scalepoint-ventures.com`, `https://<tenant>.portal.scalepoint-ventures.com` |
 | E-signature host | `https://sign.scalepoint-ventures.com` |
 | iOS deployment target | `15.0` |
-| App version | `1.2.2` |
+| App version | `1.3.0` |
 | Brand | Navy `#111E32`, teal `#469189` |
 | Adaptive launcher icon | Background `#0A1628`, teal accent `#14B8A6` |
 
@@ -26,7 +26,7 @@ The native apps load the live CRM in the Capacitor WebView (`server.url`). Works
 
 Any other host opens in the system browser through `@capacitor/browser`.
 
-The local `www/` shell is the offline / error fallback (`server.errorPath`). It is a real native start screen: safe-area insets, reconnect, share, haptics, and legal links. That is the Guideline 4.2 surface when the network or remote host is unavailable.
+The local `www/` shell is the offline / error fallback (`server.errorPath`). Android `onReceivedError` and iOS `didFailProvisionalNavigation` load `index.html?offline=1` for main-frame network failures so a reload while offline shows the branded ScalePoint CRM screen instead of the raw WebView error page. The shell has safe-area insets, a 44 px **Retry / Erneut versuchen** button, share, haptics, and legal links. That is the Guideline 4.2 surface when the network or remote host is unavailable. An injected overlay also covers in-session drops (`navigator.onLine`, the `offline` event, and `@capacitor/network`).
 
 Email + password sign-in stays inside the WebView. Google and Apple SSO on native use a separate handoff: the app opens `@capacitor/browser` (Safari View Controller / Chrome Custom Tabs), then redeems a one-time code with an in-memory nonce. The live CRM starts Google sign-in with `window.open("/auth/google", "_self")`. The native wrapper intercepts that call, `/auth/google` navigations, and `accounts.google.com` redirects in both injected JavaScript and the Android/iOS WebView delegates, so the system browser flow still launches when a button tap would otherwise be dropped. Deep-link return uses `spvcrm://auth-return` and App Links on `crm.scalepoint-ventures.com`. Session tokens, codes, and nonces are never stored in `localStorage` or `@capacitor/preferences`.
 
@@ -87,7 +87,7 @@ The iOS and Android apps do not sell digital goods. Store commission is 0%. Subs
 
 When a signed-in workspace is open in the native app, the wrapper shows a full-width bottom bar for Deals, Contacts / Kontakte, Tasks / Aufgaben, and Profile / Profil. The floating web pill is hidden, and the page gets bottom padding so the last row stays tappable. After login on a workspace host, a narrow mobile viewport dismisses the desktop sidebar and opens Deals so content is visible immediately. Sidebar dismissal leaves the native bottom tab bar, Account / Konto panel, and login mini-footer visible. The Profile tab injects an Account / Konto panel with a language picker, Sign out / Abmelden, and legal links. Sign out awaits a native cookie and website-data wipe on Android and iOS, clears the saved workspace preference, auth storage, and session cookies, then returns to `https://crm.scalepoint-ventures.com`. A persisted logged-out flag prevents the wrapper from restoring the previous workspace subdomain after logout.
 
-The login screen keeps a minimal native footer: Privacy · Terms · Support, or Datenschutz · AGB · Support. Those links stay visible; only the older web login chrome is hidden. Login inputs, buttons, and the password visibility toggle use 44×44 px touch targets.
+The login screen keeps a compact native footer pinned to the bottom of the viewport: Privacy · Terms · Support, or Datenschutz · AGB · Support. A 44×44 px `🌐` control at the top-right switches DE/EN through the same `@capacitor/preferences` locale store as the Profile tab, and also writes CRM locale keys plus `document.documentElement.lang`. Those legal links stay visible; only the older web login chrome is hidden. Login inputs, buttons, chips, and Deal / People action controls use 44×44 px touch targets. Narrow CRM lists render as cards with bottom padding above the 66 px native tab bar.
 
 `@capacitor/preferences` stores the last workspace subdomain and the chosen locale. The stored locale is the single source of truth for the app chrome and the native bottom-nav labels. Session tokens are still never written to Preferences. Android hardware back closes an open sheet or modal before leaving the current screen.
 
@@ -131,7 +131,7 @@ Also required:
 
 ## CI
 
-- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.2.2`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
+- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.3.0`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
 - `.github/workflows/mobile-ios.yml` — unsigned/simulator-style project build always; signed IPA when Apple secrets exist; TestFlight upload only on `push` to `main` or `workflow_dispatch`. The job uses `macos-26-intel` so the build can start while GitHub's arm64 macOS pool is failing to assign runners.
 
 See `STORE-SUBMISSION.md` for the Simten QA and submission checklist.
