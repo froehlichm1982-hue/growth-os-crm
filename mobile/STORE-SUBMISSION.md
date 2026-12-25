@@ -65,7 +65,7 @@ Run on at least one recent iPhone and one recent Android phone.
 - [ ] Safe areas: no controls under the notch or home indicator
 - [ ] `spvcrm://` opens the app
 - [ ] Email + password login still completes inside the WebView
-- [ ] Google / Apple SSO, when enabled, opens the system browser and returns through `/mobile/auth-return` or `spvcrm://auth-return`
+- [ ] Google SSO opens `https://app.crm.scalepoint-ventures.com/auth/google` in the system browser and returns through `https://<workspace>.crm.scalepoint-ventures.com/verify?loginToken=…`
 - [ ] No crash on rotate, low-memory resume, or failed workspace TLS
 
 ## 4. TestFlight

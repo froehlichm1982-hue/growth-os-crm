@@ -25,10 +25,11 @@ These files match the live CRM host and must stay hosted as JSON before store re
 
 ## Custom URL scheme
 
-The apps also register `spvcrm://` for internal hand-off and QA. Mobile SSO returns on:
+The apps also register `spvcrm://` for internal hand-off and QA. Native Google SSO returns on:
 
-- Universal Link / App Link: `https://crm.scalepoint-ventures.com/mobile/auth-return?code=…`
-- Custom scheme fallback: `spvcrm://auth-return?code=…`
+- Universal Link / App Link: `https://<workspace>.crm.scalepoint-ventures.com/verify?loginToken=…`
+- Apex fallback: `https://crm.scalepoint-ventures.com/verify?loginToken=…`
+- Custom scheme fallback: `spvcrm://verify?url=https://<workspace>.crm.scalepoint-ventures.com/verify?loginToken=…`
 
 Store listings should still use HTTPS Universal Links / App Links.
 

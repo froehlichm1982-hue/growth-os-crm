@@ -35,7 +35,7 @@ const bridgeJs = `${revenueCatBootstrap}\n${nativeCssBootstrap}\n${ssoJs}\n${rev
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const LAUNCHER_LABEL = 'SPV CRM';
-const APP_VERSION_NAME = '1.4.1';
+const APP_VERSION_NAME = '1.4.2';
 const IOS_DEPLOYMENT_TARGET = '15.0';
 const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
 # Conservative: Capacitor discovers plugins and WebView bridges by class name.
@@ -378,6 +378,30 @@ function patchAndroid() {
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="spvcrm" android:host="auth-return" />
+            </intent-filter>
+        </activity>`,
+    );
+  }
+  if (!manifest.includes('android:pathPrefix="/verify"')) {
+    manifest = manifest.replace(
+      '</activity>',
+      `            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="crm.scalepoint-ventures.com" android:pathPrefix="/verify" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="app.crm.scalepoint-ventures.com" android:pathPrefix="/verify" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:pathPrefix="/verify" />
             </intent-filter>
         </activity>`,
     );
