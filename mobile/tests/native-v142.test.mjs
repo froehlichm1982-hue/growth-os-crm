@@ -455,12 +455,12 @@ test('login heading translates between German and English with the globe toggle'
   assert.equal(google.textContent, 'Mit Google fortfahren');
 });
 
-test('v1.4.2 version bump keeps Android queries, cookie wipe, and bottom nav', () => {
+test('v1.5.0 version bump keeps Android queries, cookie wipe, and bottom nav', () => {
   runApplyNative();
-  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.4.2');
-  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.4\.2"/);
-  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.4\.2<\/string>/);
-  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.4\.2;/);
+  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.5.0');
+  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.5\.0"/);
+  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.5\.0<\/string>/);
+  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.5\.0;/);
   const manifest = readFileSync(join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   assert.match(manifest, /<queries>/);
   assert.match(manifest, /android:pathPrefix="\/verify"/);

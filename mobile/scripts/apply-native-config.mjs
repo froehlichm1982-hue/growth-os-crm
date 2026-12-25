@@ -35,7 +35,7 @@ const bridgeJs = `${revenueCatBootstrap}\n${nativeCssBootstrap}\n${ssoJs}\n${rev
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const LAUNCHER_LABEL = 'SPV CRM';
-const APP_VERSION_NAME = '1.4.2';
+const APP_VERSION_NAME = '1.5.0';
 const IOS_DEPLOYMENT_TARGET = '15.0';
 const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
 # Conservative: Capacitor discovers plugins and WebView bridges by class name.
@@ -315,6 +315,48 @@ function patchAndroidGradle() {
   writeIfChanged(proguardPath, PROGUARD_RULES);
 }
 
+function androidAppLinkFilter(host, pathPrefix) {
+  return `            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${host}" android:pathPrefix="${pathPrefix}" />
+            </intent-filter>`;
+}
+
+function ensureAndroidAppLinkFilters(manifest) {
+  const required = [
+    ['crm.scalepoint-ventures.com', '/verify'],
+    ['crm.scalepoint-ventures.com', '/auth/google/redirect'],
+    ['app.crm.scalepoint-ventures.com', '/verify'],
+    ['*.crm.scalepoint-ventures.com', '/verify'],
+    ['*.crm.scalepoint-ventures.com', '/auth/google/redirect'],
+  ];
+  let next = manifest;
+  for (const [host, pathPrefix] of required) {
+    const needle = `android:host="${host}" android:pathPrefix="${pathPrefix}"`;
+    if (next.includes(needle) && next.includes('android:autoVerify="true"')) {
+      const hostPathPresent = next.includes(needle);
+      if (hostPathPresent) continue;
+    }
+    if (next.includes(needle)) continue;
+    next = next.replace('</activity>', `${androidAppLinkFilter(host, pathPrefix)}\n        </activity>`);
+  }
+  if (!next.includes('android:pathPrefix="/verify"')) {
+    next = next.replace(
+      '</activity>',
+      `            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:pathPrefix="/verify" />
+            </intent-filter>
+        </activity>`,
+    );
+  }
+  return next;
+}
+
 function patchAndroid() {
   const manifestPath = join(root, 'android/app/src/main/AndroidManifest.xml');
   if (!existsSync(manifestPath)) {
@@ -382,30 +424,7 @@ function patchAndroid() {
         </activity>`,
     );
   }
-  if (!manifest.includes('android:pathPrefix="/verify"')) {
-    manifest = manifest.replace(
-      '</activity>',
-      `            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="crm.scalepoint-ventures.com" android:pathPrefix="/verify" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="app.crm.scalepoint-ventures.com" android:pathPrefix="/verify" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:pathPrefix="/verify" />
-            </intent-filter>
-        </activity>`,
-    );
-  }
+  manifest = ensureAndroidAppLinkFilters(manifest);
   writeIfChanged(manifestPath, manifest);
 
   const mainActivityPath = join(

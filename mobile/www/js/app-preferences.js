@@ -188,8 +188,21 @@
     }
   }
 
+  function crmStorageLocale(locale) {
+    var clean = locale === "de" ? "de" : "en";
+    try {
+      var href = currentHref();
+      var parsed = new URL(href, AUTH_ORIGIN);
+      if (workspaceFromUrl(href) && !isLoginPath(parsed.pathname) && clean === "de") {
+        return "de-DE";
+      }
+    } catch (e) {}
+    return clean;
+  }
+
   function syncCrmLocale(locale) {
     var clean = locale === "de" ? "de" : "en";
+    var stored = crmStorageLocale(clean);
     try {
       if (root.document && root.document.documentElement) {
         root.document.documentElement.lang = clean;
@@ -197,16 +210,16 @@
       }
     } catch (e) {}
     try {
-      writeStorageLocale(root.localStorage, clean);
+      writeStorageLocale(root.localStorage, stored);
     } catch (e2) {}
     try {
-      writeStorageLocale(root.sessionStorage, clean);
+      writeStorageLocale(root.sessionStorage, stored);
     } catch (e3) {}
     try {
       if (root.document) {
-        root.document.cookie = "locale=" + clean + "; path=/; SameSite=Lax";
-        root.document.cookie = "lang=" + clean + "; path=/; SameSite=Lax";
-        root.document.cookie = "NEXT_LOCALE=" + clean + "; path=/; SameSite=Lax";
+        root.document.cookie = "locale=" + stored + "; path=/; SameSite=Lax";
+        root.document.cookie = "lang=" + stored + "; path=/; SameSite=Lax";
+        root.document.cookie = "NEXT_LOCALE=" + stored + "; path=/; SameSite=Lax";
       }
     } catch (e4) {}
     return clean;

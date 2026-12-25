@@ -112,10 +112,15 @@
           support: "Support",
           deleteAccount: "Konto löschen",
           search: "Suche",
+          searchPlaceholder: "Deals, Kontakte, Aufgaben filtern",
+          searchAll: "CRM-Suche",
+          searchClose: "Schließen",
           call: "Anrufen",
           email: "E-Mail",
           note: "Notiz",
           untitledTask: "Unbenannte Aufgabe",
+          stage: "Phase",
+          changeStage: "Phase ändern",
           soloPlan: "Solo-Plan",
           soloBody: "Solo-Abo in der App. Team-Pläne bleiben im Web.",
           monthly: "Monatlich",
@@ -135,10 +140,15 @@
           support: "Support",
           deleteAccount: "Delete account",
           search: "Search",
+          searchPlaceholder: "Filter deals, contacts, tasks",
+          searchAll: "CRM search",
+          searchClose: "Close",
           call: "Call",
           email: "Email",
           note: "Note",
           untitledTask: "Untitled task",
+          stage: "Stage",
+          changeStage: "Change stage",
           soloPlan: "Solo Plan",
           soloBody: "Solo subscription in the app. Team plans stay on the web.",
           monthly: "Monthly",
@@ -168,7 +178,7 @@
       "html.growth-os-native.spv-native-bottom-nav body,html.growth-os-native.spv-native-bottom-nav #root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}" +
       "@media (max-width:820px){html.growth-os-native.spv-mobile-sidebar-dismissed [data-spv-mobile-sidebar='true']:not([id^='spv-']):not([id^='spv-'] *){display:none!important;visibility:hidden!important;pointer-events:none!important}}" +
       "html.growth-os-native #spv-native-bottom-nav:not([hidden]){display:flex!important;visibility:visible!important;pointer-events:auto!important}" +
-      "#spv-native-search{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:2147483644;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;width:44px;height:44px;padding:0;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#f5f5f0;color:#111e32;font:700 11px/1 Inter,system-ui,sans-serif}" +
+      "#spv-native-search{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:2147483644;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;height:44px;padding:0 10px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#f5f5f0;color:#111e32;font:700 13px/1 Inter,system-ui,sans-serif}" +
       "#spv-native-search[hidden]{display:none!important}" +
       "#spv-native-quick-actions{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:2147483644;display:flex;gap:8px;padding:8px;border-radius:16px;background:#f5f5f0;border:1px solid rgba(17,30,50,0.12)}" +
       "#spv-native-quick-actions[hidden]{display:none!important}" +
@@ -178,7 +188,27 @@
       "#spv-native-solo-card .spv-solo-prices{margin:0 0 10px;padding:0 0 0 18px;color:#111e32}" +
       "#spv-native-solo-card .spv-solo-badge{display:inline-flex;align-items:center;min-height:28px;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:#14B8A6;color:#fff;font:700 12px/1.2 Inter,system-ui,sans-serif}" +
       "#spv-native-solo-card [data-spv-account='restore-purchases']{display:inline-flex!important;visibility:visible!important;min-width:44px;min-height:44px}" +
-      "@media (max-width:640px){html.growth-os-native .rdg-row,html.growth-os-native [data-spv-mobile-card='true']{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.18);border-radius:14px;background:#fff;color:#111e32}}";
+      "#spv-native-solo-card .spv-solo-period{display:block;font:650 13px/1.2 Inter,system-ui,sans-serif;color:#3d4a5c}" +
+      "#spv-native-mobile-search-bar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;z-index:2147483645;display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:#f5f5f0;border:1px solid rgba(17,30,50,0.16);box-shadow:0 8px 24px rgba(17,30,50,0.12)}" +
+      "#spv-native-mobile-search-bar[hidden]{display:none!important}" +
+      "#spv-native-mobile-search-bar input[type='search']{flex:1 1 auto;min-height:44px;height:44px;padding:0 12px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#fff;color:#111e32;font:500 16px/1.2 Inter,system-ui,sans-serif}" +
+      "#spv-native-mobile-search-bar button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#fff;color:#111e32;font:650 13px/1.2 Inter,system-ui,sans-serif}" +
+      "#spv-native-mobile-cards{display:flex;flex-direction:column;gap:10px;margin:8px 12px 0;padding:0 0 calc(120px + env(safe-area-inset-bottom,0px))}" +
+      "#spv-native-mobile-cards[hidden]{display:none!important}" +
+      "#spv-native-mobile-cards .spv-mobile-card{display:flex;flex-direction:column;gap:8px;min-height:44px;padding:14px;border:1px solid rgba(17,30,50,0.18);border-radius:14px;background:#fff;color:#111e32;text-align:left;box-shadow:0 1px 2px rgba(17,30,50,0.08)}" +
+      "#spv-native-mobile-cards .spv-mobile-card[hidden]{display:none!important}" +
+      "#spv-native-mobile-cards .spv-mobile-card-title{margin:0;color:#111e32;font:700 16px/1.3 Inter,system-ui,sans-serif}" +
+      "#spv-native-mobile-cards .spv-mobile-card-subtitle{margin:0;color:#3d4a5c;font:500 14px/1.35 Inter,system-ui,sans-serif}" +
+      "#spv-native-mobile-cards .spv-mobile-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}" +
+      "#spv-native-mobile-cards .spv-mobile-stage-chip{min-width:44px;min-height:44px;padding:8px 12px;border:0;border-radius:999px;background:#0f766e;color:#fff!important;font:700 13px/1.2 Inter,system-ui,sans-serif}" +
+      "#spv-native-stage-sheet{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:flex-end;background:rgba(17,30,50,0.45)}" +
+      "#spv-native-stage-sheet[hidden]{display:none!important}" +
+      "#spv-native-stage-sheet .spv-stage-sheet-panel{width:100%;max-height:78vh;overflow:auto;padding:12px 12px calc(20px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0;background:#f5f5f0;color:#111e32}" +
+      "#spv-native-stage-sheet h2{margin:4px 4px 12px;font:700 18px/1.3 Inter,system-ui,sans-serif}" +
+      "#spv-native-stage-sheet button{display:flex;align-items:center;width:100%;min-height:44px;margin:0 0 8px;padding:10px 14px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#fff;color:#111e32;font:650 15px/1.2 Inter,system-ui,sans-serif;text-align:left}" +
+      "#spv-native-stage-sheet button[aria-pressed='true']{background:#0f766e;border-color:#0f766e;color:#fff}" +
+      "html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-source='true']{position:fixed!important;left:0!important;top:0!important;width:0!important;height:0!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}" +
+      "@media (max-width:640px){html.growth-os-native .rdg-row,html.growth-os-native div.table-row,html.growth-os-native [data-table-row],html.growth-os-native [data-testid^='row-id-'],html.growth-os-native .record-board-card,html.growth-os-native [data-spv-mobile-card='true']{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.18);border-radius:14px;background:#fff;color:#111e32}}";
     (root.document.head || root.document.documentElement).appendChild(style);
   }
 
@@ -233,7 +263,19 @@
         names[i].indexOf("data-spv-") === 0 &&
         names[i] !== "data-spv-mobile-sidebar" &&
         names[i] !== "data-spv-mobile-card" &&
-        names[i] !== "data-spv-mobile-list"
+        names[i] !== "data-spv-mobile-list" &&
+        names[i] !== "data-spv-mobile-source" &&
+        names[i] !== "data-spv-stage-chip" &&
+        names[i] !== "data-spv-search" &&
+        names[i] !== "data-spv-cards-markup" &&
+        names[i] !== "data-spv-search-markup" &&
+        names[i] !== "data-spv-stage-markup" &&
+        names[i] !== "data-spv-stage-option" &&
+        names[i] !== "data-spv-price" &&
+        names[i] !== "data-spv-solo-mode" &&
+        names[i] !== "data-spv-solo-active" &&
+        names[i] !== "data-spv-solo-badge" &&
+        names[i] !== "data-spv-solo-bound"
       ) {
         return true;
       }
@@ -560,6 +602,161 @@
     }
   }
 
+  function parseStoredJson(raw) {
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      try {
+        return JSON.parse(decodeURIComponent(raw));
+      } catch (e2) {
+        return null;
+      }
+    }
+  }
+
+  function readCookieValue(name) {
+    try {
+      var cookie = String((root.document && root.document.cookie) || "");
+      var parts = cookie.split(";");
+      for (var i = 0; i < parts.length; i++) {
+        var part = parts[i].trim();
+        if (part.indexOf(name + "=") === 0) return part.slice(name.length + 1);
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function tokenFromPair(parsed) {
+    if (!parsed) return "";
+    if (typeof parsed === "string") return parsed;
+    var access = parsed.accessToken || parsed.accessOrWorkspaceAgnosticToken || parsed.token;
+    if (!access) return "";
+    if (typeof access === "string") return access;
+    return String(access.token || "");
+  }
+
+  function readAccessToken() {
+    var sources = [];
+    try {
+      if (root.localStorage && root.localStorage.getItem) {
+        sources.push(root.localStorage.getItem("tokenPair"));
+        sources.push(root.localStorage.getItem("tokenPairState"));
+      }
+    } catch (e) {}
+    sources.push(readCookieValue("tokenPair"));
+    sources.push(readCookieValue("tokenPairState"));
+    for (var i = 0; i < sources.length; i++) {
+      var token = tokenFromPair(parseStoredJson(sources[i]) || sources[i]);
+      if (token) return token;
+    }
+    return "";
+  }
+
+  function cookieAuthActive() {
+    try {
+      var raw = root.localStorage && root.localStorage.getItem && root.localStorage.getItem("isCookieAuthActiveState");
+      if (raw === "true" || raw === true) return true;
+      var parsed = parseStoredJson(raw);
+      return parsed === true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function readWorkspaceMemberId() {
+    try {
+      var raw = root.localStorage && root.localStorage.getItem && root.localStorage.getItem("currentWorkspaceMemberState");
+      var parsed = parseStoredJson(raw);
+      if (!parsed) return "";
+      if (typeof parsed === "string") return parsed;
+      return String(parsed.id || parsed.workspaceMemberId || "");
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function crmLocaleValue(locale) {
+    return locale === "de" ? "de-DE" : "en";
+  }
+
+  function persistCrmLocaleValue(locale) {
+    var value = crmLocaleValue(locale);
+    try {
+      if (root.localStorage && root.localStorage.setItem) root.localStorage.setItem("locale", value);
+    } catch (e) {}
+    try {
+      var raw = root.localStorage && root.localStorage.getItem && root.localStorage.getItem("currentWorkspaceMemberState");
+      var parsed = parseStoredJson(raw);
+      if (parsed && typeof parsed === "object") {
+        parsed.locale = value;
+        root.localStorage.setItem("currentWorkspaceMemberState", JSON.stringify(parsed));
+      }
+    } catch (e2) {}
+    return value;
+  }
+
+  function reloadWorkspace() {
+    try {
+      if (root.location && typeof root.location.reload === "function") {
+        root.location.reload();
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function syncSignedInWorkspaceLocale(locale) {
+    var clean = locale === "de" ? "de" : "en";
+    var parsedUrl = currentUrl();
+    if (!isWorkspaceHost(parsedUrl.hostname) || isLoginPath(parsedUrl.pathname)) {
+      return Promise.resolve({ synced: false, skipped: true, reason: "not-workspace" });
+    }
+    var workspaceMemberId = readWorkspaceMemberId();
+    if (!workspaceMemberId) {
+      return Promise.resolve({ synced: false, skipped: true, reason: "missing-member" });
+    }
+    var accessToken = readAccessToken();
+    if (!accessToken && !cookieAuthActive()) {
+      return Promise.resolve({ synced: false, skipped: true, reason: "unauthenticated" });
+    }
+    if (!root.fetch) {
+      return Promise.resolve({ synced: false, skipped: true, reason: "no-fetch" });
+    }
+    var headers = { "Content-Type": "application/json" };
+    if (accessToken) headers.Authorization = "Bearer " + accessToken;
+    var body = {
+      query:
+        "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { updateWorkspaceMemberSettings(input: $input) }",
+      variables: {
+        input: {
+          workspaceMemberId: workspaceMemberId,
+          update: { locale: crmLocaleValue(clean) },
+        },
+      },
+    };
+    var url = (parsedUrl.origin || AUTH_ORIGIN) + "/metadata";
+    return Promise.resolve(
+      root.fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers: headers,
+        body: JSON.stringify(body),
+      }),
+    )
+      .then(function (response) {
+        if (response && response.ok === false) {
+          return { synced: false, skipped: false, reason: "http-error" };
+        }
+        persistCrmLocaleValue(clean);
+        reloadWorkspace();
+        return { synced: true, locale: crmLocaleValue(clean), workspaceMemberId: workspaceMemberId };
+      })
+      .catch(function () {
+        return { synced: false, skipped: false, reason: "network" };
+      });
+  }
+
   function postSignOut(url, refreshToken) {
     if (!root.fetch) return Promise.resolve(null);
     var body = {
@@ -801,9 +998,17 @@
       return clean;
     };
     if (root.SPVAppPreferences && root.SPVAppPreferences.setLocale) {
-      return root.SPVAppPreferences.setLocale(clean).then(apply);
+      return root.SPVAppPreferences.setLocale(clean).then(apply).then(function (applied) {
+        return syncSignedInWorkspaceLocale(clean).then(function () {
+          return applied;
+        });
+      });
     }
-    return Promise.resolve(apply());
+    return Promise.resolve(apply()).then(function (applied) {
+      return syncSignedInWorkspaceLocale(clean).then(function () {
+        return applied;
+      });
+    });
   }
 
   function ensureAccountPanel() {
@@ -879,22 +1084,69 @@
     return { visible: true, locale: lang, billing: soloPlanState() };
   }
 
+  function normalizeAccountTier(value) {
+    var tier = String(value || "")
+      .trim()
+      .toLowerCase();
+    if (tier === "team" || tier === "solo") return tier;
+    return "";
+  }
+
+  function readJsonStorage(key) {
+    try {
+      var raw = root.localStorage && root.localStorage.getItem && root.localStorage.getItem(key);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function workspaceMemberCount(workspace) {
+    if (!workspace || typeof workspace !== "object") return 0;
+    if (Array.isArray(workspace.workspaceMembers)) return workspace.workspaceMembers.length;
+    if (Array.isArray(workspace.members)) return workspace.members.length;
+    var counted = Number(
+      workspace.workspaceMembersCount || workspace.membersCount || workspace.memberCount || 0,
+    );
+    return counted > 0 ? counted : 0;
+  }
+
+  function billingPlanName(workspace) {
+    if (!workspace || typeof workspace !== "object") return "";
+    var billing =
+      workspace.currentBillingSubscription ||
+      workspace.billingSubscription ||
+      workspace.billing ||
+      {};
+    return String(
+      billing.plan ||
+        billing.planKey ||
+        billing.product ||
+        billing.nickname ||
+        workspace.plan ||
+        workspace.planKey ||
+        "",
+    ).toLowerCase();
+  }
+
   function detectAccountKind() {
-    if (root.__SPV_ACCOUNT_KIND === "team" || root.__SPV_ACCOUNT_KIND === "solo") {
-      return root.__SPV_ACCOUNT_KIND;
-    }
-    var blob = "";
+    var explicit = normalizeAccountTier(root.SPV_ACCOUNT_TIER || root.__SPV_ACCOUNT_KIND);
+    if (explicit) return explicit;
     try {
-      blob += String((root.document && root.document.body && (root.document.body.innerText || root.document.body.textContent)) || "");
+      var attr =
+        root.document &&
+        root.document.documentElement &&
+        root.document.documentElement.getAttribute &&
+        root.document.documentElement.getAttribute("data-spv-account-tier");
+      explicit = normalizeAccountTier(attr);
+      if (explicit) return explicit;
     } catch (e) {}
-    try {
-      blob += " " + String((root.localStorage && root.localStorage.getItem && root.localStorage.getItem("currentWorkspaceState")) || "");
-    } catch (e2) {}
-    var lower = blob.toLowerCase();
-    if (/\b(team|growth|scale|seats?|mitglieder|workspace members)\b/.test(lower) && !/\bsolo\b/.test(lower)) {
-      return "team";
-    }
-    if (/\bsolo\b/.test(lower)) return "solo";
+    var workspace = readJsonStorage("currentWorkspaceState") || readJsonStorage("currentUserWorkspaceState") || {};
+    var plan = billingPlanName(workspace);
+    if (/\b(team|growth|scale|enterprise|business)\b/.test(plan)) return "team";
+    if (/\bsolo\b/.test(plan)) return "solo";
+    if (workspaceMemberCount(workspace) > 1) return "team";
     return "solo";
   }
 
@@ -936,13 +1188,9 @@
       "<h3>" + labels.soloPlan + "</h3>" +
       (soloActive ? "<div class='spv-solo-badge' data-spv-solo-badge='true'>" + labels.soloActive + "</div>" : "") +
       "<p>" + labels.soloBody + "</p>" +
-      "<ul class='spv-solo-prices'>" +
-      "<li>" + monthlyPrice + "</li>" +
-      "<li>" + yearlyPrice + "</li>" +
-      "</ul>" +
       "<div class='spv-account-row'>" +
-      "<button type='button' data-spv-account='solo-monthly' data-package='$rc_monthly' data-sku='" + (skus.soloMonthly || "") + "'>" + monthlyPrice + "</button>" +
-      "<button type='button' data-spv-account='solo-yearly' data-package='$rc_annual' data-sku='" + (skus.soloYearly || "") + "'>" + yearlyPrice + "</button>" +
+      "<button type='button' data-spv-account='solo-monthly' data-package='$rc_monthly' data-sku='" + (skus.soloMonthly || "") + "' data-spv-price='" + monthlyPrice + "'><span class='spv-solo-period'>" + labels.monthly + "</span> " + monthlyPrice + "</button>" +
+      "<button type='button' data-spv-account='solo-yearly' data-package='$rc_annual' data-sku='" + (skus.soloYearly || "") + "' data-spv-price='" + yearlyPrice + "'><span class='spv-solo-period'>" + labels.yearly + "</span> " + yearlyPrice + "</button>" +
       "</div>" +
       "<div class='spv-account-row'>" +
       "<button type='button' data-spv-account='restore-purchases' style='min-width:44px;min-height:44px'>" + labels.restore + "</button>" +
@@ -1050,40 +1298,372 @@
     return { updated: updated, label: label };
   }
 
-  function applyMobileRecordCards() {
-    if (!root.document || !isNarrowMobile() || !isSignedInWorkspace()) return { marked: 0 };
-    var marked = 0;
+  function escapeHtml(value) {
+    return String(value || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function nodeText(node) {
+    return String((node && (node.innerText || node.textContent)) || "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function nodeClassName(node) {
+    if (!node) return "";
+    if (typeof node.className === "string") return node.className;
+    if (node.getAttribute) return String(node.getAttribute("class") || "");
+    return "";
+  }
+
+  function hasClassToken(node, token) {
+    return (" " + nodeClassName(node) + " ").indexOf(" " + token + " ") !== -1;
+  }
+
+  function recordIdFromNode(node) {
+    if (!node || !node.getAttribute) return "";
+    var selectable = String(node.getAttribute("data-selectable-id") || "").trim();
+    if (selectable) return selectable;
+    var testId = String(node.getAttribute("data-testid") || "");
+    if (/^row-id-/i.test(testId)) return testId.replace(/^row-id-/i, "");
+    var tableRecordId = String(node.getAttribute("data-record-table-record-id") || "").trim();
+    return tableRecordId;
+  }
+
+  function constructedRecordHref(recordId) {
+    if (!recordId) return "";
+    var kind = currentListKind();
+    if (kind === "deals") return "/object/opportunity/" + recordId;
+    if (kind === "contacts") return "/object/person/" + recordId;
+    if (kind === "tasks") return "/object/task/" + recordId;
+    return "";
+  }
+
+  function recordHrefFromNode(node) {
+    if (!node) return "";
+    var href = "";
+    if (node.tagName === "A" || (node.getAttribute && node.getAttribute("href"))) {
+      href = node.href || (node.getAttribute && node.getAttribute("href")) || "";
+      if (/\/object\/(opportunity|person|task|company)\//i.test(href)) return href;
+    }
+    var links = [];
+    try {
+      if (node.querySelectorAll) links = Array.prototype.slice.call(node.querySelectorAll("a[href]"));
+    } catch (e) {}
+    if (!links.length && node.children) {
+      var walk = function (current) {
+        var kids = current.children || [];
+        for (var i = 0; i < kids.length; i++) {
+          if (kids[i].tagName === "A") links.push(kids[i]);
+          walk(kids[i]);
+        }
+      };
+      walk(node);
+    }
+    for (var l = 0; l < links.length; l++) {
+      href = links[l].href || (links[l].getAttribute && links[l].getAttribute("href")) || "";
+      if (/\/object\/(opportunity|person|task|company)\//i.test(href)) return href;
+    }
+    var recordId = recordIdFromNode(node);
+    if (!recordId) {
+      try {
+        var nested =
+          node.querySelector &&
+          (node.querySelector("[data-selectable-id]") || node.querySelector("[data-testid^='row-id-']"));
+        recordId = recordIdFromNode(nested);
+      } catch (e2) {}
+    }
+    return constructedRecordHref(recordId);
+  }
+
+  function looksLikeHeaderRow(node) {
+    if (!node) return true;
+    if (node.tagName === "THEAD" || node.tagName === "TH") return true;
+    if (node.getAttribute && node.getAttribute("data-table-header") != null) return true;
+    if (hasClassToken(node, "header-cell")) return true;
+    var testId = (node.getAttribute && node.getAttribute("data-testid")) || "";
+    if (/header|column-header/i.test(testId)) return true;
+    var cells = [];
+    try {
+      if (node.querySelectorAll) {
+        cells = Array.prototype.slice.call(node.querySelectorAll("div.table-cell, td, [role='cell'], [role='gridcell'], .rdg-cell"));
+      }
+    } catch (e) {}
+    if (!cells.length && node.children) cells = Array.prototype.slice.call(node.children);
+    if (!cells.length) return false;
+    var headerish = 0;
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i].tagName === "TH" || hasClassToken(cells[i], "header-cell")) headerish += 1;
+    }
+    return headerish > 0 && headerish === cells.length;
+  }
+
+  function isSourceRecordNode(node) {
+    if (!node || node === root.document.body || node === root.document.documentElement) return false;
+    if (isNativeChromeNode(node)) return false;
+    if (looksLikeHeaderRow(node)) return false;
+    var testId = (node.getAttribute && node.getAttribute("data-testid")) || "";
+    if (node.tagName === "TR") return true;
+    if (hasClassToken(node, "table-row") || hasClassToken(node, "rdg-row") || hasClassToken(node, "record-board-card")) return true;
+    if (node.getAttribute && node.getAttribute("data-table-row") != null) return true;
+    if (node.getAttribute && node.getAttribute("data-click-outside-id") === "record-board-card") return true;
+    if (/^row-id-/i.test(testId) || /record-card/i.test(testId)) return true;
+    if (node.id && String(node.id).indexOf("record-board-card-") === 0) return true;
+    if (node.getAttribute && node.getAttribute("role") === "row") return true;
+    if (recordHrefFromNode(node) && (hasClassToken(node, "table-cell") || node.tagName === "DIV" || node.tagName === "ARTICLE")) {
+      return true;
+    }
+    return false;
+  }
+
+  function cellTexts(node) {
+    var texts = [];
+    var cells = [];
+    try {
+      if (node.querySelectorAll) {
+        cells = Array.prototype.slice.call(
+          node.querySelectorAll(
+            "div.table-cell, td, [role='cell'], [role='gridcell'], .rdg-cell, [data-record-table-col], .record-table-cell-display",
+          ),
+        );
+      }
+    } catch (e) {}
+    if (!cells.length && node.children) cells = Array.prototype.slice.call(node.children);
+    for (var i = 0; i < cells.length; i++) {
+      if (isNativeChromeNode(cells[i])) continue;
+      var text = nodeText(cells[i]);
+      if (text) texts.push(text);
+    }
+    if (!texts.length) {
+      var whole = nodeText(node);
+      if (whole) texts.push(whole);
+    }
+    return texts;
+  }
+
+  function looksLikeAmount(text) {
+    return /(?:€|\$|EUR|USD)\s?\d|\d[\d.,\s]*\s?(?:€|\$|EUR)/i.test(text);
+  }
+
+  function looksLikeStage(text) {
+    return /^(new|screening|meeting|proposal|customer|won|lost|neu|angebot|kunde|verloren|gewonnen|todo|in progress|done|offen|erledigt)$/i.test(
+      String(text || "").trim(),
+    );
+  }
+
+  function currentListKind() {
+    var path = String(currentUrl().pathname || "").toLowerCase();
+    if (path.indexOf("/objects/opportunities") === 0 || path.indexOf("/object/opportunity/") === 0) return "deals";
+    if (path.indexOf("/objects/people") === 0 || path.indexOf("/object/person/") === 0) return "contacts";
+    if (path.indexOf("/objects/tasks") === 0 || path.indexOf("/object/task/") === 0) return "tasks";
+    return "";
+  }
+
+  function collectMobileRecords() {
+    var records = [];
+    var seen = {};
+    if (!root.document) return records;
     var selectors = [
+      "[data-testid^='row-id-']",
+      "[data-table-row]",
+      "div.table-row",
+      ".table-row",
       "tr",
-      "[role='row']",
       ".rdg-row",
+      "[role='row']",
+      "[data-testid*='record-card']",
+      ".record-board-card",
+      "[data-click-outside-id='record-board-card']",
+      "[id^='record-board-card-']",
       "[class*='RecordBoardCard']",
       "[class*='BoardCard']",
-      "[class*='record-card']",
-      "[data-testid*='record-card']",
-      "[data-testid*='row-id']",
     ];
+    var nodes = [];
     for (var s = 0; s < selectors.length; s++) {
-      var nodes = queryAll(selectors[s]);
-      for (var i = 0; i < nodes.length; i++) {
-        var node = nodes[i];
-        if (!node || node === root.document.body || node === root.document.documentElement) continue;
-        if (isNativeChromeNode(node)) continue;
-        if (node.getAttribute && node.getAttribute("data-spv-mobile-card") === "true") {
-          marked += 1;
-          continue;
+      var found = queryAll(selectors[s]);
+      for (var f = 0; f < found.length; f++) nodes.push(found[f]);
+    }
+    var links = queryAll("a[href*='/object/opportunity/'], a[href*='/object/person/'], a[href*='/object/task/']");
+    for (var k = 0; k < links.length; k++) {
+      var host = links[k];
+      var parent = host.parentElement || host.parentNode;
+      var hops = 0;
+      while (parent && hops < 6) {
+        if (isSourceRecordNode(parent) || recordHrefFromNode(parent)) {
+          nodes.push(parent);
+          break;
         }
-        if (node.setAttribute) node.setAttribute("data-spv-mobile-card", "true");
-        marked += 1;
+        parent = parent.parentElement || parent.parentNode;
+        hops += 1;
+      }
+      nodes.push(host);
+    }
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (!isSourceRecordNode(node) && !(node.tagName === "A" && recordHrefFromNode(node))) continue;
+      var href = recordHrefFromNode(node);
+      var texts = cellTexts(node);
+      var title = texts[0] || nodeText(node);
+      if (!title) continue;
+      var key = href || title + "::" + texts.join("|");
+      if (seen[key]) continue;
+      seen[key] = true;
+      var amount = "";
+      var stage = "";
+      var subtitle = "";
+      for (var t = 1; t < texts.length; t++) {
+        if (!amount && looksLikeAmount(texts[t])) amount = texts[t];
+        else if (!stage && looksLikeStage(texts[t])) stage = texts[t];
+        else if (!subtitle && texts[t] !== title) subtitle = texts[t];
+      }
+      records.push({
+        title: title,
+        subtitle: subtitle,
+        amount: amount,
+        stage: stage,
+        href: href,
+        source: node,
+        kind: currentListKind(),
+      });
+    }
+    return records;
+  }
+
+  function isDocumentRootNode(node) {
+    return !node || node === root.document || node === root.document.body || node === root.document.documentElement;
+  }
+
+  function markMobileSources(records) {
+    var marked = 0;
+    for (var i = 0; i < records.length; i++) {
+      var node = records[i].source;
+      if (!node || !node.setAttribute) continue;
+      node.setAttribute("data-spv-mobile-card", "true");
+      node.setAttribute("data-spv-mobile-source", "true");
+      marked += 1;
+      var parent = node.parentElement || node.parentNode;
+      if (parent && parent.setAttribute && !isNativeChromeNode(parent) && !isDocumentRootNode(parent)) {
+        parent.setAttribute("data-spv-mobile-list", "true");
+        parent.setAttribute("data-spv-mobile-source", "true");
       }
     }
-    var lists = queryAll("table, .rdg, [role='table'], [role='grid'], [class*='RecordBoard'], [class*='RecordTable']");
-    for (var l = 0; l < lists.length; l++) {
-      if (lists[l] && lists[l].setAttribute && !isNativeChromeNode(lists[l])) {
-        lists[l].setAttribute("data-spv-mobile-list", "true");
+    return marked;
+  }
+
+  function ensureMobileCardsHost() {
+    if (!root.document) return null;
+    var host = root.document.getElementById("spv-native-mobile-cards");
+    if (host) return host;
+    host = root.document.createElement("section");
+    host.id = "spv-native-mobile-cards";
+    host.setAttribute("aria-live", "polite");
+    var mount = root.document.body || root.document.documentElement;
+    mount.appendChild(host);
+    host.addEventListener("click", function (event) {
+      var stageChip =
+        event.target && event.target.closest ? event.target.closest("[data-spv-stage-chip]") : null;
+      if (stageChip) {
+        event.preventDefault();
+        event.stopPropagation();
+        openStagePicker({
+          href: stageChip.getAttribute("data-href") || "",
+          stage: stageChip.getAttribute("data-stage") || nodeText(stageChip),
+          sourceIndex: Number(stageChip.getAttribute("data-source-index") || "-1"),
+        });
+        return;
+      }
+      var card = event.target && event.target.closest ? event.target.closest("[data-spv-mobile-card]") : null;
+      if (!card) return;
+      var href = card.getAttribute("data-href") || "";
+      if (href && root.location) {
+        event.preventDefault();
+        root.location.href = href;
+      }
+    });
+    return host;
+  }
+
+  function renderMobileRecordCards(records) {
+    var host = ensureMobileCardsHost();
+    if (!host) return { rendered: 0 };
+    var show =
+      isSignedInWorkspace() &&
+      isNarrowMobile() &&
+      /\/objects\/(opportunities|people|tasks)/.test(String(currentUrl().pathname || "").toLowerCase()) &&
+      records.length > 0;
+    host.hidden = !show;
+    if (!show) {
+      if (root.document.documentElement && root.document.documentElement.classList) {
+        root.document.documentElement.classList.remove("spv-mobile-cards-active");
+      }
+      return { rendered: 0 };
+    }
+    var markup = "";
+    for (var i = 0; i < records.length; i++) {
+      var record = records[i];
+      markup +=
+        "<button type='button' class='spv-mobile-card' data-spv-mobile-card='true' data-href='" +
+        escapeHtml(record.href) +
+        "' data-search='" +
+        escapeHtml([record.title, record.subtitle, record.amount, record.stage].join(" ")) +
+        "'>" +
+        "<p class='spv-mobile-card-title'>" +
+        escapeHtml(record.title) +
+        "</p>" +
+        (record.subtitle
+          ? "<p class='spv-mobile-card-subtitle'>" + escapeHtml(record.subtitle) + "</p>"
+          : "") +
+        "<div class='spv-mobile-card-meta'>" +
+        (record.amount ? "<span class='spv-mobile-card-amount'>" + escapeHtml(record.amount) + "</span>" : "") +
+        (record.kind === "deals" && record.stage
+          ? "<span class='spv-mobile-stage-chip' data-spv-stage-chip='true' data-stage='" +
+            escapeHtml(record.stage) +
+            "' data-href='" +
+            escapeHtml(record.href) +
+            "' data-source-index='" +
+            i +
+            "' role='button' tabindex='0'>" +
+            escapeHtml(record.stage) +
+            "</span>"
+          : "") +
+        "</div></button>";
+    }
+    if (host.getAttribute("data-spv-cards-markup") !== markup) {
+      host.setAttribute("data-spv-cards-markup", markup);
+      host.innerHTML = markup;
+    }
+    if (root.document.documentElement && root.document.documentElement.classList) {
+      root.document.documentElement.classList.add("spv-mobile-cards-active");
+    }
+    filterMobileCards(currentMobileSearchQuery());
+    return { rendered: records.length };
+  }
+
+  function applyMobileRecordCards() {
+    if (!root.document || !isNarrowMobile() || !isSignedInWorkspace()) {
+      renderMobileRecordCards([]);
+      return { marked: 0, records: 0 };
+    }
+    var records = collectMobileRecords();
+    var marked = markMobileSources(records);
+    if (!marked) {
+      var selectors = ["tr", "[role='row']", ".rdg-row", "div.table-row", "[data-testid*='row-id']"];
+      for (var s = 0; s < selectors.length; s++) {
+        var nodes = queryAll(selectors[s]);
+        for (var i = 0; i < nodes.length; i++) {
+          var node = nodes[i];
+          if (!isSourceRecordNode(node) && node.tagName !== "TR" && !hasClassToken(node, "rdg-row")) continue;
+          if (node.setAttribute) node.setAttribute("data-spv-mobile-card", "true");
+          marked += 1;
+        }
       }
     }
-    return { marked: marked };
+    renderMobileRecordCards(records);
+    return { marked: marked, records: records.length };
   }
 
   function dispatchSearchHotkey() {
@@ -1109,10 +1689,132 @@
     return { opened: dispatchSearchHotkey(), method: "hotkey" };
   }
 
+  var mobileSearchQuery = "";
+  var mobileSearchOpen = false;
+  var stagePickerState = { href: "", stage: "", sourceIndex: -1 };
+
+  function currentMobileSearchQuery() {
+    return mobileSearchQuery;
+  }
+
+  function filterMobileCards(query) {
+    mobileSearchQuery = String(query || "");
+    var needle = mobileSearchQuery.trim().toLowerCase();
+    var visible = 0;
+    var cards = queryAll("#spv-native-mobile-cards [data-spv-mobile-card='true'], #spv-native-mobile-cards .spv-mobile-card");
+    if (!cards.length) {
+      cards = queryAll("[data-spv-mobile-card='true']");
+    }
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (isNativeChromeNode(card) && nodeId(card).indexOf("spv-native-mobile-cards") !== 0 && !(card.getAttribute && card.closest && card.closest("#spv-native-mobile-cards"))) {
+        if (!(card.closest && card.closest("#spv-native-mobile-cards"))) continue;
+      }
+      var hay = String(
+        (card.getAttribute && (card.getAttribute("data-search") || "")) + " " + nodeText(card),
+      ).toLowerCase();
+      var match = !needle || hay.indexOf(needle) !== -1;
+      card.hidden = !match;
+      if (card.style) card.style.display = match ? "" : "none";
+      if (match) visible += 1;
+    }
+    return { query: mobileSearchQuery, visible: visible };
+  }
+
+  function ensureMobileSearchBar() {
+    if (!root.document) return null;
+    var bar = root.document.getElementById("spv-native-mobile-search-bar");
+    var show = isSignedInWorkspace() && isNarrowMobile() && mobileSearchOpen;
+    if (!bar) {
+      bar = root.document.createElement("div");
+      bar.id = "spv-native-mobile-search-bar";
+      bar.setAttribute("role", "search");
+      root.document.documentElement.appendChild(bar);
+      bar.addEventListener("click", function (event) {
+        var target = event.target && event.target.closest ? event.target.closest("[data-spv-search]") : event.target;
+        if (!target || !target.getAttribute) return;
+        var action = target.getAttribute("data-spv-search");
+        if (action === "close") {
+          event.preventDefault();
+          closeMobileSearch();
+        }
+        if (action === "all") {
+          event.preventDefault();
+          openQuickSearch();
+        }
+      });
+      bar.addEventListener("input", function (event) {
+        var input = event.target;
+        if (!input || String(input.type || "").toLowerCase() !== "search") return;
+        filterMobileCards(input.value || "");
+      });
+    }
+    var labels = copy();
+    var markup =
+      "<input type='search' id='spv-native-mobile-search-input' enterkeyhint='search' placeholder='" +
+      escapeHtml(labels.searchPlaceholder) +
+      "' aria-label='" +
+      escapeHtml(labels.search) +
+      "' />" +
+      "<button type='button' data-spv-search='all'>" +
+      escapeHtml(labels.searchAll) +
+      "</button>" +
+      "<button type='button' data-spv-search='close' aria-label='" +
+      escapeHtml(labels.searchClose) +
+      "'>" +
+      escapeHtml(labels.searchClose) +
+      "</button>";
+    if (bar.getAttribute("data-spv-search-markup") !== markup) {
+      bar.setAttribute("data-spv-search-markup", markup);
+      bar.innerHTML = markup;
+    }
+    bar.hidden = !show;
+    var input = bar.querySelector ? bar.querySelector("input[type='search']") : root.document.getElementById("spv-native-mobile-search-input");
+    if (input) {
+      if (input.getAttribute("placeholder") !== labels.searchPlaceholder) {
+        input.setAttribute("placeholder", labels.searchPlaceholder);
+      }
+      if (input.style && typeof input.style.setProperty === "function") {
+        input.style.setProperty("min-height", "44px", "important");
+        input.style.setProperty("height", "44px", "important");
+      } else if (input.style) {
+        input.style.minHeight = "44px";
+        input.style.height = "44px";
+      }
+      if (show && mobileSearchQuery && input.value !== mobileSearchQuery) input.value = mobileSearchQuery;
+    }
+    return bar;
+  }
+
+  function openMobileSearch() {
+    mobileSearchOpen = true;
+    var trigger = root.document && root.document.getElementById("spv-native-search");
+    if (trigger) trigger.hidden = true;
+    var bar = ensureMobileSearchBar();
+    var input =
+      (bar && bar.querySelector && bar.querySelector("input[type='search']")) ||
+      (root.document && root.document.getElementById("spv-native-mobile-search-input"));
+    if (input && typeof input.focus === "function") {
+      try {
+        input.focus();
+      } catch (e) {}
+    }
+    return { opened: true, method: "mobile-search" };
+  }
+
+  function closeMobileSearch() {
+    mobileSearchOpen = false;
+    mobileSearchQuery = "";
+    filterMobileCards("");
+    ensureMobileSearchBar();
+    ensureSearchTrigger();
+    return { opened: false };
+  }
+
   function ensureSearchTrigger() {
     if (!root.document) return null;
     var button = root.document.getElementById("spv-native-search");
-    var show = isSignedInWorkspace() && isNarrowMobile();
+    var show = isSignedInWorkspace() && isNarrowMobile() && !mobileSearchOpen;
     if (!button) {
       button = root.document.createElement("button");
       button.id = "spv-native-search";
@@ -1121,7 +1823,7 @@
       button.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
-        openQuickSearch();
+        openMobileSearch();
       });
     }
     var labels = copy();
@@ -1132,12 +1834,10 @@
     if (button.style && typeof button.style.setProperty === "function") {
       button.style.setProperty("min-width", "44px", "important");
       button.style.setProperty("min-height", "44px", "important");
-      button.style.setProperty("width", "44px", "important");
       button.style.setProperty("height", "44px", "important");
     } else if (button.style) {
       button.style.minWidth = "44px";
       button.style.minHeight = "44px";
-      button.style.width = "44px";
       button.style.height = "44px";
     }
     return button;
@@ -1224,6 +1924,219 @@
     return { visible: show, phone: phone, email: email };
   }
 
+  function defaultDealStages() {
+    return locale() === "de"
+      ? ["Neu", "Screening", "Meeting", "Angebot", "Kunde", "Verloren"]
+      : ["New", "Screening", "Meeting", "Proposal", "Customer", "Lost"];
+  }
+
+  function collectStageOptions() {
+    var options = [];
+    var seen = {};
+    var nodes = queryAll(
+      "[role='option'], [role='menuitem'], [data-testid*='select-option'], [data-testid*='option']",
+    );
+    for (var i = 0; i < nodes.length; i++) {
+      if (isNativeChromeNode(nodes[i])) continue;
+      var text = nodeText(nodes[i]);
+      if (!text || seen[text.toLowerCase()]) continue;
+      seen[text.toLowerCase()] = true;
+      options.push(text);
+    }
+    if (options.length) return options;
+    var defaults = defaultDealStages();
+    var cards = collectMobileRecords();
+    for (var c = 0; c < cards.length; c++) {
+      var stage = cards[c].stage;
+      if (stage && !seen[stage.toLowerCase()]) {
+        seen[stage.toLowerCase()] = true;
+        defaults.unshift(stage);
+      }
+    }
+    return defaults;
+  }
+
+  function findStageControl(context) {
+    var scopeNodes = [];
+    if (context && context.sourceIndex >= 0) {
+      var records = collectMobileRecords();
+      if (records[context.sourceIndex] && records[context.sourceIndex].source) {
+        scopeNodes.push(records[context.sourceIndex].source);
+      }
+    }
+    if (context && context.href) {
+      var links = queryAll("a[href]");
+      for (var i = 0; i < links.length; i++) {
+        var href = links[i].href || (links[i].getAttribute && links[i].getAttribute("href")) || "";
+        if (href && context.href.indexOf(href) !== -1) {
+          scopeNodes.push(links[i].parentElement || links[i]);
+        }
+      }
+    }
+    var searchRoots = scopeNodes.length ? scopeNodes : [root.document];
+    for (var r = 0; r < searchRoots.length; r++) {
+      var rootNode = searchRoots[r];
+      var candidates = [];
+      try {
+        if (rootNode.querySelectorAll) {
+          candidates = Array.prototype.slice.call(
+            rootNode.querySelectorAll("button, [role='button'], [class*='Chip'], [class*='chip'], [data-testid*='select']"),
+          );
+        }
+      } catch (e) {}
+      if (!candidates.length) candidates = queryAll("button, [role='button'], [class*='Chip'], [class*='chip']");
+      for (var c = 0; c < candidates.length; c++) {
+        if (isNativeChromeNode(candidates[c])) continue;
+        var label = (
+          ((candidates[c].getAttribute &&
+            (candidates[c].getAttribute("aria-label") || candidates[c].getAttribute("title"))) ||
+            "") +
+          " " +
+          nodeText(candidates[c])
+        ).toLowerCase();
+        if (looksLikeStage(nodeText(candidates[c])) || /\b(stage|phase|status)\b/.test(label)) {
+          return candidates[c];
+        }
+      }
+    }
+    return null;
+  }
+
+  function clickStageOption(stage) {
+    var wanted = String(stage || "")
+      .trim()
+      .toLowerCase();
+    var options = queryAll("[role='option'], [role='menuitem'], [data-testid*='option'], button, li");
+    for (var i = 0; i < options.length; i++) {
+      if (isNativeChromeNode(options[i])) continue;
+      if (nodeText(options[i]).toLowerCase() === wanted) {
+        return clickNode(options[i]);
+      }
+    }
+    return false;
+  }
+
+  function applyDealStage(stage) {
+    var control = findStageControl(stagePickerState);
+    var opened = control ? clickNode(control) : false;
+    var applied = clickStageOption(stage);
+    if (!applied && opened) {
+      try {
+        root.setTimeout(function () {
+          clickStageOption(stage);
+        }, 80);
+      } catch (e) {}
+    }
+    stagePickerState.stage = stage;
+    closeStagePicker();
+    applyMobileRecordCards();
+    return { applied: applied || opened, stage: stage, openedMenu: opened };
+  }
+
+  function ensureStageSheet() {
+    if (!root.document) return null;
+    var sheet = root.document.getElementById("spv-native-stage-sheet");
+    if (!sheet) {
+      sheet = root.document.createElement("div");
+      sheet.id = "spv-native-stage-sheet";
+      sheet.setAttribute("role", "dialog");
+      sheet.setAttribute("aria-modal", "true");
+      sheet.hidden = true;
+      root.document.documentElement.appendChild(sheet);
+      sheet.addEventListener("click", function (event) {
+        var option =
+          event.target && event.target.closest ? event.target.closest("[data-spv-stage-option]") : null;
+        if (option) {
+          event.preventDefault();
+          applyDealStage(option.getAttribute("data-spv-stage-option") || nodeText(option));
+          return;
+        }
+        if (event.target === sheet || (event.target && event.target.getAttribute && event.target.getAttribute("data-spv-stage-close"))) {
+          closeStagePicker();
+        }
+      });
+    }
+    return sheet;
+  }
+
+  function openStagePicker(context) {
+    stagePickerState = {
+      href: (context && context.href) || "",
+      stage: (context && context.stage) || "",
+      sourceIndex: context && typeof context.sourceIndex === "number" ? context.sourceIndex : -1,
+    };
+    var sheet = ensureStageSheet();
+    if (!sheet) return { opened: false };
+    var labels = copy();
+    var options = collectStageOptions();
+    var markup =
+      "<div class='spv-stage-sheet-panel'>" +
+      "<h2>" +
+      escapeHtml(labels.changeStage) +
+      "</h2>";
+    for (var i = 0; i < options.length; i++) {
+      var selected = options[i].toLowerCase() === String(stagePickerState.stage || "").toLowerCase();
+      markup +=
+        "<button type='button' data-spv-stage-option='" +
+        escapeHtml(options[i]) +
+        "' aria-pressed='" +
+        (selected ? "true" : "false") +
+        "'>" +
+        escapeHtml(options[i]) +
+        "</button>";
+    }
+    markup +=
+      "<button type='button' data-spv-stage-close='true'>" + escapeHtml(labels.searchClose) + "</button></div>";
+    sheet.setAttribute("data-spv-stage-markup", markup);
+    sheet.innerHTML = markup;
+    sheet.hidden = false;
+    sheet.setAttribute("aria-label", labels.changeStage);
+    return { opened: true, stage: stagePickerState.stage, options: options };
+  }
+
+  function closeStagePicker() {
+    var sheet = root.document && root.document.getElementById("spv-native-stage-sheet");
+    if (sheet) sheet.hidden = true;
+    return { opened: false };
+  }
+
+  function bindDealStageChips() {
+    if (!root.document || root.document.__spvStageBound) return;
+    root.document.__spvStageBound = true;
+    if (!root.document.addEventListener) return;
+    root.document.addEventListener(
+      "click",
+      function (event) {
+        if (!isSignedInWorkspace() || !isNarrowMobile()) return;
+        var path = String(currentUrl().pathname || "").toLowerCase();
+        if (path.indexOf("/object/opportunity/") !== 0 && path.indexOf("/objects/opportunities") !== 0) return;
+        var target = event.target;
+        if (!target) return;
+        if (isNativeChromeNode(target) && !(target.closest && target.closest("#spv-native-mobile-cards"))) return;
+        var chip = target.closest
+          ? target.closest("[data-spv-stage-chip], [class*='Chip'], [class*='chip'], button, [role='button']")
+          : target;
+        if (!chip || isNativeChromeNode(chip)) return;
+        var text = nodeText(chip);
+        var label = (
+          ((chip.getAttribute && (chip.getAttribute("aria-label") || chip.getAttribute("title"))) || "") +
+          " " +
+          text
+        ).toLowerCase();
+        if (!looksLikeStage(text) && !/\b(stage|phase)\b/.test(label) && !(chip.getAttribute && chip.getAttribute("data-spv-stage-chip"))) {
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        openStagePicker({
+          href: (chip.getAttribute && chip.getAttribute("data-href")) || currentUrl().href,
+          stage: (chip.getAttribute && chip.getAttribute("data-stage")) || text,
+        });
+      },
+      true,
+    );
+  }
+
   function applyMobileWorkspaceChrome() {
     if (!root.document) return { applied: false };
     if (root.SPVAppPreferences && root.SPVAppPreferences.detectLocale) {
@@ -1232,10 +2145,12 @@
         root.document.documentElement.lang = lang;
       }
     }
-    applyMobileRecordCards();
     applyUntitledTaskFallback();
+    applyMobileRecordCards();
     ensureSearchTrigger();
+    ensureMobileSearchBar();
     ensureQuickActions();
+    bindDealStageChips();
     return { applied: true, locale: locale() };
   }
 
@@ -1253,6 +2168,15 @@
   }
 
   function closeOpenOverlay() {
+    var stageSheet = root.document && root.document.getElementById("spv-native-stage-sheet");
+    if (stageSheet && !stageSheet.hidden) {
+      closeStagePicker();
+      return true;
+    }
+    if (mobileSearchOpen) {
+      closeMobileSearch();
+      return true;
+    }
     var overlay = overlayOpen();
     if (!overlay) return false;
     var closer = null;
@@ -1348,6 +2272,10 @@
     started = false;
     landed = false;
     historyHooked = false;
+    mobileSearchOpen = false;
+    mobileSearchQuery = "";
+    stagePickerState = { href: "", stage: "", sourceIndex: -1 };
+    if (root.document) root.document.__spvStageBound = false;
   }
 
   var api = {
@@ -1366,14 +2294,26 @@
     clearNativeSession: clearNativeSession,
     signOut: signOut,
     setLocale: setLocale,
+    syncSignedInWorkspaceLocale: syncSignedInWorkspaceLocale,
+    readAccessToken: readAccessToken,
+    readWorkspaceMemberId: readWorkspaceMemberId,
     renderAccountPanel: renderAccountPanel,
     soloPlanState: soloPlanState,
     detectAccountKind: detectAccountKind,
     untitledTaskLabel: untitledTaskLabel,
     applyUntitledTaskFallback: applyUntitledTaskFallback,
     applyMobileRecordCards: applyMobileRecordCards,
+    collectMobileRecords: collectMobileRecords,
+    renderMobileRecordCards: renderMobileRecordCards,
     openQuickSearch: openQuickSearch,
+    openMobileSearch: openMobileSearch,
+    closeMobileSearch: closeMobileSearch,
+    filterMobileCards: filterMobileCards,
     ensureSearchTrigger: ensureSearchTrigger,
+    ensureMobileSearchBar: ensureMobileSearchBar,
+    openStagePicker: openStagePicker,
+    closeStagePicker: closeStagePicker,
+    applyDealStage: applyDealStage,
     ensureQuickActions: ensureQuickActions,
     applyMobileWorkspaceChrome: applyMobileWorkspaceChrome,
     closeOpenOverlay: closeOpenOverlay,
