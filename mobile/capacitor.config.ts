@@ -80,6 +80,10 @@ const config: CapacitorConfig = {
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],
     },
+    Purchases: {
+      androidApiKey: process.env.REVENUECAT_ANDROID_KEY || '',
+      iosApiKey: process.env.REVENUECAT_IOS_KEY || '',
+    },
   },
 };
 

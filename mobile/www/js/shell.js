@@ -7,6 +7,7 @@
       lede: "Pipeline, contacts and the next step for every deal.",
       connecting: "Connecting to your workspace…",
       reconnect: "Retry",
+      offlineBody: "No network connection. Check Wi-Fi or mobile data, then try again.",
       share: "Share ScalePoint CRM",
       nativeTitle: "Native app",
       nativeBody:
@@ -21,6 +22,8 @@
       lede: "Pipeline, Kontakte und der nächste Schritt für jeden Deal.",
       connecting: "Verbindung zu deinem Workspace…",
       reconnect: "Erneut versuchen",
+      offlineBody:
+        "Keine Netzverbindung. Prüfe WLAN oder mobile Daten und versuche es erneut.",
       share: "ScalePoint CRM teilen",
       nativeTitle: "Native App",
       nativeBody:
@@ -33,14 +36,44 @@
     },
   };
 
-  var lang = (navigator.language || "en").toLowerCase().indexOf("de") === 0 ? "de" : "en";
+  function normalizeLang(value) {
+    return String(value || "").toLowerCase().indexOf("de") === 0 ? "de" : "en";
+  }
+
+  function detectShellLocale() {
+    try {
+      if (window.SPVAppPreferences && window.SPVAppPreferences.detectLocale) {
+        return window.SPVAppPreferences.detectLocale() === "de" ? "de" : "en";
+      }
+    } catch (e) {}
+    try {
+      var htmlLang = document.documentElement.lang || "";
+      if (String(htmlLang).toLowerCase().indexOf("de") === 0) return "de";
+    } catch (e2) {}
+    var nav = normalizeLang(navigator.language || "en");
+    if (nav === "de") return "de";
+    try {
+      var fallbackHtml = document.documentElement.lang || "";
+      if (fallbackHtml) return normalizeLang(fallbackHtml);
+    } catch (e3) {}
+    return nav;
+  }
+
+  var lang = detectShellLocale();
   var t = STRINGS[lang];
   document.documentElement.lang = lang;
 
-  document.querySelectorAll("[data-i18n]").forEach(function (el) {
-    var key = el.getAttribute("data-i18n");
-    if (key && t[key]) el.textContent = t[key];
-  });
+  function applyShellCopy() {
+    lang = detectShellLocale();
+    t = STRINGS[lang];
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (key && t[key]) el.textContent = t[key];
+    });
+  }
+
+  applyShellCopy();
 
   function plugins() {
     return (window.Capacitor && window.Capacitor.Plugins) || {};
@@ -122,6 +155,8 @@
   }
 
   document.getElementById("reconnect").addEventListener("click", reconnect);
+  var overlayRetry = document.getElementById("spv-native-offline-retry");
+  if (overlayRetry) overlayRetry.addEventListener("click", reconnect);
   document.getElementById("share").addEventListener("click", shareApp);
   document.querySelectorAll("a[data-external]").forEach(function (link) {
     link.addEventListener("click", function (event) {
@@ -149,8 +184,28 @@
       SplashScreen.hide().catch(function () {});
     }
 
+    var Preferences = plugins().Preferences;
+    if (Preferences && Preferences.get) {
+      try {
+        var stored = await Preferences.get({ key: "spv.locale" });
+        if (stored && stored.value) {
+          lang = normalizeLang(stored.value);
+          t = STRINGS[lang];
+          document.documentElement.lang = lang;
+          applyShellCopy();
+        }
+      } catch (e) {}
+    } else {
+      applyShellCopy();
+    }
+
     var online = await currentOnline();
     setOfflineBanner(!online);
+    var overlay = document.getElementById("spv-native-offline-overlay");
+    if (overlay) overlay.hidden = online && !openedAsOfflineFallback();
+    if (!online || openedAsOfflineFallback()) {
+      if (overlay) overlay.hidden = false;
+    }
     setStatus(online ? t.connecting : t.offline);
     if (online && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
       // errorPath or native offline fallback landed here; retry the live CRM when the network is up.
@@ -160,6 +215,8 @@
     if (Network && Network.addListener) {
       Network.addListener("networkStatusChange", function (status) {
         setOfflineBanner(!status.connected);
+        var overlay = document.getElementById("spv-native-offline-overlay");
+        if (overlay) overlay.hidden = !!status.connected;
         if (status.connected) reconnect();
         else setStatus(t.offline);
       });

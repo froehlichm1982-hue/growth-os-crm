@@ -16,7 +16,7 @@ This folder has its own `package.json` and `capacitor.config.ts`. It does not pa
 | Client portal hosts | `https://portal.scalepoint-ventures.com`, `https://<tenant>.portal.scalepoint-ventures.com` |
 | E-signature host | `https://sign.scalepoint-ventures.com` |
 | iOS deployment target | `15.0` |
-| App version | `1.3.0` |
+| App version | `1.4.0` |
 | Brand | Navy `#111E32`, teal `#469189` |
 | Adaptive launcher icon | Background `#0A1628`, teal accent `#14B8A6` |
 
@@ -79,15 +79,17 @@ The injected bridge detects `Capacitor.isNativePlatform()` (and the native user-
 - hides Stripe checkout, billing portal, upgrade, and other external purchase controls
 - shows **Managed by company administrator on the web** on plan / billing screens
 
-The iOS and Android apps do not sell digital goods. Store commission is 0%. Subscription changes stay on the web, administered by the customer company.
+Stripe checkout, billing portal, and other external purchase links stay hidden in the native apps (Apple 3.1.1). Team / B2B plans stay on the web and show a non-clickable **Managed on web by company admin** note.
 
-`@revenuecat/purchases-capacitor@11.3.3` is installed because that 11.x line is the Capacitor 7 compatible SDK (`@capacitor/core >=7`). `www/js/billing-bridge.js` prepares Solo products only: Android uses `spv_crm_solo_monthly` and `spv_crm_solo_yearly` (Google Play 40-character limit), and iOS keeps `com.scalepointventures.crm.solo.monthly` and `com.scalepointventures.crm.solo.yearly`. Team / B2B plans stay on web Stripe. Until RevenueCat public API keys are configured, the helper is a safe no-op and does not call `Purchases.configure`.
+When `REVENUECAT_ANDROID_KEY` / `REVENUECAT_IOS_KEY` are configured, the Profile Account panel shows a Solo Plan card with monthly / yearly purchase and **Restore Purchases / Käufe wiederherstellen**. Android Solo SKUs stay `spv_crm_solo_monthly` / `spv_crm_solo_yearly`; iOS keeps `com.scalepointventures.crm.solo.monthly` / `.yearly`. Until those public API keys exist, the helper is a safe no-op and the Solo card stays hidden.
+
+`@revenuecat/purchases-capacitor@11.3.3` is installed because that 11.x line is the Capacitor 7 compatible SDK (`@capacitor/core >=7`).
 
 ## Native workspace chrome
 
 When a signed-in workspace is open in the native app, the wrapper shows a full-width bottom bar for Deals, Contacts / Kontakte, Tasks / Aufgaben, and Profile / Profil. The floating web pill is hidden, and the page gets bottom padding so the last row stays tappable. After login on a workspace host, a narrow mobile viewport dismisses the desktop sidebar and opens Deals so content is visible immediately. Sidebar dismissal leaves the native bottom tab bar, Account / Konto panel, and login mini-footer visible. The Profile tab injects an Account / Konto panel with a language picker, Sign out / Abmelden, and legal links. Sign out awaits a native cookie and website-data wipe on Android and iOS, clears the saved workspace preference, auth storage, and session cookies, then returns to `https://crm.scalepoint-ventures.com`. A persisted logged-out flag prevents the wrapper from restoring the previous workspace subdomain after logout.
 
-The login screen keeps a compact native footer pinned to the bottom of the viewport: Privacy · Terms · Support, or Datenschutz · AGB · Support. A 44×44 px `🌐` control at the top-right switches DE/EN through the same `@capacitor/preferences` locale store as the Profile tab, and also writes CRM locale keys plus `document.documentElement.lang`. Those legal links stay visible; only the older web login chrome is hidden. Login inputs, buttons, chips, and Deal / People action controls use 44×44 px touch targets. Narrow CRM lists render as cards with bottom padding above the 66 px native tab bar.
+The login screen keeps a compact native footer pinned to the bottom of the viewport: Privacy · Terms · Support, or Datenschutz · AGB · Support. A 44×44 px `🌐` control at the top-right switches DE/EN through the same `@capacitor/preferences` locale store as the Profile tab, writes CRM locale keys plus `document.documentElement.lang`, and localizes the visible login heading, Google / Email buttons, and mini-footer. The chosen locale stays in place across route changes. Those legal links stay visible; only the older web login chrome is hidden. Login inputs, buttons, chips, and Deal / People action controls use 44×44 px touch targets. Narrow CRM lists, boards, and record rows render as cards with bottom padding above the 66 px native tab bar. Signed-in workspace screens show a 44×44 px Search / Suche control, and Contact / Deal detail screens show Call / Email / Note quick actions when those fields exist. Untitled tasks use **Untitled task** / **Unbenannte Aufgabe**.
 
 `@capacitor/preferences` stores the last workspace subdomain and the chosen locale. The stored locale is the single source of truth for the app chrome and the native bottom-nav labels. Session tokens are still never written to Preferences. Android hardware back closes an open sheet or modal before leaving the current screen.
 
@@ -126,12 +128,12 @@ Also required:
 - [ ] Privacy nutrition labels / Play Data safety form
 - [ ] Universal Links + App Links files hosted as JSON (see `well-known/`)
 - [ ] Screenshots listed in `store-metadata/`
-- [ ] No in-app purchase of CRM seats or plans
+- [ ] No external checkout links; Solo IAP only when RevenueCat keys are configured; Team plans stay on the web
 - [ ] Sign in with Apple is required if Google SSO is offered in the iOS app; the wrapper already registers the Apple sign-in entitlement and intercepts `/auth/apple`
 
 ## CI
 
-- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.3.0`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
+- `.github/workflows/mobile-android.yml` — debug APK always; release build with R8 minify; signed AAB when Android secrets exist. CI builds against Android SDK 36 (`minSdk` 24), sets `versionName` `1.4.0`, and sets a monotonic `versionCode` from `github.run_number`. The R8 `mapping.txt` is uploaded as a build artifact when present. On `push` to `main` or `workflow_dispatch`, a signed AAB is uploaded to the Google Play Internal Track with keyless GitHub OIDC when `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_PLAY_SERVICE_ACCOUNT` are set, and `mapping.txt` is attached to that Play edit when the file exists. The default Play release status is `draft`; `workflow_dispatch` can set `play_release_status` to `completed`.
 - `.github/workflows/mobile-ios.yml` — unsigned/simulator-style project build always; signed IPA when Apple secrets exist; TestFlight upload only on `push` to `main` or `workflow_dispatch`. The job uses `macos-26-intel` so the build can start while GitHub's arm64 macOS pool is failing to assign runners.
 
 See `STORE-SUBMISSION.md` for the Simten QA and submission checklist.

@@ -20,11 +20,22 @@ const billingJs = readFileSync(join(root, 'www/js/billing-bridge.js'), 'utf8');
 const prefsJs = readFileSync(join(root, 'www/js/app-preferences.js'), 'utf8');
 const bottomNavJs = readFileSync(join(root, 'www/js/bottom-nav.js'), 'utf8');
 const workspaceJs = readFileSync(join(root, 'www/js/native-workspace.js'), 'utf8');
-const bridgeJs = `${ssoJs}\n${reviewJs}\n${billingJs}\n${prefsJs}\n${bottomNavJs}\n${workspaceJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
+const nativeModeCss = readFileSync(join(root, 'www/css/native-mode.css'), 'utf8');
+
+function readPublicKey(name) {
+  const value = String(process.env[name] || '').trim();
+  if (!value) return '';
+  if (/placeholder|your[_-]?api|changeme|todo/i.test(value)) return '';
+  return value;
+}
+
+const revenueCatBootstrap = `(function(){try{window.SPV_REVENUECAT_ANDROID_KEY=${JSON.stringify(readPublicKey('REVENUECAT_ANDROID_KEY'))};window.SPV_REVENUECAT_IOS_KEY=${JSON.stringify(readPublicKey('REVENUECAT_IOS_KEY'))};}catch(e){}})();`;
+const nativeCssBootstrap = `(function(){try{var css=${JSON.stringify(nativeModeCss)};var root=document.head||document.documentElement;if(!root)return;var style=document.getElementById("spv-native-mode-css");if(!style){style=document.createElement("style");style.id="spv-native-mode-css";root.appendChild(style);}if(style.textContent!==css)style.textContent=css;}catch(e){}})();`;
+const bridgeJs = `${revenueCatBootstrap}\n${nativeCssBootstrap}\n${ssoJs}\n${reviewJs}\n${billingJs}\n${prefsJs}\n${bottomNavJs}\n${workspaceJs}\n${readFileSync(join(root, 'www/js/native-bridge.js'), 'utf8')}`;
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const LAUNCHER_LABEL = 'SPV CRM';
-const APP_VERSION_NAME = '1.3.0';
+const APP_VERSION_NAME = '1.4.0';
 const IOS_DEPLOYMENT_TARGET = '15.0';
 const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
 # Conservative: Capacitor discovers plugins and WebView bridges by class name.

@@ -103,25 +103,45 @@
         };
   }
 
+  function bannerCopy() {
+    return loginLocale() === "de"
+      ? "Du bist offline. Verbinde dich erneut, um in ScalePoint CRM weiterzuarbeiten."
+      : "You are offline. Reconnect to continue in ScalePoint CRM.";
+  }
+
   function ensureBanner() {
-    if (document.getElementById("growth-os-native-banner")) return;
-    var banner = document.createElement("div");
-    banner.id = "growth-os-native-banner";
-    banner.hidden = true;
-    banner.setAttribute("role", "status");
-    banner.textContent = "You are offline. Reconnect to continue in ScalePoint CRM.";
-    document.documentElement.appendChild(banner);
+    var banner = document.getElementById("growth-os-native-banner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "growth-os-native-banner";
+      banner.hidden = true;
+      banner.setAttribute("role", "status");
+      document.documentElement.appendChild(banner);
+    }
+    banner.textContent = bannerCopy();
+    return banner;
   }
 
   function ensureOfflineOverlay() {
     var overlay = document.getElementById("spv-native-offline-overlay");
-    if (overlay) return overlay;
+    if (overlay) {
+      if (!overlay.getAttribute("data-spv-offline-bound")) {
+        overlay.setAttribute("data-spv-offline-bound", "true");
+        overlay.addEventListener("click", function (event) {
+          var target = event.target;
+          if (!target || (target.id !== "spv-native-offline-retry" && !(target.closest && target.closest("#spv-native-offline-retry")))) return;
+          retryCrmWhenOnline();
+        });
+      }
+      return overlay;
+    }
     overlay = document.createElement("div");
     overlay.id = "spv-native-offline-overlay";
     overlay.hidden = true;
     overlay.setAttribute("role", "alertdialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-labelledby", "spv-native-offline-title");
+    overlay.setAttribute("data-spv-offline-bound", "true");
     document.documentElement.appendChild(overlay);
     overlay.addEventListener("click", function (event) {
       var target = event.target;
@@ -134,10 +154,22 @@
   function renderOfflineOverlay() {
     var overlay = ensureOfflineOverlay();
     var copy = offlineCopy();
-    overlay.innerHTML =
+    var lang = loginLocale();
+    var markup =
       "<h1 id='spv-native-offline-title'>" + copy.title + "</h1>" +
       "<p>" + copy.body + "</p>" +
       "<button type='button' id='spv-native-offline-retry'>" + copy.retry + "</button>";
+    overlay.setAttribute("lang", lang);
+    overlay.setAttribute("data-spv-offline-locale", lang);
+    if (overlay.getAttribute("data-spv-offline-markup") !== markup) {
+      overlay.setAttribute("data-spv-offline-markup", markup);
+      overlay.innerHTML = markup;
+    }
+    var retry = overlay.querySelector ? overlay.querySelector("#spv-native-offline-retry") : document.getElementById("spv-native-offline-retry");
+    if (retry && retry.style && typeof retry.style.setProperty === "function") {
+      retry.style.setProperty("min-width", "44px", "important");
+      retry.style.setProperty("min-height", "44px", "important");
+    }
     return overlay;
   }
 
@@ -183,10 +215,15 @@
       chip = document.createElement("div");
       chip.id = "growth-os-native-billing-chip";
       chip.setAttribute("data-growth-os-native-billing", "true");
-      chip.textContent = "Managed by company administrator on the web.";
+      chip.textContent = loginLocale() === "de"
+        ? "Vom Unternehmensadministrator im Web verwaltet."
+        : "Managed by company administrator on the web.";
       document.documentElement.appendChild(chip);
     }
     chip.hidden = false;
+    chip.textContent = loginLocale() === "de"
+      ? "Vom Unternehmensadministrator im Web verwaltet."
+      : "Managed by company administrator on the web.";
   }
 
   function interceptClicks(event) {
@@ -242,7 +279,9 @@
       var chip = document.getElementById("growth-os-native-billing-chip");
       if (chip) {
         chip.hidden = false;
-        chip.textContent = "Managed by company administrator on the web.";
+        chip.textContent = loginLocale() === "de"
+          ? "Vom Unternehmensadministrator im Web verwaltet."
+          : "Managed by company administrator on the web.";
       }
       return;
     }
@@ -313,11 +352,14 @@
 
   function loginLocale() {
     if (window.SPVAppPreferences && window.SPVAppPreferences.detectLocale) {
-      return window.SPVAppPreferences.detectLocale();
+      var stored = window.SPVAppPreferences.detectLocale();
+      if (stored === "de" || stored === "en") return stored;
     }
-    return (document.documentElement.lang || navigator.language || "en").toLowerCase().indexOf("de") === 0
-      ? "de"
-      : "en";
+    var htmlLang = (document.documentElement && document.documentElement.lang) || "";
+    if (String(htmlLang).toLowerCase().indexOf("de") === 0) return "de";
+    if ((navigator.language || "").toLowerCase().indexOf("de") === 0) return "de";
+    if (String(htmlLang).toLowerCase().indexOf("en") === 0) return "en";
+    return "en";
   }
 
   function isLoginScreen() {
@@ -427,6 +469,7 @@
         var apply = function () {
           applyNativeLoginFooter();
           applyLoginLocaleToggle();
+          applyLoginChromeLocalization();
           setOffline(navigator.onLine === false);
         };
         if (window.SPVNativeWorkspace && window.SPVNativeWorkspace.setLocale) {
@@ -484,7 +527,115 @@
     for (var i = 0; i < footerLinks.length; i++) {
       footerLinks[i].removeAttribute("data-spv-hide-login-chrome");
     }
+    applyLoginChromeLocalization();
     return { visible: true, locale: lang, hrefs: LEGAL_HREFS };
+  }
+
+  var LOGIN_COPY = [
+    { en: "Welcome", de: "Willkommen" },
+    { en: "Welcome back", de: "Willkommen zurück" },
+    { en: "Sign in", de: "Anmelden" },
+    { en: "Sign in to ScalePoint CRM", de: "Bei ScalePoint CRM anmelden" },
+    { en: "Sign in to your workspace", de: "Bei deinem Workspace anmelden" },
+    { en: "Continue with Google", de: "Mit Google fortfahren" },
+    { en: "Continue with Email", de: "Mit E-Mail fortfahren" },
+    { en: "Continue with Apple", de: "Mit Apple fortfahren" },
+    { en: "Continue", de: "Weiter" },
+    { en: "Email", de: "E-Mail" },
+    { en: "Password", de: "Passwort" },
+    { en: "Forgot your password?", de: "Passwort vergessen?" },
+    { en: "Forgot password?", de: "Passwort vergessen?" },
+    { en: "Create an account", de: "Konto erstellen" },
+    { en: "Don't have an account?", de: "Noch kein Konto?" },
+    { en: "Already have an account?", de: "Bereits ein Konto?" },
+    { en: "Or", de: "Oder" },
+  ];
+
+  function loginCopyTarget(text, lang) {
+    var raw = String(text || "").replace(/\s+/g, " ").trim();
+    if (!raw) return "";
+    for (var i = 0; i < LOGIN_COPY.length; i++) {
+      var pair = LOGIN_COPY[i];
+      if (raw === pair.en || raw === pair.de) {
+        return lang === "de" ? pair.de : pair.en;
+      }
+    }
+    return "";
+  }
+
+  function rewriteLoginNodeText(node, lang) {
+    if (!node) return 0;
+    var changed = 0;
+    var value = "";
+    if (node.nodeType === 3) {
+      value = loginCopyTarget(node.nodeValue, lang);
+      if (value && node.nodeValue !== value) {
+        node.nodeValue = value;
+        changed += 1;
+      }
+      return changed;
+    }
+    if (node.getAttribute) {
+      var aria = node.getAttribute("aria-label");
+      var ariaNext = loginCopyTarget(aria, lang);
+      if (ariaNext && aria !== ariaNext) {
+        node.setAttribute("aria-label", ariaNext);
+        changed += 1;
+      }
+      var placeholder = node.getAttribute("placeholder");
+      var placeholderNext = loginCopyTarget(placeholder, lang);
+      if (placeholderNext && placeholder !== placeholderNext) {
+        node.setAttribute("placeholder", placeholderNext);
+        changed += 1;
+      }
+    }
+    var children = node.childNodes && node.childNodes.length ? node.childNodes : node.children || [];
+    if (children.length) {
+      for (var i = 0; i < children.length; i++) {
+        changed += rewriteLoginNodeText(children[i], lang);
+      }
+      return changed;
+    }
+    var label = loginCopyTarget(node.innerText || node.textContent, lang);
+    if (label && (node.innerText || node.textContent) !== label && node.childNodes && node.childNodes.length === 0) {
+      node.textContent = label;
+      changed += 1;
+    } else if (label && String(node.textContent || "").trim() !== label && (!node.children || node.children.length === 0)) {
+      node.textContent = label;
+      changed += 1;
+    }
+    return changed;
+  }
+
+  function applyLoginChromeLocalization() {
+    if (!isLoginScreen() || !document.body) {
+      return { applied: false, locale: loginLocale(), changed: 0 };
+    }
+    var lang = loginLocale();
+    if (document.documentElement) {
+      document.documentElement.lang = lang;
+      document.documentElement.setAttribute("data-spv-login-locale", lang);
+    }
+    var changed = rewriteLoginNodeText(document.body, lang);
+    var headings = document.querySelectorAll ? document.querySelectorAll("h1, h2, button, a, label, span, p") : [];
+    for (var i = 0; i < headings.length; i++) {
+      var node = headings[i];
+      if (!node || (node.closest && (node.closest("#spv-native-login-footer") || node.closest("#spv-native-login-locale")))) {
+        continue;
+      }
+      var next = loginCopyTarget(node.innerText || node.textContent, lang);
+      if (!next) continue;
+      if (node.children && node.children.length) {
+        rewriteLoginNodeText(node, lang);
+        changed += 1;
+        continue;
+      }
+      if (String(node.textContent || "").trim() !== next) {
+        node.textContent = next;
+        changed += 1;
+      }
+    }
+    return { applied: true, locale: lang, changed: changed };
   }
 
   function applyReadableStatusBar() {
@@ -511,6 +662,7 @@
     applyReadableStatusBar();
     applyNativeLoginFooter();
     applyLoginLocaleToggle();
+    applyLoginChromeLocalization();
     applyMobileTouchTargets();
     if (navigator.onLine === false) setOffline(true);
     if (window.SPVBottomNav && window.SPVBottomNav.render) {
@@ -529,8 +681,25 @@
     document.addEventListener("click", interceptClicks, true);
 
     if (window.SPVAppPreferences && window.SPVAppPreferences.start) {
-      window.SPVAppPreferences.start().catch(function () {});
+      window.SPVAppPreferences.start().then(function () {
+        applyNativeLoginFooter();
+        applyLoginLocaleToggle();
+        applyLoginChromeLocalization();
+        ensureBanner();
+        if (navigator.onLine === false) setOffline(true);
+        else renderOfflineOverlay();
+      }).catch(function () {});
     }
+    window.addEventListener("spv:locale-changed", function () {
+      applyNativeLoginFooter();
+      applyLoginLocaleToggle();
+      applyLoginChromeLocalization();
+      ensureBanner();
+      renderOfflineOverlay();
+      if (window.SPVNativeWorkspace && window.SPVNativeWorkspace.sync) {
+        window.SPVNativeWorkspace.sync();
+      }
+    });
     if (window.SPVBottomNav && window.SPVBottomNav.start) {
       window.SPVBottomNav.start();
     }
@@ -553,7 +722,11 @@
         ensureBillingChip();
         applyNativeLoginFooter();
         applyLoginLocaleToggle();
+        applyLoginChromeLocalization();
         applyMobileTouchTargets();
+        if (navigator.onLine === false) {
+          renderOfflineOverlay();
+        }
         if (window.SPVBottomNav && window.SPVBottomNav.render) {
           window.SPVBottomNav.render();
         }
@@ -614,7 +787,10 @@
   window.SPVNative.isAppHost = isAppHost;
   window.SPVNative.applyNativeLoginFooter = applyNativeLoginFooter;
   window.SPVNative.applyLoginLocaleToggle = applyLoginLocaleToggle;
+  window.SPVNative.applyLoginChromeLocalization = applyLoginChromeLocalization;
   window.SPVNative.setOffline = setOffline;
+  window.SPVNative.loginLocale = loginLocale;
+  window.SPVNative.renderOfflineOverlay = renderOfflineOverlay;
   window.SPVNative.retryCrmWhenOnline = retryCrmWhenOnline;
   window.SPVNative.isLoginScreen = isLoginScreen;
   if (window.SPVMobileSso && window.SPVMobileSso.startMobileSso) {
@@ -691,7 +867,10 @@
       isLoginScreen: isLoginScreen,
       applyNativeLoginFooter: applyNativeLoginFooter,
       applyLoginLocaleToggle: applyLoginLocaleToggle,
+      applyLoginChromeLocalization: applyLoginChromeLocalization,
       setOffline: setOffline,
+      loginLocale: loginLocale,
+      renderOfflineOverlay: renderOfflineOverlay,
       hideLegacyLoginChrome: hideLegacyLoginChrome,
       LEGAL_HREFS: LEGAL_HREFS,
     };
