@@ -6,7 +6,7 @@
       offlineBanner: "You are offline. ScalePoint CRM will reconnect automatically.",
       lede: "Pipeline, contacts and the next step for every deal.",
       connecting: "Connecting to your workspace…",
-      reconnect: "Reconnect",
+      reconnect: "Retry",
       share: "Share ScalePoint CRM",
       nativeTitle: "Native app",
       nativeBody:
@@ -20,7 +20,7 @@
         "Du bist offline. ScalePoint CRM verbindet sich automatisch neu.",
       lede: "Pipeline, Kontakte und der nächste Schritt für jeden Deal.",
       connecting: "Verbindung zu deinem Workspace…",
-      reconnect: "Neu verbinden",
+      reconnect: "Erneut versuchen",
       share: "ScalePoint CRM teilen",
       nativeTitle: "Native App",
       nativeBody:
@@ -65,6 +65,14 @@
 
   function openCrm() {
     window.location.href = SERVER_URL;
+  }
+
+  function openedAsOfflineFallback() {
+    try {
+      return /(?:\?|&)offline=1(?:&|$)/.test(window.location.search || "");
+    } catch (e) {
+      return false;
+    }
   }
 
   async function currentOnline() {
@@ -145,8 +153,8 @@
     setOfflineBanner(!online);
     setStatus(online ? t.connecting : t.offline);
     if (online && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
-      // errorPath landed here; try the live CRM again when the network is up.
-      setTimeout(openCrm, 400);
+      // errorPath or native offline fallback landed here; retry the live CRM when the network is up.
+      setTimeout(openCrm, openedAsOfflineFallback() ? 0 : 400);
     }
 
     if (Network && Network.addListener) {

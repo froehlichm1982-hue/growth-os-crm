@@ -24,7 +24,7 @@ const bridgeJs = `${ssoJs}\n${reviewJs}\n${billingJs}\n${prefsJs}\n${bottomNavJs
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const LAUNCHER_LABEL = 'SPV CRM';
-const APP_VERSION_NAME = '1.2.2';
+const APP_VERSION_NAME = '1.3.0';
 const IOS_DEPLOYMENT_TARGET = '15.0';
 const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
 # Conservative: Capacitor discovers plugins and WebView bridges by class name.
@@ -284,6 +284,12 @@ function patchAndroid() {
       '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>',
     );
   }
+  if (!manifest.includes('android.permission.ACCESS_NETWORK_STATE')) {
+    manifest = manifest.replace(
+      '</manifest>',
+      '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n</manifest>',
+    );
+  }
   manifest = manifest.replaceAll('android:scheme="growthoscrm"', 'android:scheme="spvcrm"');
   if (!manifest.includes('android:scheme="spvcrm"')) {
     manifest = manifest.replace(
@@ -332,15 +338,20 @@ function patchAndroid() {
     `package com.scalepointventures.crm;
 
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Window;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebStorage;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
@@ -409,7 +420,76 @@ public class MainActivity extends BridgeActivity {
                 }
                 return super.shouldOverrideUrlLoading(view, url);
             }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                int errorCode = error != null ? error.getErrorCode() : 0;
+                boolean mainFrame = request != null && request.isForMainFrame();
+                if (mainFrame && shouldShowOfflineFallback(errorCode)) {
+                    loadOfflineFallback(view);
+                    return;
+                }
+                super.onReceivedError(view, request, error);
+            }
+
+            @Deprecated
+            @Override
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                if (shouldShowOfflineFallback(errorCode)) {
+                    loadOfflineFallback(view);
+                    return;
+                }
+                super.onReceivedError(view, errorCode, description, failingUrl);
+            }
         });
+    }
+
+    private boolean isNetworkConnected() {
+        try {
+            ConnectivityManager manager = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (manager == null) {
+                return true;
+            }
+            Network network = manager.getActiveNetwork();
+            if (network == null) {
+                return false;
+            }
+            NetworkCapabilities capabilities = manager.getNetworkCapabilities(network);
+            return capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Exception ignored) {
+            return true;
+        }
+    }
+
+    private boolean shouldShowOfflineFallback(int errorCode) {
+        if (!isNetworkConnected()) {
+            return true;
+        }
+        if (
+            errorCode == WebViewClient.ERROR_HOST_LOOKUP ||
+            errorCode == WebViewClient.ERROR_CONNECT ||
+            errorCode == WebViewClient.ERROR_TIMEOUT
+        ) {
+            return true;
+        }
+        try {
+            int disconnected = WebViewClient.class.getField("ERROR_INTERNET_DISCONNECTED").getInt(null);
+            return errorCode == disconnected;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private void loadOfflineFallback(WebView view) {
+        if (view == null) {
+            return;
+        }
+        String current = view.getUrl() == null ? "" : view.getUrl();
+        if (current.contains("index.html") && current.contains("offline=1")) {
+            return;
+        }
+        view.stopLoading();
+        view.loadUrl("file:///android_asset/public/index.html?offline=1");
     }
 
     private boolean interceptSsoUrl(WebView webView, String url) {
@@ -895,6 +975,42 @@ class GrowthOsBridgeViewController: CAPBridgeViewController, WKScriptMessageHand
         webView.evaluateJavaScript(script, completionHandler: nil)
     }
 
+    fileprivate func shouldShowOfflineFallback(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled {
+            return false
+        }
+        let offlineCodes: Set<Int> = [
+            NSURLErrorNotConnectedToInternet,
+            NSURLErrorTimedOut,
+            NSURLErrorCannotFindHost,
+            NSURLErrorCannotConnectToHost,
+            NSURLErrorNetworkConnectionLost,
+            NSURLErrorDNSLookupFailed,
+            NSURLErrorInternationalRoamingOff,
+            NSURLErrorDataNotAllowed,
+        ]
+        return nsError.domain == NSURLErrorDomain && offlineCodes.contains(nsError.code)
+    }
+
+    fileprivate func loadOfflineShell() {
+        guard let webView = self.webView else { return }
+        if let current = webView.url?.absoluteString, current.contains("offline=1") {
+            return
+        }
+        if let bundled = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "public") {
+            var components = URLComponents(url: bundled, resolvingAgainstBaseURL: false)
+            components?.queryItems = [URLQueryItem(name: "offline", value: "1")]
+            if let offlineUrl = components?.url {
+                webView.loadFileURL(offlineUrl, allowingReadAccessTo: bundled.deletingLastPathComponent())
+                return
+            }
+        }
+        if let fallback = URL(string: "capacitor://localhost/index.html?offline=1") {
+            webView.load(URLRequest(url: fallback))
+        }
+    }
+
     private static let nativeBridgeSource: String = ${JSON.stringify(bridgeJs)}
 }
 
@@ -937,6 +1053,26 @@ final class SsoNavigationProxy: NSObject, WKNavigationDelegate {
             return
         }
         decisionHandler(.allow)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if owner?.shouldShowOfflineFallback(error) == true {
+            owner?.loadOfflineShell()
+            return
+        }
+        if let delegate = forwarding as? WKNavigationDelegate {
+            delegate.webView?(webView, didFailProvisionalNavigation: navigation, withError: error)
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        if owner?.shouldShowOfflineFallback(error) == true {
+            owner?.loadOfflineShell()
+            return
+        }
+        if let delegate = forwarding as? WKNavigationDelegate {
+            delegate.webView?(webView, didFail: navigation, withError: error)
+        }
     }
 }
 `,

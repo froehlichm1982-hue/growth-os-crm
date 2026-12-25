@@ -52,9 +52,9 @@ test('apply-native enforces iOS 15.0, SPV CRM launcher labels, and ScalePoint CR
     const pbx = readFileSync(pbxPath, 'utf8');
     assert.equal(pbx.includes('IPHONEOS_DEPLOYMENT_TARGET = 14.0;'), false);
     assert.match(pbx, /IPHONEOS_DEPLOYMENT_TARGET = 15\.0;/);
-    assert.match(pbx, /MARKETING_VERSION = 1\.2\.2;/);
+    assert.match(pbx, /MARKETING_VERSION = 1\.3\.0;/);
     const info = readFileSync(infoPath, 'utf8');
-    assert.match(info, /<key>CFBundleShortVersionString<\/key>\s*<string>1\.2\.2<\/string>/);
+    assert.match(info, /<key>CFBundleShortVersionString<\/key>\s*<string>1\.3\.0<\/string>/);
     assert.match(info, /<key>CFBundleDisplayName<\/key>\s*<string>SPV CRM<\/string>/);
     assert.match(info, /<key>CFBundleName<\/key>\s*<string>ScalePoint CRM<\/string>/);
     assert.match(info, /<string>spvcrm<\/string>/);

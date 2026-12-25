@@ -1,4 +1,3 @@
-
 /* Injected into the live CRM WebView when running inside the native wrapper. */
 html.growth-os-native .growth-os-native-billing-note,
 html.growth-os-native [data-growth-os-native-billing] {
@@ -30,6 +29,49 @@ html.growth-os-native [data-native-hide-purchase="true"] {
   display: none !important;
 }
 
+#spv-native-offline-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: #111e32;
+  color: #f4f7fb;
+  text-align: center;
+  font: 500 16px/1.45 Inter, system-ui, sans-serif;
+}
+
+#spv-native-offline-overlay[hidden] {
+  display: none !important;
+}
+
+#spv-native-offline-overlay h1 {
+  margin: 0;
+  font: 700 24px/1.25 Inter, system-ui, sans-serif;
+  color: #f4f7fb;
+}
+
+#spv-native-offline-overlay p {
+  margin: 0;
+  max-width: 320px;
+  color: #d5deea;
+}
+
+#spv-native-offline-overlay button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #14b8a6;
+  color: #0a1628;
+  font: 700 16px/1.2 Inter, system-ui, sans-serif;
+}
+
 #growth-os-native-billing-chip {
   position: fixed;
   left: 12px;
@@ -57,17 +99,81 @@ html.growth-os-native.spv-native-bottom-nav [data-spv-hide-web-pill="true"] {
 }
 
 html.growth-os-native a[href*="portal.scalepoint-ventures.com"]:not(#spv-native-login-footer a),
-html.growth-os-native [data-spv-hide-login-chrome="true"]:not(#spv-native-login-footer):not(#spv-native-login-footer *) {
+html.growth-os-native [data-spv-hide-login-chrome="true"]:not(#spv-native-login-footer):not(#spv-native-login-footer *):not(#spv-native-login-locale) {
+  display: none !important;
+}
+
+html.growth-os-native.spv-login-screen,
+html.growth-os-native.spv-login-screen body {
+  max-height: 100dvh;
+  overflow-x: hidden;
+}
+
+html.growth-os-native.spv-login-screen body,
+html.growth-os-native.spv-login-screen #root {
+  padding-top: calc(52px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+html.growth-os-native.spv-login-screen img[alt*="logo" i],
+html.growth-os-native.spv-login-screen img[src*="logo"] {
+  max-height: 36px;
+  width: auto;
+}
+
+html.growth-os-native.spv-login-screen h1,
+html.growth-os-native.spv-login-screen h2 {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+#spv-native-login-locale {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  z-index: 2147483646;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(17, 30, 50, 0.16);
+  border-radius: 12px;
+  background: #f5f5f0;
+  color: #111e32;
+  font-size: 22px;
+  line-height: 1;
+}
+
+#spv-native-login-locale[hidden] {
   display: none !important;
 }
 
 #spv-native-login-footer {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147483645;
   display: flex !important;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px 12px;
-  margin: 20px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 52px;
+  max-height: 72px;
+  margin: 0;
+  padding: 4px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: #f5f5f0;
+  border-top: 1px solid rgba(17, 30, 50, 0.12);
   font: 500 13px/1.4 Inter, system-ui, sans-serif;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 html.growth-os-native.spv-login-screen input,
@@ -84,6 +190,32 @@ html.growth-os-native.spv-login-screen [aria-label*="Passwort"] {
   min-height: 44px;
 }
 
+html.growth-os-native button,
+html.growth-os-native a,
+html.growth-os-native [role="button"],
+html.growth-os-native [role="tab"],
+html.growth-os-native [role="menuitem"],
+html.growth-os-native [role="link"],
+html.growth-os-native [role="checkbox"],
+html.growth-os-native input[type="button"],
+html.growth-os-native input[type="submit"],
+html.growth-os-native input[type="checkbox"],
+html.growth-os-native input[type="radio"],
+html.growth-os-native summary,
+html.growth-os-native [data-testid*="chip" i],
+html.growth-os-native [class*="Chip"],
+html.growth-os-native [class*="chip"] {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+html.growth-os-native [class*="IconButton"],
+html.growth-os-native button[aria-label],
+html.growth-os-native a[aria-label] {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 #spv-native-account-panel {
   margin: 12px;
   padding: 16px;
@@ -94,6 +226,23 @@ html.growth-os-native.spv-login-screen [aria-label*="Passwort"] {
 
 #spv-native-login-footer[hidden] {
   display: none !important;
+}
+
+#spv-native-login-footer a {
+  color: #0f766e;
+  text-decoration: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#spv-native-login-footer span {
+  color: #3d4a5c;
+  display: inline-flex;
+  align-items: center;
 }
 
 #spv-native-bottom-nav {
@@ -109,4 +258,80 @@ html.growth-os-native.spv-login-screen [aria-label*="Passwort"] {
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
   background: #f5f5f0;
   border-top: 1px solid rgba(17, 30, 50, 0.12);
+}
+
+html.growth-os-native.spv-native-bottom-nav body,
+html.growth-os-native.spv-native-bottom-nav #root {
+  padding-bottom: calc(66px + 16px + env(safe-area-inset-bottom, 0px)) !important;
+  scroll-padding-bottom: calc(66px + 16px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 640px) {
+  html.growth-os-native {
+    color: #111e32;
+  }
+
+  html.growth-os-native table,
+  html.growth-os-native [role="table"],
+  html.growth-os-native [role="grid"] {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  html.growth-os-native thead,
+  html.growth-os-native [role="rowgroup"]:first-child {
+    display: none;
+  }
+
+  html.growth-os-native tbody,
+  html.growth-os-native [role="rowgroup"] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px 12px 16px;
+  }
+
+  html.growth-os-native tr,
+  html.growth-os-native [role="row"] {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 14px 14px 12px;
+    border: 1px solid rgba(17, 30, 50, 0.14);
+    border-radius: 14px;
+    background: #ffffff;
+    color: #111e32;
+    box-shadow: 0 1px 2px rgba(17, 30, 50, 0.06);
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+  }
+
+  html.growth-os-native td,
+  html.growth-os-native th,
+  html.growth-os-native [role="cell"],
+  html.growth-os-native [role="gridcell"] {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    padding: 4px 0;
+    color: #111e32;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
+
+  html.growth-os-native a,
+  html.growth-os-native button,
+  html.growth-os-native [role="button"] {
+    color: inherit;
+  }
+
+  html.growth-os-native.spv-native-bottom-nav body,
+  html.growth-os-native.spv-native-bottom-nav #root,
+  html.growth-os-native main {
+    padding-bottom: calc(66px + 20px + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }

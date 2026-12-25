@@ -281,7 +281,7 @@ test('preferences persist workspace subdomain and locale, then restore the works
   await first.api.captureCurrentContext();
   assert.equal(store.get(first.api.WORKSPACE_KEY), 'acme');
   assert.equal(store.get(first.api.LOCALE_KEY), 'de');
-  assert.equal(first.api.workspaceUrl('acme'), 'https://acme.crm.scalepoint-ventures.com/');
+  assert.equal(first.api.workspaceUrl('acme'), 'https://acme.crm.scalepoint-ventures.com/objects/opportunities');
   assert.equal(first.api.workspaceFromHost('evil.example'), '');
   assert.equal(first.api.workspaceFromHost('acme.crm.scalepoint-ventures.com.evil.example'), '');
 
@@ -292,7 +292,7 @@ test('preferences persist workspace subdomain and locale, then restore the works
   returning.api.resetForTests();
   const restored = await returning.api.restoreWorkspace({ navigate: false, force: true });
   assert.equal(restored.restored, true);
-  assert.equal(restored.url, 'https://acme.crm.scalepoint-ventures.com/');
+  assert.equal(restored.url, 'https://acme.crm.scalepoint-ventures.com/objects/opportunities');
   assert.equal(restored.locale, 'de');
   assert.equal(
     returning.api.shouldRestoreWorkspace('https://crm.scalepoint-ventures.com/auth/google', 'acme'),

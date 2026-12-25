@@ -311,7 +311,15 @@
     landed = true;
     var next = currentUrl().origin + LANDING_PATH;
     if (opts.navigate !== false && root.location) {
-      root.location.href = next;
+      try {
+        if (typeof root.location.replace === "function") {
+          root.location.replace(next);
+        } else {
+          root.location.href = next;
+        }
+      } catch (e) {
+        root.location.href = next;
+      }
     }
     return { landed: true, url: next };
   }
@@ -728,10 +736,16 @@
       } else if (root.document && root.document.documentElement) {
         root.document.documentElement.lang = clean;
       }
+      if (root.SPVAppPreferences && root.SPVAppPreferences.syncCrmLocale) {
+        root.SPVAppPreferences.syncCrmLocale(clean);
+      }
       renderAccountPanel();
       if (root.SPVBottomNav && root.SPVBottomNav.render) root.SPVBottomNav.render();
       if (root.SPVNative && root.SPVNative.applyNativeLoginFooter) {
         root.SPVNative.applyNativeLoginFooter();
+      }
+      if (root.SPVNative && root.SPVNative.applyLoginLocaleToggle) {
+        root.SPVNative.applyLoginLocaleToggle();
       }
       return clean;
     };
@@ -897,9 +911,16 @@
       observer.observe(root.document.documentElement, { childList: true, subtree: true });
     }
     if (root.addEventListener) {
-      root.addEventListener("spv:locale-changed", function () {
+      root.addEventListener("spv:locale-changed", function (event) {
+        var next = event && event.detail && event.detail.locale;
+        if (root.SPVAppPreferences && root.SPVAppPreferences.syncCrmLocale) {
+          root.SPVAppPreferences.syncCrmLocale(next === "de" ? "de" : next === "en" ? "en" : locale());
+        }
         renderAccountPanel();
         if (root.SPVBottomNav && root.SPVBottomNav.render) root.SPVBottomNav.render();
+        if (root.SPVNative && root.SPVNative.applyNativeLoginFooter) {
+          root.SPVNative.applyNativeLoginFooter();
+        }
       });
     }
   }
