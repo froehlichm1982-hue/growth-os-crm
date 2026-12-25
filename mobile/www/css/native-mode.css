@@ -469,3 +469,42 @@ html.growth-os-native.spv-native-bottom-nav #root {
   min-width: 44px;
   min-height: 44px;
 }
+
+#spv-native-sso-error {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 12px;
+  background: #111e32;
+  color: #f4f7fb;
+  border: 1px solid #f4f7fb;
+  font: 600 15px/1.4 Inter, system-ui, sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+#spv-native-sso-error[hidden] {
+  display: none !important;
+}
+
+#spv-native-sso-error p {
+  margin: 0;
+  flex: 1;
+  color: #f4f7fb;
+}
+
+#spv-native-sso-error button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #f4f7fb;
+  color: #111e32;
+  font: 700 14px/1.2 Inter, system-ui, sans-serif;
+}

@@ -99,6 +99,17 @@ const MIPMAP_BUCKETS = [
 const ANDROID_COMPILE_SDK = 36;
 const ANDROID_TARGET_SDK = 36;
 const ANDROID_MIN_SDK = 24;
+const ANDROID_BROWSER_QUERIES = `    <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+`;
 const ANDROID_AGP_VERSION = '8.9.1';
 const ANDROID_GRADLE_VERSION = '8.11.1';
 
@@ -319,6 +330,14 @@ function patchAndroid() {
             </intent-filter>
         </activity>`,
     );
+  }
+  if (
+    !manifest.includes('<queries>') ||
+    !manifest.includes('android.support.customtabs.action.CustomTabsService') ||
+    !/android:scheme="https"\s*\/>/.test(manifest)
+  ) {
+    manifest = manifest.replace(/\s*<queries>[\s\S]*?<\/queries>\s*/g, '\n');
+    manifest = manifest.replace('</manifest>', `${ANDROID_BROWSER_QUERIES}</manifest>`);
   }
   if (!manifest.includes('android:pathPrefix="/mobile/auth-return"')) {
     manifest = manifest.replace(

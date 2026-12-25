@@ -262,7 +262,11 @@
         if (window.SPVNative && window.SPVNative.startMobileSso) {
           event.preventDefault();
           event.stopPropagation();
-          window.SPVNative.startMobileSso(hintedProvider, {}).catch(function () {});
+          window.SPVNative.startMobileSso(hintedProvider, {}).catch(function () {
+            if (window.SPVMobileSso && typeof window.SPVMobileSso.showSsoError === "function") {
+              window.SPVMobileSso.showSsoError();
+            }
+          });
           return;
         }
       }

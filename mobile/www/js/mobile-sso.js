@@ -18,6 +18,9 @@
   var hooksInstalled = false;
   var lastSsoStartAt = 0;
   var originalOpen = null;
+  var ssoErrorTimer = null;
+  var SSO_ERROR_ID = "spv-native-sso-error";
+  var SSO_ERROR_STYLE_ID = "spv-native-sso-error-style";
 
   function cap() {
     return root.Capacitor;
@@ -218,6 +221,135 @@
     redeemInFlight = false;
     started = false;
     lastSsoStartAt = 0;
+    hideSsoError();
+  }
+
+  function ssoLocale() {
+    try {
+      if (root.SPVNative && typeof root.SPVNative.loginLocale === "function") {
+        var nativeLang = root.SPVNative.loginLocale();
+        if (nativeLang === "de" || nativeLang === "en") return nativeLang;
+      }
+    } catch (e) {}
+    try {
+      var htmlLang =
+        (root.document && root.document.documentElement && root.document.documentElement.lang) || "";
+      if (String(htmlLang).toLowerCase().indexOf("de") === 0) return "de";
+    } catch (e2) {}
+    try {
+      if (String((root.navigator && root.navigator.language) || "").toLowerCase().indexOf("de") === 0) {
+        return "de";
+      }
+    } catch (e3) {}
+    return "en";
+  }
+
+  function ssoErrorCopy() {
+    return ssoLocale() === "de"
+      ? {
+          message: "Anmeldung konnte nicht gestartet werden. Bitte versuche es erneut.",
+          close: "Schließen",
+        }
+      : {
+          message: "Sign-in could not start. Please try again.",
+          close: "Close",
+        };
+  }
+
+  function ensureSsoErrorStyle() {
+    var doc = root.document;
+    if (!doc || typeof doc.createElement !== "function") return;
+    if (doc.getElementById && doc.getElementById(SSO_ERROR_STYLE_ID)) return;
+    var style = doc.createElement("style");
+    style.id = SSO_ERROR_STYLE_ID;
+    style.textContent =
+      "#" +
+      SSO_ERROR_ID +
+      "{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2147483647;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:12px;background:#111e32;color:#f4f7fb;border:1px solid #f4f7fb;font:600 15px/1.4 Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28)}" +
+      "#" +
+      SSO_ERROR_ID +
+      "[hidden]{display:none!important}" +
+      "#" +
+      SSO_ERROR_ID +
+      " p{margin:0;flex:1;color:#f4f7fb}" +
+      "#" +
+      SSO_ERROR_ID +
+      " button{min-width:44px;min-height:44px;padding:10px 12px;border:0;border-radius:10px;background:#f4f7fb;color:#111e32;font:700 14px/1.2 Inter,system-ui,sans-serif}";
+    var mount = doc.head || doc.documentElement;
+    if (mount && typeof mount.appendChild === "function") mount.appendChild(style);
+  }
+
+  function hideSsoError() {
+    var doc = root.document;
+    if (ssoErrorTimer && typeof root.clearTimeout === "function") {
+      root.clearTimeout(ssoErrorTimer);
+      ssoErrorTimer = null;
+    }
+    if (!doc || typeof doc.getElementById !== "function") return;
+    var banner = doc.getElementById(SSO_ERROR_ID);
+    if (banner) banner.hidden = true;
+  }
+
+  function showSsoError() {
+    var doc = root.document;
+    if (!doc || typeof doc.createElement !== "function") return { visible: false };
+    ensureSsoErrorStyle();
+    var copy = ssoErrorCopy();
+    var banner = doc.getElementById ? doc.getElementById(SSO_ERROR_ID) : null;
+    if (!banner) {
+      banner = doc.createElement("div");
+      banner.id = SSO_ERROR_ID;
+      if (typeof banner.setAttribute === "function") {
+        banner.setAttribute("role", "alert");
+        banner.setAttribute("aria-live", "assertive");
+      }
+      var text = doc.createElement("p");
+      if (typeof text.setAttribute === "function") {
+        text.setAttribute("data-spv-sso-error-text", "true");
+      }
+      var close = doc.createElement("button");
+      close.type = "button";
+      if (typeof close.setAttribute === "function") {
+        close.setAttribute("data-spv-sso-error-close", "true");
+      }
+      if (typeof close.addEventListener === "function") {
+        close.addEventListener("click", function () {
+          hideSsoError();
+        });
+      }
+      banner.appendChild(text);
+      banner.appendChild(close);
+      var mount = doc.body || doc.documentElement;
+      if (mount && typeof mount.appendChild === "function") mount.appendChild(banner);
+    }
+    var textNode =
+      banner.querySelector && banner.querySelector("[data-spv-sso-error-text]");
+    var closeBtn =
+      banner.querySelector && banner.querySelector("[data-spv-sso-error-close]");
+    if (!textNode && banner.children && banner.children[0]) textNode = banner.children[0];
+    if (!closeBtn && banner.children && banner.children[1]) closeBtn = banner.children[1];
+    if (textNode) textNode.textContent = copy.message;
+    if (closeBtn) {
+      closeBtn.textContent = copy.close;
+      if (typeof closeBtn.setAttribute === "function") {
+        closeBtn.setAttribute("aria-label", copy.close);
+        closeBtn.setAttribute("type", "button");
+      }
+    }
+    banner.hidden = false;
+    if (typeof root.setTimeout === "function") {
+      if (ssoErrorTimer && typeof root.clearTimeout === "function") {
+        root.clearTimeout(ssoErrorTimer);
+      }
+      ssoErrorTimer = root.setTimeout(function () {
+        hideSsoError();
+      }, 8000);
+    }
+    return { visible: true, locale: ssoLocale(), message: copy.message };
+  }
+
+  function reportSsoFailure() {
+    showSsoError();
   }
 
   function closeBrowser() {
@@ -267,9 +399,11 @@
     var opts = options || {};
     var normalized = String(provider || "").toLowerCase();
     if (!ALLOWED_PROVIDERS[normalized]) {
+      reportSsoFailure();
       return Promise.reject(new Error("Unsupported SSO provider"));
     }
     if (!isNative() && !opts.allowNonNative) {
+      reportSsoFailure();
       return Promise.reject(new Error("Mobile SSO requires the native app"));
     }
 
@@ -278,7 +412,13 @@
       return Promise.resolve();
     }
 
-    var nonce = generateNonce();
+    var nonce;
+    try {
+      nonce = generateNonce();
+    } catch (err) {
+      reportSsoFailure();
+      return Promise.reject(err);
+    }
     activeNonce = nonce;
     lastSsoStartAt = now;
     var tenant = opts.tenant ? String(opts.tenant) : "";
@@ -286,6 +426,7 @@
     return openSystemBrowser(startUrl).catch(function (err) {
       consumeNonce();
       lastSsoStartAt = 0;
+      reportSsoFailure();
       throw err;
     });
   }
@@ -334,7 +475,9 @@
     if (!isNative()) return false;
     var provider = ssoProviderFromUrl(rawUrl);
     if (!provider) return false;
-    startMobileSso(provider, { tenant: tenantFromUrl(rawUrl) }).catch(function () {});
+    startMobileSso(provider, { tenant: tenantFromUrl(rawUrl) }).catch(function () {
+      reportSsoFailure();
+    });
     return true;
   }
 
@@ -413,7 +556,9 @@
     if (!provider) return;
     event.preventDefault();
     event.stopPropagation();
-    startMobileSso(provider, {}).catch(function () {});
+    startMobileSso(provider, {}).catch(function () {
+      reportSsoFailure();
+    });
   }
 
   function installNavigationHooks() {
@@ -468,6 +613,8 @@
     tenantFromUrl: tenantFromUrl,
     buildStartUrl: buildStartUrl,
     startMobileSso: startMobileSso,
+    showSsoError: showSsoError,
+    hideSsoError: hideSsoError,
     handleAuthReturn: handleAuthReturn,
     interceptSsoNavigation: interceptSsoNavigation,
     installNavigationHooks: installNavigationHooks,
