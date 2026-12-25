@@ -714,7 +714,16 @@
       window.SPVInAppReview.observePositiveMilestones();
     }
     if (window.SPVBillingBridge && window.SPVBillingBridge.start) {
-      window.SPVBillingBridge.start().catch(function () {});
+      window.SPVBillingBridge.start()
+        .then(function () {
+          return window.SPVBillingBridge.refresh ? window.SPVBillingBridge.refresh() : null;
+        })
+        .then(function () {
+          if (window.SPVNativeWorkspace && window.SPVNativeWorkspace.renderAccountPanel) {
+            window.SPVNativeWorkspace.renderAccountPanel();
+          }
+        })
+        .catch(function () {});
     }
 
     var chromeSyncing = false;

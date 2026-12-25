@@ -1,6 +1,6 @@
 {
   "name": "growth-os-crm-mobile",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "description": "Decoupled Capacitor 7 iOS and Android wrapper for ScalePoint CRM",
   "type": "module",

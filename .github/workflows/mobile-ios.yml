@@ -42,6 +42,8 @@ jobs:
         run: npm run build && npm run lint && npm run typecheck && npm test
 
       - name: Sync Capacitor iOS
+        env:
+          REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
         run: |
           if [ ! -d ios ]; then
             npx cap add ios
@@ -55,6 +57,8 @@ jobs:
 
       - name: Build iOS project (no signing)
         working-directory: mobile/ios/App
+        env:
+          REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
         run: |
           xcodebuild \
             -workspace App.xcworkspace \
@@ -115,6 +119,8 @@ jobs:
       - name: Archive and export IPA
         if: steps.signing.outputs.enabled == 'true'
         working-directory: mobile/ios/App
+        env:
+          REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
         run: |
           python3 - <<'PY'
           import os

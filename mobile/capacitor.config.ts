@@ -17,6 +17,13 @@ const allowNavigation = [
   'sign.scalepoint-ventures.com',
 ];
 
+function readPublicKey(name: string): string {
+  const value = String(process.env[name] || '').trim();
+  if (!value) return '';
+  if (/placeholder|your[_-]?api|changeme|todo/i.test(value)) return '';
+  return value;
+}
+
 const extraHost = (() => {
   try {
     return new URL(serverUrl).hostname;
@@ -81,8 +88,8 @@ const config: CapacitorConfig = {
       presentationOptions: ['badge', 'sound', 'alert'],
     },
     Purchases: {
-      androidApiKey: process.env.REVENUECAT_ANDROID_KEY || '',
-      iosApiKey: process.env.REVENUECAT_IOS_KEY || '',
+      androidApiKey: readPublicKey('REVENUECAT_ANDROID_KEY'),
+      iosApiKey: readPublicKey('REVENUECAT_IOS_KEY'),
     },
   },
 };

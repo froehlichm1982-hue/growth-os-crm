@@ -7,8 +7,17 @@
     soloMonthly: "spv_crm_solo_monthly",
     soloYearly: "spv_crm_solo_yearly",
   };
+  var OFFERING_ID = "default";
+  var ENTITLEMENT_ID = "solo";
+  var PACKAGE_IDS = {
+    monthly: "$rc_monthly",
+    yearly: "$rc_annual",
+  };
   var started = false;
   var configured = false;
+  var cachedOfferings = null;
+  var cachedPrices = { monthly: "", yearly: "" };
+  var cachedEntitlements = {};
 
   function cap() {
     return root.Capacitor;
@@ -119,6 +128,84 @@
       });
   }
 
+  function customerInfoFrom(result) {
+    if (!result) return null;
+    if (result.customerInfo) return result.customerInfo;
+    return result;
+  }
+
+  function entitlementIsActive(customerInfo, entitlementId) {
+    try {
+      var active = customerInfo && customerInfo.entitlements && customerInfo.entitlements.active;
+      if (!active) return false;
+      var info = active[entitlementId];
+      if (!info) return false;
+      if (info.isActive === false) return false;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function defaultOffering(offerings) {
+    if (!offerings) return null;
+    if (offerings.all && offerings.all[OFFERING_ID]) return offerings.all[OFFERING_ID];
+    if (offerings.current && String(offerings.current.identifier || "") === OFFERING_ID) {
+      return offerings.current;
+    }
+    if (offerings[OFFERING_ID]) return offerings[OFFERING_ID];
+    return offerings.current || null;
+  }
+
+  function packagesOf(offering) {
+    if (!offering) return [];
+    if (offering.availablePackages && offering.availablePackages.length) {
+      return offering.availablePackages;
+    }
+    var list = [];
+    if (offering.monthly) list.push(offering.monthly);
+    if (offering.annual) list.push(offering.annual);
+    return list;
+  }
+
+  function findPackage(offerings, packageId) {
+    var offering = defaultOffering(offerings);
+    var packages = packagesOf(offering);
+    var wanted = String(packageId || "");
+    for (var i = 0; i < packages.length; i++) {
+      var pkg = packages[i];
+      if (pkg && String(pkg.identifier || "") === wanted) return pkg;
+    }
+    if (wanted === PACKAGE_IDS.monthly && offering && offering.monthly) return offering.monthly;
+    if (wanted === PACKAGE_IDS.yearly && offering && offering.annual) return offering.annual;
+    return null;
+  }
+
+  function priceStringOf(pkg) {
+    if (!pkg) return "";
+    var product = pkg.product || pkg.storeProduct || {};
+    return String(product.priceString || product.price_string || pkg.priceString || "").trim();
+  }
+
+  function rememberOfferings(offerings) {
+    cachedOfferings = offerings || null;
+    cachedPrices = {
+      monthly: priceStringOf(findPackage(offerings, PACKAGE_IDS.monthly)),
+      yearly: priceStringOf(findPackage(offerings, PACKAGE_IDS.yearly)),
+    };
+  }
+
+  function packagePrices() {
+    return {
+      monthly: cachedPrices.monthly || "",
+      yearly: cachedPrices.yearly || "",
+    };
+  }
+
+  function isEntitlementActive(id) {
+    return cachedEntitlements[String(id || ENTITLEMENT_ID)] === true;
+  }
+
   function getOfferings() {
     var snapshot = status();
     if (!snapshot.ready || !configured) {
@@ -130,10 +217,57 @@
     }
     return Promise.resolve(Purchases.getOfferings())
       .then(function (offerings) {
-        return { ok: true, reason: "ok", offerings: offerings || null };
+        rememberOfferings(offerings || null);
+        return { ok: true, reason: "ok", offerings: offerings || null, offeringId: OFFERING_ID };
       })
       .catch(function () {
         return { ok: false, reason: "offerings-failed", offerings: null };
+      });
+  }
+
+  function checkEntitlement(id) {
+    var entitlementId = String(id || ENTITLEMENT_ID);
+    var snapshot = status();
+    if (!snapshot.ready || !configured) {
+      cachedEntitlements[entitlementId] = false;
+      return Promise.resolve({
+        ok: false,
+        active: false,
+        entitlement: entitlementId,
+        reason: snapshot.reason || "not-configured",
+      });
+    }
+    var Purchases = purchasesPlugin();
+    if (!Purchases || typeof Purchases.getCustomerInfo !== "function") {
+      cachedEntitlements[entitlementId] = false;
+      return Promise.resolve({
+        ok: false,
+        active: false,
+        entitlement: entitlementId,
+        reason: "plugin-unavailable",
+      });
+    }
+    return Promise.resolve(Purchases.getCustomerInfo())
+      .then(function (result) {
+        var info = customerInfoFrom(result);
+        var active = entitlementIsActive(info, entitlementId);
+        cachedEntitlements[entitlementId] = active;
+        return {
+          ok: true,
+          active: active,
+          entitlement: entitlementId,
+          reason: active ? "active" : "inactive",
+          customerInfo: info || null,
+        };
+      })
+      .catch(function () {
+        cachedEntitlements[entitlementId] = false;
+        return {
+          ok: false,
+          active: false,
+          entitlement: entitlementId,
+          reason: "customer-info-failed",
+        };
       });
   }
 
@@ -186,6 +320,70 @@
     });
   }
 
+  function skuForPackage(packageId) {
+    var skus = currentSkus();
+    if (packageId === PACKAGE_IDS.yearly) return skus.soloYearly;
+    return skus.soloMonthly;
+  }
+
+  function purchaseOfferingPackage(packageId) {
+    var wanted = String(packageId || PACKAGE_IDS.monthly);
+    var snapshot = status();
+    if (!snapshot.ready || !configured) {
+      return Promise.resolve({
+        ok: false,
+        reason: snapshot.reason || "not-configured",
+        packageId: wanted,
+      });
+    }
+    var Purchases = purchasesPlugin();
+    return getOfferings().then(function (result) {
+      var pkg = result && result.ok ? findPackage(result.offerings, wanted) : null;
+      if (pkg && Purchases && typeof Purchases.purchasePackage === "function") {
+        return Promise.resolve(Purchases.purchasePackage({ aPackage: pkg }))
+          .then(function (purchase) {
+            return checkEntitlement(ENTITLEMENT_ID).then(function (entitlement) {
+              return {
+                ok: true,
+                reason: "purchased",
+                packageId: wanted,
+                offeringId: OFFERING_ID,
+                purchase: purchase || null,
+                entitlement: entitlement,
+              };
+            });
+          })
+          .catch(function () {
+            return { ok: false, reason: "purchase-failed", packageId: wanted };
+          });
+      }
+      return purchaseSku(skuForPackage(wanted)).then(function (fallback) {
+        if (!fallback || !fallback.ok) {
+          return fallback || { ok: false, reason: "package-unavailable", packageId: wanted };
+        }
+        return checkEntitlement(ENTITLEMENT_ID).then(function (entitlement) {
+          return {
+            ok: true,
+            reason: "purchased-sku-fallback",
+            packageId: wanted,
+            sku: fallback.sku,
+            purchase: fallback.purchase || null,
+            entitlement: entitlement,
+          };
+        });
+      });
+    });
+  }
+
+  function purchaseSoloPlan(period) {
+    var yearly =
+      period === "yearly" ||
+      period === "annual" ||
+      period === PACKAGE_IDS.yearly ||
+      period === currentSkus().soloYearly;
+    return purchaseOfferingPackage(yearly ? PACKAGE_IDS.yearly : PACKAGE_IDS.monthly);
+  }
+
   function restorePurchases() {
     var snapshot = status();
     if (!snapshot.ready || !configured) {
@@ -200,32 +398,76 @@
     }
     return Promise.resolve(Purchases.restorePurchases())
       .then(function (result) {
-        return { ok: true, reason: "restored", result: result || null };
+        return checkEntitlement(ENTITLEMENT_ID).then(function (entitlement) {
+          return { ok: true, reason: "restored", result: result || null, entitlement: entitlement };
+        });
       })
       .catch(function () {
         return { ok: false, reason: "restore-failed" };
       });
   }
 
+  function refresh() {
+    var snapshot = status();
+    if (!snapshot.ready || !configured) {
+      cachedOfferings = null;
+      cachedPrices = { monthly: "", yearly: "" };
+      cachedEntitlements[ENTITLEMENT_ID] = false;
+      return Promise.resolve({
+        ok: false,
+        reason: snapshot.reason || "not-configured",
+        prices: packagePrices(),
+        soloActive: false,
+      });
+    }
+    return Promise.all([getOfferings(), checkEntitlement(ENTITLEMENT_ID)]).then(function (results) {
+      return {
+        ok: true,
+        reason: "ok",
+        offerings: results[0],
+        entitlement: results[1],
+        prices: packagePrices(),
+        soloActive: isEntitlementActive(ENTITLEMENT_ID),
+      };
+    });
+  }
+
   function start() {
     if (started) return Promise.resolve(status());
     started = true;
-    return configure();
+    return configure().then(function (snapshot) {
+      if (!snapshot || !snapshot.configured) return snapshot;
+      return refresh().then(function () {
+        return status();
+      });
+    });
   }
 
   function resetForTests() {
     started = false;
     configured = false;
+    cachedOfferings = null;
+    cachedPrices = { monthly: "", yearly: "" };
+    cachedEntitlements = {};
   }
 
   var api = {
+    OFFERING_ID: OFFERING_ID,
+    ENTITLEMENT_ID: ENTITLEMENT_ID,
+    PACKAGE_IDS: PACKAGE_IDS,
     publicApiKey: publicApiKey,
     skus: currentSkus,
     status: status,
     configure: configure,
     getOfferings: getOfferings,
+    checkEntitlement: checkEntitlement,
+    isEntitlementActive: isEntitlementActive,
+    packagePrices: packagePrices,
     purchaseSku: purchaseSku,
+    purchaseOfferingPackage: purchaseOfferingPackage,
+    purchaseSoloPlan: purchaseSoloPlan,
     restorePurchases: restorePurchases,
+    refresh: refresh,
     start: start,
     resetForTests: resetForTests,
   };
@@ -240,6 +482,9 @@
   root.SPVNative.billingStatus = status;
   root.SPVNative.configureBilling = configure;
   root.SPVNative.restorePurchases = restorePurchases;
+  root.SPVNative.checkSoloEntitlement = function () {
+    return checkEntitlement(ENTITLEMENT_ID);
+  };
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;

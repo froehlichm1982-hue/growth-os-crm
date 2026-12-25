@@ -65,6 +65,8 @@ jobs:
         run: npm run build && npm run lint && npm run typecheck && npm test
 
       - name: Sync Capacitor Android
+        env:
+          REVENUECAT_ANDROID_KEY: ${{ secrets.REVENUECAT_ANDROID_KEY }}
         run: |
           if [ ! -d android ]; then
             npx cap add android
@@ -74,6 +76,8 @@ jobs:
 
       - name: Build debug APK
         working-directory: mobile/android
+        env:
+          REVENUECAT_ANDROID_KEY: ${{ secrets.REVENUECAT_ANDROID_KEY }}
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload debug APK
@@ -85,6 +89,8 @@ jobs:
 
       - name: Build release with R8
         working-directory: mobile/android
+        env:
+          REVENUECAT_ANDROID_KEY: ${{ secrets.REVENUECAT_ANDROID_KEY }}
         run: ./gradlew assembleRelease --stacktrace
 
       - name: Check signing secrets
@@ -115,6 +121,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          REVENUECAT_ANDROID_KEY: ${{ secrets.REVENUECAT_ANDROID_KEY }}
         run: |
           ./gradlew bundleRelease --stacktrace \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" \

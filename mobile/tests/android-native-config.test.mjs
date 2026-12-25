@@ -41,7 +41,7 @@ test('apply-native enforces Android SDK 36 and minSdk 24', () => {
     assert.match(readFileSync(rootGradlePath, 'utf8'), /com\.android\.tools\.build:gradle:8\.9\.1/);
     const appGradle = readFileSync(appGradlePath, 'utf8');
     assert.match(appGradle, /versionCode\(\(\(System\.getenv\("ANDROID_VERSION_CODE"\)/);
-    assert.match(appGradle, /versionName "1\.4\.0"/);
+    assert.match(appGradle, /versionName "1\.4\.1"/);
     assert.match(appGradle, /minifyEnabled true/);
     assert.match(appGradle, /shrinkResources true/);
     const proguard = readFileSync(join(root, 'android/app/proguard-rules.pro'), 'utf8');
