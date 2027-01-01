@@ -278,6 +278,12 @@
         : /\bgoogle\b/.test(controlHint)
           ? "google"
           : "";
+      if (hintedProvider === "apple" && (onAuthScreen || ssoControl.id === "spv-native-apple-signin") &&
+          !(window.SPVMobileSso && window.SPVMobileSso.SIWA_ENABLED === true)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       if (hintedProvider && (onAuthScreen || /continue with google|mit google|sign in with google/.test(controlHint))) {
         if (window.SPVNative && window.SPVNative.startMobileSso) {
           event.preventDefault();
@@ -348,7 +354,13 @@
       "html.growth-os-native.spv-login-screen #reveal-password-button,html.growth-os-native.spv-login-screen [aria-label*='password' i],html.growth-os-native.spv-login-screen [aria-label*='Passwort' i]{min-height:44px!important;min-width:44px!important;width:44px;height:44px}" +
       "html.growth-os-native button,html.growth-os-native a,html.growth-os-native [role='button'],html.growth-os-native [role='tab'],html.growth-os-native [role='menuitem'],html.growth-os-native [role='link'],html.growth-os-native input[type='submit'],html.growth-os-native input[type='button'],html.growth-os-native [class*='Chip'],html.growth-os-native [class*='chip']{min-width:44px!important;min-height:44px!important}" +
       "html.growth-os-native.spv-native-bottom-nav body,html.growth-os-native.spv-native-bottom-nav #root{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}" +
-      "@media (max-width:640px){html.growth-os-native tbody,html.growth-os-native [role='rowgroup']{display:flex;flex-direction:column;gap:10px;padding:8px 12px 16px}html.growth-os-native tr,html.growth-os-native [role='row'],html.growth-os-native div.table-row,html.growth-os-native [data-table-row],html.growth-os-native [data-testid^='row-id-'],html.growth-os-native .record-board-card{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.14);border-radius:14px;background:#fff;color:#111e32;overflow:visible}html.growth-os-native td,html.growth-os-native [role='cell'],html.growth-os-native div.table-cell,html.growth-os-native [data-record-table-col]{display:block;width:100%;color:#111e32;white-space:normal;overflow:visible}html.growth-os-native.spv-native-bottom-nav body,html.growth-os-native.spv-native-bottom-nav #root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}}";
+      "html.growth-os-native.spv-login-screen button[data-spv-login-btn='primary'],html.growth-os-native.spv-login-screen a[data-spv-login-btn='primary']{background:#111e32!important;background-color:#111e32!important;color:#ffffff!important;border:1px solid #111e32!important}" +
+      "html.growth-os-native.spv-login-screen button[data-spv-login-btn='primary'] *,html.growth-os-native.spv-login-screen a[data-spv-login-btn='primary'] *{color:#ffffff!important}" +
+      "html.growth-os-native.spv-login-screen button[data-spv-login-btn='secondary'],html.growth-os-native.spv-login-screen a[data-spv-login-btn='secondary']{background:#ffffff!important;background-color:#ffffff!important;color:#111e32!important;border:1px solid rgba(17,30,50,0.28)!important}" +
+      "html.growth-os-native.spv-login-screen button[data-spv-login-btn='secondary'] *,html.growth-os-native.spv-login-screen a[data-spv-login-btn='secondary'] *{color:#111e32!important}" +
+      "#spv-native-apple-signin,html.growth-os-native.spv-login-screen button[data-spv-login-btn='apple']{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:8px 0 0;padding:10px 16px;border-radius:8px;border:1px solid #000000!important;background:#000000!important;background-color:#000000!important;color:#ffffff!important;font:600 14px/1.2 Inter,system-ui,-apple-system,sans-serif;cursor:pointer;box-sizing:border-box}" +
+      "#spv-native-apple-signin *,html.growth-os-native.spv-login-screen button[data-spv-login-btn='apple'] *{color:#ffffff!important}" +
+      "@media (max-width:1400px){html.growth-os-native tbody,html.growth-os-native [role='rowgroup']{display:flex;flex-direction:column;gap:10px;padding:8px 12px 16px}html.growth-os-native tr,html.growth-os-native [role='row'],html.growth-os-native div.table-row,html.growth-os-native [data-table-row],html.growth-os-native [data-testid^='row-id-'],html.growth-os-native .record-board-card{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.14);border-radius:14px;background:#fff;color:#111e32;overflow:visible}html.growth-os-native td,html.growth-os-native [role='cell'],html.growth-os-native div.table-cell,html.growth-os-native [data-record-table-col]{display:block;width:100%;color:#111e32;white-space:normal;overflow:visible}html.growth-os-native.spv-native-bottom-nav body,html.growth-os-native.spv-native-bottom-nav #root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}}";
     document.documentElement.appendChild(style);
   }
 
@@ -556,11 +568,14 @@
   }
 
   var LOGIN_COPY = [
+    { en: "Every deal, a clear view.", de: "Jeder Deal, ein klarer Blick." },
     { en: "Welcome to ScalePoint CRM", de: "Willkommen bei ScalePoint CRM" },
     { en: "Welcome", de: "Willkommen" },
     { en: "Welcome back", de: "Willkommen zurück" },
     { en: "Sign in", de: "Anmelden" },
     { en: "Sign in to ScalePoint CRM", de: "Bei ScalePoint CRM anmelden" },
+    { en: "Sign in to your ScalePoint CRM workspace.", de: "Melde dich in deinem ScalePoint CRM Workspace an." },
+    { en: "Sign in to your ScalePoint CRM workspace", de: "Melde dich in deinem ScalePoint CRM Workspace an" },
     { en: "Sign in to your workspace", de: "Bei deinem Workspace anmelden" },
     { en: "Continue with Google", de: "Mit Google fortfahren" },
     { en: "Continue with Email", de: "Mit E-Mail fortfahren" },
@@ -568,23 +583,61 @@
     { en: "Continue", de: "Weiter" },
     { en: "Email", de: "E-Mail" },
     { en: "Password", de: "Passwort" },
+    { en: "Incorrect password.", de: "Falsches Passwort." },
+    { en: "Incorrect password", de: "Falsches Passwort" },
+    { en: "Wrong password", de: "Falsches Passwort" },
+    { en: "Wrong password.", de: "Falsches Passwort." },
+    { en: "Invalid email or password", de: "Ungültige E-Mail oder falsches Passwort" },
+    { en: "Invalid email or password.", de: "Ungültige E-Mail oder falsches Passwort." },
+    { en: "Invalid email address", de: "Ungültige E-Mail-Adresse" },
+    { en: "Invalid email address.", de: "Ungültige E-Mail-Adresse." },
+    { en: "Please enter a valid email", de: "Bitte gib eine gültige E-Mail-Adresse ein" },
+    { en: "Email is required", de: "E-Mail ist erforderlich" },
+    { en: "Password is required", de: "Passwort ist erforderlich" },
     { en: "Forgot your password?", de: "Passwort vergessen?" },
     { en: "Forgot password?", de: "Passwort vergessen?" },
     { en: "Create an account", de: "Konto erstellen" },
     { en: "Don't have an account?", de: "Noch kein Konto?" },
     { en: "Already have an account?", de: "Bereits ein Konto?" },
     { en: "Or", de: "Oder" },
+    {
+      en: "By using ScalePoint CRM, you agree to the Terms of Service and Privacy Policy.",
+      de: "Mit der Nutzung von ScalePoint CRM stimmst du den Nutzungsbedingungen und Datenschutzrichtlinie.",
+    },
   ];
+
+  function normalizeBrandCopy(text) {
+    var raw = String(text || "").replace(/\s+/g, " ").trim();
+    if (!raw) return "";
+    if (/ScalePoint\s+Growth\s+OS/i.test(raw)) {
+      return raw.replace(/ScalePoint\s+Growth\s+OS/gi, "ScalePoint CRM");
+    }
+    if (/Growth\s+OS\s+CRM/i.test(raw)) {
+      return raw.replace(/Growth\s+OS\s+CRM/gi, "ScalePoint CRM");
+    }
+    if (/\bGrowth\s+OS\b/i.test(raw)) {
+      return raw.replace(/\bGrowth\s+OS\b/gi, "ScalePoint CRM");
+    }
+    return raw;
+  }
 
   function loginCopyTarget(text, lang) {
     var raw = String(text || "").replace(/\s+/g, " ").trim();
     if (!raw) return "";
+    var normalized = normalizeBrandCopy(raw);
     for (var i = 0; i < LOGIN_COPY.length; i++) {
       var pair = LOGIN_COPY[i];
-      if (raw === pair.en || raw === pair.de) {
+      if (normalized === pair.en || normalized === pair.de) {
         return lang === "de" ? pair.de : pair.en;
       }
     }
+    if (lang === "en" && /^Willkommen,\s+/i.test(normalized)) {
+      return normalized.replace(/^Willkommen,\s+/i, "Welcome, ");
+    }
+    if (lang === "de" && /^Welcome,\s+/i.test(normalized)) {
+      return normalized.replace(/^Welcome,\s+/i, "Willkommen, ");
+    }
+    if (normalized !== raw) return normalized;
     return "";
   }
 
@@ -660,7 +713,148 @@
         changed += 1;
       }
     }
+    ensureAppleSignInButton(lang);
+    applyLoginButtonContrast();
     return { applied: true, locale: lang, changed: changed };
+  }
+
+  function parseRgb(color) {
+    var match = String(color || "").match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!match) return null;
+    var alpha = match[4] !== undefined ? parseFloat(match[4]) : 1;
+    if (alpha === 0) return null;
+    return { r: parseInt(match[1], 10), g: parseInt(match[2], 10), b: parseInt(match[3], 10), a: alpha };
+  }
+
+  function applyLoginButtonContrast() {
+    if (!isLoginScreen() || !document.querySelectorAll) return { updated: 0 };
+    var buttons = document.querySelectorAll("button, a[role='button'], [role='button']");
+    var updated = 0;
+    for (var i = 0; i < buttons.length; i++) {
+      var btn = buttons[i];
+      if (!btn || !btn.setAttribute) continue;
+      if (btn.closest && (btn.closest("#spv-native-login-footer") || btn.closest("#spv-native-login-locale") || btn.closest("#spv-native-sso-error"))) {
+        continue;
+      }
+      var label = String((btn.innerText || btn.textContent || "") + " " + (btn.getAttribute("aria-label") || "")).trim();
+      var kind = "";
+      if (btn.id === "spv-native-apple-signin" || /\bapple\b/i.test(label)) {
+        kind = "apple";
+      } else if (/\bgoogle\b/i.test(label)) {
+        kind = "primary";
+      } else if (/\be-?mail\b/i.test(label) && /fortfahren|continue/i.test(label)) {
+        kind = "secondary";
+      } else if (btn.tagName === "BUTTON" && String(btn.type || "").toLowerCase() === "submit") {
+        kind = "primary";
+      } else if (typeof window.getComputedStyle === "function") {
+        try {
+          var style = window.getComputedStyle(btn);
+          if (style && style.color && style.backgroundColor && style.color === style.backgroundColor) {
+            var rgb = parseRgb(style.backgroundColor);
+            if (rgb) {
+              var lum = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+              kind = lum < 0.5 ? "primary" : "secondary";
+            }
+          }
+        } catch (e) {}
+      }
+      if (kind && btn.getAttribute("data-spv-login-btn") !== kind) {
+        btn.setAttribute("data-spv-login-btn", kind);
+        updated += 1;
+      }
+    }
+    return { updated: updated };
+  }
+
+  function hideDisabledAppleSignIn() {
+    if (!isLoginScreen() || !document.querySelectorAll) return;
+    var controls = document.querySelectorAll("button, a, [role='button'], [data-provider='apple']");
+    for (var i = 0; i < controls.length; i++) {
+      var el = controls[i];
+      if (!el || (el.closest && (el.closest("#spv-native-login-footer") || el.closest("#spv-native-login-locale")))) continue;
+      var txt = String((el.innerText || el.textContent || "") + " " + (el.getAttribute("aria-label") || ""));
+      var provider = String(el.getAttribute("data-provider") || "").toLowerCase();
+      var href = String(el.getAttribute("href") || el.getAttribute("data-href") || "");
+      var isApple = el.id === "spv-native-apple-signin" ||
+        el.getAttribute("data-spv-login-btn") === "apple" ||
+        provider === "apple" ||
+        /(?:^|\/)auth\/apple(?:[\/?#]|$)|^https?:\/\/appleid\.apple\.com\//i.test(href) ||
+        (/\bapple\b/i.test(txt) && /fortfahren|continue|sign in|anmelden/i.test(txt));
+      if (!isApple) continue;
+      if (el.id === "spv-native-apple-signin" && el.parentNode && el.parentNode.removeChild) {
+        el.parentNode.removeChild(el);
+      } else {
+        el.hidden = true;
+        if (el.setAttribute && el.getAttribute("data-spv-apple-disabled") !== "true") {
+          el.setAttribute("data-spv-apple-disabled", "true");
+        }
+        if (el.style && typeof el.style.setProperty === "function") {
+          el.style.setProperty("display", "none", "important");
+        }
+      }
+    }
+  }
+
+  function ensureAppleSignInButton(lang) {
+    if (!(window.SPVMobileSso && window.SPVMobileSso.SIWA_ENABLED === true)) {
+      hideDisabledAppleSignIn();
+      return null;
+    }
+    if (!isLoginScreen() || !document.querySelectorAll) return null;
+    var cfg = window.__SPV_APPLE_SIGNIN_CONFIG__ || {};
+    if (cfg.enabled === false) return null;
+    var buttons = document.querySelectorAll("button, a");
+    var googleBtn = null;
+    var existingApple = null;
+    for (var i = 0; i < buttons.length; i++) {
+      var el = buttons[i];
+      if (!el || (el.closest && (el.closest("#spv-native-login-footer") || el.closest("#spv-native-login-locale")))) continue;
+      var txt = String((el.innerText || el.textContent || "") + " " + (el.getAttribute("aria-label") || "")).trim();
+      if (el.id === "spv-native-apple-signin") {
+        existingApple = el;
+      } else if (/\bapple\b/i.test(txt) && /fortfahren|continue|sign in|anmelden/i.test(txt)) {
+        existingApple = el;
+      } else if (!googleBtn && /\bgoogle\b/i.test(txt) && /fortfahren|continue|sign in|anmelden/i.test(txt)) {
+        googleBtn = el;
+      }
+    }
+    var label = (lang || loginLocale()) === "de" ? "Mit Apple fortfahren" : "Continue with Apple";
+    if (!googleBtn) {
+      var orphan = document.getElementById("spv-native-apple-signin");
+      if (orphan) orphan.hidden = true;
+      return null;
+    }
+    if (existingApple && existingApple.id !== "spv-native-apple-signin") {
+      existingApple.setAttribute("data-spv-login-btn", "apple");
+      return existingApple;
+    }
+    var appleBtn = existingApple || document.getElementById("spv-native-apple-signin");
+    if (!appleBtn) {
+      appleBtn = document.createElement("button");
+      appleBtn.id = "spv-native-apple-signin";
+      appleBtn.type = "button";
+      appleBtn.setAttribute("data-spv-login-btn", "apple");
+      appleBtn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (window.SPVMobileSso && typeof window.SPVMobileSso.startMobileSso === "function") {
+          window.SPVMobileSso.startMobileSso("apple", { sourceUrl: window.location ? window.location.href : "" }).catch(function () {});
+        }
+      });
+    }
+    appleBtn.hidden = false;
+    var markup =
+      '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 17 20" fill="currentColor" style="flex:none"><path d="M13.5 10.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.7-2.7-.7-1.4 0-2.7.8-3.4 2-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3 0 0-2.2-.8-2.2-3.2zM11.4 4.2c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2z"/></svg>' +
+      "<span>" + label + "</span>";
+    if (appleBtn.getAttribute("data-spv-apple-label") !== label) {
+      appleBtn.setAttribute("data-spv-apple-label", label);
+      appleBtn.setAttribute("aria-label", label);
+      appleBtn.innerHTML = markup;
+    }
+    if (googleBtn.parentNode && appleBtn.previousSibling !== googleBtn) {
+      googleBtn.parentNode.insertBefore(appleBtn, googleBtn.nextSibling);
+    }
+    return appleBtn;
   }
 
   function applyReadableStatusBar() {
@@ -902,6 +1096,8 @@
       applyNativeLoginFooter: applyNativeLoginFooter,
       applyLoginLocaleToggle: applyLoginLocaleToggle,
       applyLoginChromeLocalization: applyLoginChromeLocalization,
+    applyLoginButtonContrast: applyLoginButtonContrast,
+    ensureAppleSignInButton: ensureAppleSignInButton,
       setOffline: setOffline,
       loginLocale: loginLocale,
       renderOfflineOverlay: renderOfflineOverlay,

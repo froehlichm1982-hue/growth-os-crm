@@ -5,7 +5,7 @@
 
 - **Titel (30):** ScalePoint CRM
 - **Untertitel (30):** Pipeline und nächste Schritte
-- **Keywords (100):** crm,pipeline,deals,vertrieb,kontakte,b2b,workspace,scalepoint,growth
+- **Keywords (100):** crm,pipeline,deals,vertrieb,kontakte,b2b,workspace,scalepoint,scale point,aufgaben
 - **Werbetext:** Melde dich im Workspace deines Unternehmens an und halte jeden Deal in Bewegung.
 
 ### Beschreibung
@@ -21,7 +21,7 @@ Das kannst du tun
 - Zwischen Workspace-Ansichten wechseln
 
 Für Unternehmensteams
-ScalePoint CRM ist eine Business-App. Sitze, Pläne und Abrechnung verwaltet die Administration im Web. Die mobilen Apps verkaufen keine Abos.
+ScalePoint CRM bietet den Solo-Plan direkt als In-App-Abo über den App Store und Google Play an. Für Unternehmensteams verwaltet die Administration Sitze, Pläne und Abrechnung im Web.
 
 Datenschutz
 Workspaces werden in der EU gehostet (Helsinki, Finnland). Lies die Datenschutzerklärung, bevor du dich anmeldest.

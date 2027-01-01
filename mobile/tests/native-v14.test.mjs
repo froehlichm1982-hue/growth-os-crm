@@ -365,8 +365,8 @@ test('mobile search, record cards, quick actions, and untitled fallback are pres
   assert.match(css, /#spv-native-quick-actions button/);
   assert.match(css, /\.rdg-row/);
   assert.match(css, /data-spv-mobile-card/);
-  assert.match(workspaceSource, /Unbenannte Aufgabe/);
-  assert.match(workspaceSource, /Untitled task/);
+  assert.match(workspaceSource, /Offene Aufgabe/);
+  assert.match(workspaceSource, /Open task/);
   assert.match(workspaceSource, /openQuickSearch/);
 
   const ctx = loadStack('https://acme.crm.scalepoint-ventures.com/objects/tasks', 'de');
@@ -384,7 +384,7 @@ test('mobile search, record cards, quick actions, and untitled fallback are pres
   assert.equal(search.textContent, 'Suche');
   assert.equal(search.style['min-width'], '44px');
   assert.equal(row.getAttribute('data-spv-mobile-card'), 'true');
-  assert.equal(untitled.textContent, 'Unbenannte Aufgabe');
+  assert.equal(untitled.textContent, 'Aufgabe #1');
 
   const detail = loadStack('https://acme.crm.scalepoint-ventures.com/object/person/abc', 'en');
   const phone = detail.createNode('a');
@@ -447,7 +447,7 @@ test('Solo billing card stays hidden without keys and never exposes checkout lin
   assert.equal(teamMarkup.includes('solo-monthly'), false);
 });
 
-test('v1.5.0 keeps P0 sidebar exclusion, cookie wipe, and version bumps', () => {
+test('v1.5.2 keeps P0 sidebar exclusion, cookie wipe, and version bumps', () => {
   assert.match(workspaceSource, /#spv-native-bottom-nav/);
   assert.match(workspaceSource, /id\.indexOf\("spv-"\) === 0/);
   assert.match(workspaceSource, /GrowthOsSession/);
@@ -456,10 +456,10 @@ test('v1.5.0 keeps P0 sidebar exclusion, cookie wipe, and version bumps', () => 
     encoding: 'utf8',
   });
   assert.equal(applied.status, 0, applied.stderr || applied.stdout);
-  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.5.0');
-  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.5\.0"/);
-  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.5\.0<\/string>/);
-  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.5\.0;/);
+  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.5.2');
+  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.5\.2"/);
+  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.5\.2<\/string>/);
+  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.5\.2;/);
   const mainActivity = readFileSync(join(root, 'android/app/src/main/java/com/scalepointventures/crm/MainActivity.java'), 'utf8');
   assert.match(mainActivity, /onReceivedError/);
   assert.match(mainActivity, /GrowthOsSession/);

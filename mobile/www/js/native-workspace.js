@@ -86,11 +86,12 @@
 
   function isNarrowViewport() {
     try {
+      if (isNative()) return true;
       var width =
         (root.innerWidth || 0) ||
         (root.document && root.document.documentElement && root.document.documentElement.clientWidth) ||
         0;
-      return width > 0 && width <= 820;
+      return width > 0 && width <= 1400;
     } catch (e) {
       return true;
     }
@@ -112,13 +113,14 @@
           support: "Support",
           deleteAccount: "Konto löschen",
           search: "Suche",
-          searchPlaceholder: "Deals, Kontakte, Aufgaben filtern",
+          searchPlaceholder: "Deals, Kontakte filtern…",
           searchAll: "CRM-Suche",
           searchClose: "Schließen",
           call: "Anrufen",
           email: "E-Mail",
           note: "Notiz",
-          untitledTask: "Unbenannte Aufgabe",
+          untitledTask: "Offene Aufgabe",
+          notSet: "Nicht gesetzt",
           stage: "Phase",
           changeStage: "Phase ändern",
           soloPlan: "Solo-Plan",
@@ -140,13 +142,14 @@
           support: "Support",
           deleteAccount: "Delete account",
           search: "Search",
-          searchPlaceholder: "Filter deals, contacts, tasks",
+          searchPlaceholder: "Filter deals, contacts…",
           searchAll: "CRM search",
           searchClose: "Close",
           call: "Call",
           email: "Email",
           note: "Note",
-          untitledTask: "Untitled task",
+          untitledTask: "Open task",
+          notSet: "Not set",
           stage: "Stage",
           changeStage: "Change stage",
           soloPlan: "Solo Plan",
@@ -176,9 +179,10 @@
       "#" + ACCOUNT_PANEL_ID + " .spv-account-signout{width:100%;background:#111E32;color:#fff;border-color:#111E32}" +
       "#" + ACCOUNT_PANEL_ID + " a{color:#0F766E}" +
       "html.growth-os-native.spv-native-bottom-nav body,html.growth-os-native.spv-native-bottom-nav #root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}" +
-      "@media (max-width:820px){html.growth-os-native.spv-mobile-sidebar-dismissed [data-spv-mobile-sidebar='true']:not([id^='spv-']):not([id^='spv-'] *){display:none!important;visibility:hidden!important;pointer-events:none!important}}" +
+      "html.growth-os-native.spv-mobile-sidebar-dismissed [data-spv-mobile-sidebar='true']:not([id^='spv-']):not([id^='spv-'] *){display:none!important;visibility:hidden!important;pointer-events:none!important}" +
+      "@media (min-width:768px){#spv-native-mobile-cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:calc(100vw - 64px);box-sizing:border-box;padding:0 20px calc(120px + env(safe-area-inset-bottom,0px))}}" +
       "html.growth-os-native #spv-native-bottom-nav:not([hidden]){display:flex!important;visibility:visible!important;pointer-events:auto!important}" +
-      "#spv-native-search{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:2147483644;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;height:44px;padding:0 10px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#f5f5f0;color:#111e32;font:700 13px/1 Inter,system-ui,sans-serif}" +
+      "#spv-native-search{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(58px + env(safe-area-inset-right,0px));z-index:2147483644;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;height:44px;padding:0 10px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#f5f5f0;color:#111e32;font:700 13px/1 Inter,system-ui,sans-serif}" +
       "#spv-native-search[hidden]{display:none!important}" +
       "#spv-native-quick-actions{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:2147483644;display:flex;gap:8px;padding:8px;border-radius:16px;background:#f5f5f0;border:1px solid rgba(17,30,50,0.12)}" +
       "#spv-native-quick-actions[hidden]{display:none!important}" +
@@ -191,9 +195,9 @@
       "#spv-native-solo-card .spv-solo-period{display:block;font:650 13px/1.2 Inter,system-ui,sans-serif;color:#3d4a5c}" +
       "#spv-native-mobile-search-bar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;z-index:2147483645;display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:#f5f5f0;border:1px solid rgba(17,30,50,0.16);box-shadow:0 8px 24px rgba(17,30,50,0.12)}" +
       "#spv-native-mobile-search-bar[hidden]{display:none!important}" +
-      "#spv-native-mobile-search-bar input[type='search']{flex:1 1 auto;min-height:44px;height:44px;padding:0 12px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#fff;color:#111e32;font:500 16px/1.2 Inter,system-ui,sans-serif}" +
+      "#spv-native-mobile-search-bar input[type='search']{flex:1 1 auto;min-width:0;width:100%;min-height:44px;height:44px;padding:0 12px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#fff;color:#111e32;font:500 16px/1.2 Inter,system-ui,sans-serif}" +
       "#spv-native-mobile-search-bar button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#fff;color:#111e32;font:650 13px/1.2 Inter,system-ui,sans-serif}" +
-      "#spv-native-mobile-cards{display:flex;flex-direction:column;gap:10px;margin:8px 12px 0;padding:0 0 calc(120px + env(safe-area-inset-bottom,0px))}" +
+      "#spv-native-mobile-cards{position:relative;z-index:2;display:flex;flex-direction:column;gap:10px;width:100%;box-sizing:border-box;margin:8px 0 0;padding:0 12px calc(120px + env(safe-area-inset-bottom,0px))}" +
       "#spv-native-mobile-cards[hidden]{display:none!important}" +
       "#spv-native-mobile-cards .spv-mobile-card{display:flex;flex-direction:column;gap:8px;min-height:44px;padding:14px;border:1px solid rgba(17,30,50,0.18);border-radius:14px;background:#fff;color:#111e32;text-align:left;box-shadow:0 1px 2px rgba(17,30,50,0.08)}" +
       "#spv-native-mobile-cards .spv-mobile-card[hidden]{display:none!important}" +
@@ -207,8 +211,11 @@
       "#spv-native-stage-sheet h2{margin:4px 4px 12px;font:700 18px/1.3 Inter,system-ui,sans-serif}" +
       "#spv-native-stage-sheet button{display:flex;align-items:center;width:100%;min-height:44px;margin:0 0 8px;padding:10px 14px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#fff;color:#111e32;font:650 15px/1.2 Inter,system-ui,sans-serif;text-align:left}" +
       "#spv-native-stage-sheet button[aria-pressed='true']{background:#0f766e;border-color:#0f766e;color:#fff}" +
-      "html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-source='true']{position:fixed!important;left:0!important;top:0!important;width:0!important;height:0!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}" +
-      "@media (max-width:640px){html.growth-os-native .rdg-row,html.growth-os-native div.table-row,html.growth-os-native [data-table-row],html.growth-os-native [data-testid^='row-id-'],html.growth-os-native .record-board-card,html.growth-os-native [data-spv-mobile-card='true']{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.18);border-radius:14px;background:#fff;color:#111e32}}";
+      "@media (max-width:1400px){html.growth-os-native .rdg-row,html.growth-os-native div.table-row,html.growth-os-native [data-table-row],html.growth-os-native [data-testid^='row-id-'],html.growth-os-native .record-board-card,html.growth-os-native [data-spv-mobile-card='true']{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.18);border-radius:14px;background:#fff;color:#111e32}}" +
+      "html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-source='true'],html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-list='true'][data-spv-mobile-source='true'],html.growth-os-native.spv-mobile-cards-active .table-row[data-spv-mobile-source='true'],html.growth-os-native.spv-mobile-cards-active [data-testid^='row-id-'][data-spv-mobile-source='true']{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}" +
+      "html.growth-os-native [data-spv-empty-field='true']{color:#64748b!important}" +
+      "html.growth-os-native [data-spv-note-card='true']{background:#fff!important;color:#111e32!important;border:1px solid rgba(17,30,50,0.14)!important}" +
+      "html.growth-os-native [data-spv-note-card='true'] *{color:#111e32!important}";
     (root.document.head || root.document.documentElement).appendChild(style);
   }
 
@@ -275,7 +282,11 @@
         names[i] !== "data-spv-solo-mode" &&
         names[i] !== "data-spv-solo-active" &&
         names[i] !== "data-spv-solo-badge" &&
-        names[i] !== "data-spv-solo-bound"
+        names[i] !== "data-spv-solo-bound" &&
+        names[i] !== "data-spv-empty-field" &&
+        names[i] !== "data-spv-note-card" &&
+        names[i] !== "data-spv-login-btn" &&
+        names[i] !== "data-spv-apple-label"
       ) {
         return true;
       }
@@ -355,7 +366,7 @@
       }
     }
     var drawers = queryAll(
-      "aside, [id*='navigation-drawer'], [class*='NavigationDrawer'], nav[aria-label*='Navigation' i], nav[aria-label*='Seitenleiste' i]",
+      "aside, [id*='navigation-drawer'], [data-testid*='navigation-drawer'], [class*='NavigationDrawer'], [class*='navigation-drawer'], nav[aria-label*='Navigation' i], nav[aria-label*='Seitenleiste' i]",
     );
     for (var d = 0; d < drawers.length; d++) {
       if (isNativeChromeNode(drawers[d])) continue;
@@ -683,7 +694,10 @@
   function persistCrmLocaleValue(locale) {
     var value = crmLocaleValue(locale);
     try {
-      if (root.localStorage && root.localStorage.setItem) root.localStorage.setItem("locale", value);
+      if (root.localStorage && root.localStorage.setItem) {
+        root.localStorage.setItem("locale", value);
+        root.localStorage.setItem("spv.locale", locale === "de" ? "de" : "en");
+      }
     } catch (e) {}
     try {
       var raw = root.localStorage && root.localStorage.getItem && root.localStorage.getItem("currentWorkspaceMemberState");
@@ -736,6 +750,8 @@
       },
     };
     var url = (parsedUrl.origin || AUTH_ORIGIN) + "/metadata";
+    persistCrmLocaleValue(clean);
+    applyWorkspaceUiLocalization(clean);
     return Promise.resolve(
       root.fetch(url, {
         method: "POST",
@@ -746,14 +762,34 @@
     )
       .then(function (response) {
         if (response && response.ok === false) {
-          return { synced: false, skipped: false, reason: "http-error" };
+          return { synced: false, clientApplied: true, skipped: false, reason: "http-error" };
         }
-        persistCrmLocaleValue(clean);
+        if (response && typeof response.json === "function") {
+          return Promise.resolve(response.json())
+            .catch(function () {
+              return null;
+            })
+            .then(function (payload) {
+              if (payload && Array.isArray(payload.errors) && payload.errors.length > 0) {
+                var msg = String((payload.errors[0] && payload.errors[0].message) || "graphql-error");
+                return {
+                  synced: false,
+                  clientApplied: true,
+                  skipped: false,
+                  reason: "graphql-error",
+                  error: msg,
+                  locale: crmLocaleValue(clean),
+                };
+              }
+              reloadWorkspace();
+              return { synced: true, clientApplied: true, locale: crmLocaleValue(clean), workspaceMemberId: workspaceMemberId };
+            });
+        }
         reloadWorkspace();
-        return { synced: true, locale: crmLocaleValue(clean), workspaceMemberId: workspaceMemberId };
+        return { synced: true, clientApplied: true, locale: crmLocaleValue(clean), workspaceMemberId: workspaceMemberId };
       })
       .catch(function () {
-        return { synced: false, skipped: false, reason: "network" };
+        return { synced: false, clientApplied: true, skipped: false, reason: "network" };
       });
   }
 
@@ -1249,11 +1285,12 @@
 
   function isNarrowMobile() {
     try {
+      if (isNative()) return true;
       var width =
         (root.innerWidth || 0) ||
         (root.document && root.document.documentElement && root.document.documentElement.clientWidth) ||
         0;
-      return width > 0 && width <= 640;
+      return width > 0 && width <= 1400;
     } catch (e) {
       return true;
     }
@@ -1278,24 +1315,323 @@
     return copy().untitledTask;
   }
 
+  var WORKSPACE_UI_COPY = [
+    { en: "Opportunities", de: "Deals" },
+    { en: "All Opportunities", de: "Alle Deals" },
+    { en: "Companies", de: "Firmen" },
+    { en: "All Companies", de: "Alle Firmen" },
+    { en: "People", de: "Kontakte" },
+    { en: "All People", de: "Alle Kontakte" },
+    { en: "Tasks", de: "Aufgaben" },
+    { en: "All Tasks", de: "Alle Aufgaben" },
+    { en: "Notes", de: "Notizen" },
+    { en: "Add New", de: "Neu anlegen" },
+    { en: "Add note", de: "Notiz hinzufügen" },
+    { en: "New note", de: "Neue Notiz" },
+    { en: "Filter", de: "Filtern" },
+    { en: "Sort", de: "Sortieren" },
+    { en: "Options", de: "Optionen" },
+    { en: "Close date", de: "Abschlussdatum" },
+    { en: "Amount", de: "Betrag" },
+    { en: "Stage", de: "Phase" },
+    { en: "Point of Contact", de: "Ansprechpartner" },
+    { en: "Company", de: "Firma" },
+    { en: "Owner", de: "Verantwortlich" },
+    { en: "Phones", de: "Telefon" },
+    { en: "Emails", de: "E-Mails" },
+    { en: "Due Date", de: "Fälligkeitsdatum" },
+    { en: "Due date", de: "Fälligkeitsdatum" },
+    { en: "Status", de: "Status" },
+    { en: "Assignee", de: "Zuständig" },
+    { en: "Created at", de: "Erstellt am" },
+    { en: "Timeline", de: "Verlauf" },
+    { en: "Files", de: "Dateien" },
+    { en: "Calendar", de: "Kalender" },
+    { en: "Settings", de: "Einstellungen" },
+    { en: "Profile", de: "Profil" },
+    { en: "Page not found", de: "Seite nicht gefunden" },
+  ];
+
+  function applyWorkspaceUiLocalization(lang) {
+    if (!root.document || !isSignedInWorkspace()) return { updated: 0 };
+    var target = lang === "de" || lang === "en" ? lang : locale();
+    var updated = 0;
+    var nodes = queryAll("h1, h2, h3, button, [role='tab'], [role='columnheader'], label, span");
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (!node || isNativeChromeNode(node)) continue;
+      if (node.children && node.children.length > 0) continue;
+      var raw = String(node.textContent || "").replace(/\s+/g, " ").trim();
+      if (!raw || raw.length > 48) continue;
+      for (var c = 0; c < WORKSPACE_UI_COPY.length; c++) {
+        var pair = WORKSPACE_UI_COPY[c];
+        if (raw === pair.en || raw === pair.de) {
+          var next = target === "de" ? pair.de : pair.en;
+          if (raw !== next) {
+            node.textContent = next;
+            updated += 1;
+          }
+          break;
+        }
+      }
+    }
+    return { updated: updated, locale: target };
+  }
+
+  function isUntitledPlaceholder(text) {
+    var clean = String(text || "").trim().toLowerCase();
+    return !clean || clean === "untitled" || clean === "untitled task" || clean === "unbenannte aufgabe";
+  }
+
+  function meaningfulTaskTitle(extraTexts, index) {
+    var prefix = locale() === "de" ? "Aufgabe" : "Task";
+    if (extraTexts && extraTexts.length) {
+      for (var i = 0; i < extraTexts.length; i++) {
+        var candidate = String(extraTexts[i] || "").trim();
+        if (!candidate || isUntitledPlaceholder(candidate)) continue;
+        if (candidate.length <= 42) {
+          return prefix + " · " + candidate;
+        }
+      }
+    }
+    if (typeof index === "number" && index >= 0) {
+      return prefix + " #" + String(index + 1);
+    }
+    return untitledTaskLabel();
+  }
+
   function applyUntitledTaskFallback() {
     if (!root.document || !isTasksPath(currentUrl().pathname)) return { updated: 0 };
-    var label = untitledTaskLabel();
     var updated = 0;
     var nodes = queryAll("a, span, div, p, td, [role='cell'], [role='gridcell'], [data-spv-mobile-card='true']");
+    var idx = 0;
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
       if (isNativeChromeNode(node)) continue;
       var text = String(node.textContent || "").trim();
-      if (text === "Untitled" || text === "Untitled task" || text === "Unbenannte Aufgabe") {
+      if (isUntitledPlaceholder(text) && text.length > 0) {
         if (node.children && node.children.length) continue;
+        var label = meaningfulTaskTitle([], idx);
+        idx += 1;
         if (node.textContent !== label) {
           node.textContent = label;
           updated += 1;
         }
       }
     }
-    return { updated: updated, label: label };
+    return { updated: updated, label: untitledTaskLabel() };
+  }
+
+  var EMPTY_FIELD_CANONICAL = {
+    "close date": "close_date",
+    "abschlussdatum": "close_date",
+    "owner": "owner",
+    "verantwortlich": "owner",
+    "phones": "phones",
+    "telefon": "phones",
+    "linkedin": "linkedin",
+    "emails": "emails",
+    "email": "emails",
+    "e-mail": "emails",
+    "city": "city",
+    "stadt": "city",
+    "address": "address",
+    "adresse": "address",
+    "domain": "domain",
+    "job title": "job_title",
+    "position": "job_title",
+    "point of contact": "poc",
+    "ansprechpartner": "poc",
+    "company": "company",
+    "firma": "company",
+    "employees": "employees",
+    "mitarbeiter": "employees",
+    "arr": "arr",
+    "due date": "due_date",
+    "fälligkeitsdatum": "due_date",
+    "assignee": "assignee",
+    "zuständig": "assignee",
+    "website": "website",
+    "x": "x",
+    "twitter": "x",
+    "amount": "amount",
+    "betrag": "amount",
+    "created by": "created_by",
+    "erstellt von": "created_by",
+    "relations": "relations",
+    "verknüpfungen": "relations",
+    "description": "description",
+    "beschreibung": "description",
+    "tags": "tags",
+    "domain name": "domain",
+    "account owner": "owner",
+    "annual recurring revenue": "arr",
+    "ideal customer profile": "icp",
+    "body": "body",
+    "created at": "created_at",
+    "erstellt am": "created_at",
+    "creation date": "created_at",
+    "erstellungsdatum": "created_at",
+  };
+
+  var EMPTY_FIELD_LABELS = {
+    "close date": true,
+    "abschlussdatum": true,
+    "owner": true,
+    "verantwortlich": true,
+    "phones": true,
+    "telefon": true,
+    "linkedin": true,
+    "emails": true,
+    "email": true,
+    "e-mail": true,
+    "city": true,
+    "stadt": true,
+    "address": true,
+    "adresse": true,
+    "domain": true,
+    "job title": true,
+    "position": true,
+    "point of contact": true,
+    "ansprechpartner": true,
+    "company": true,
+    "firma": true,
+    "employees": true,
+    "mitarbeiter": true,
+    "arr": true,
+    "due date": true,
+    "fälligkeitsdatum": true,
+    "assignee": true,
+    "zuständig": true,
+    "website": true,
+    "x": true,
+    "twitter": true,
+    "amount": true,
+    "betrag": true,
+    "created by": true,
+    "erstellt von": true,
+    "relations": true,
+    "verknüpfungen": true,
+    "description": true,
+    "beschreibung": true,
+    "tags": true,
+    "domain name": true,
+    "account owner": true,
+    "annual recurring revenue": true,
+    "ideal customer profile": true,
+    "body": true,
+    "created at": true,
+    "erstellt am": true,
+    "creation date": true,
+    "erstellungsdatum": true,
+  };
+
+  function emptyFieldLabel() {
+    return copy().notSet || (locale() === "de" ? "Nicht gesetzt" : "Not set");
+  }
+
+  function applyEmptyFieldCleanup() {
+    if (!root.document || !isRecordDetailPath(currentUrl().pathname)) return { cleaned: 0 };
+    var cleaned = 0;
+    var labelText = emptyFieldLabel();
+    var nodes = queryAll("span, div, p");
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (!node || isNativeChromeNode(node)) continue;
+      if (node.children && node.children.length > 0) continue;
+      var alreadyMarked = node.getAttribute && node.getAttribute("data-spv-empty-field") === "true";
+      var raw = String(node.textContent || "").replace(/\s+/g, " ").trim();
+      if (alreadyMarked) {
+        if ((raw === "—" || raw === "Nicht gesetzt" || raw === "Not set") && raw !== labelText) {
+          node.textContent = labelText;
+          cleaned += 1;
+        }
+        continue;
+      }
+      var lower = raw.toLowerCase();
+      if (!raw || !EMPTY_FIELD_LABELS[lower]) continue;
+      if (node.closest && node.closest("[class*='Timeline'], [data-testid*='timeline']")) continue;
+      var row = node.parentElement;
+      var hops = 0;
+      var matchedLabelSibling = false;
+      while (row && hops < 7 && row !== root.document.body) {
+        var rowTestId = row.getAttribute ? String(row.getAttribute("data-testid") || "") : "";
+        if (rowTestId === "record-fields-widget") break;
+        var rowTextLen = String(row.textContent || "").length;
+        if (hops >= 4 && rowTextLen > 240) break;
+        var leaves = [];
+        try {
+          if (row.querySelectorAll) leaves = Array.prototype.slice.call(row.querySelectorAll("span, div, label, p"));
+        } catch (e) {}
+        var occurrences = [];
+        var canon = EMPTY_FIELD_CANONICAL[lower] || lower;
+        for (var l = 0; l < leaves.length; l++) {
+          if (leaves[l].children && leaves[l].children.length > 0) continue;
+          var leafLower = String(leaves[l].textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+          if (
+            leafLower === lower ||
+            (EMPTY_FIELD_CANONICAL[leafLower] && EMPTY_FIELD_CANONICAL[leafLower] === canon)
+          ) {
+            occurrences.push(leaves[l]);
+          }
+        }
+        if (occurrences.length >= 2 && occurrences[occurrences.length - 1] === node) {
+          matchedLabelSibling = true;
+          break;
+        }
+        row = row.parentElement;
+        hops += 1;
+      }
+      if (matchedLabelSibling) {
+        node.textContent = labelText;
+        if (node.setAttribute) node.setAttribute("data-spv-empty-field", "true");
+        cleaned += 1;
+      }
+    }
+    return { cleaned: cleaned };
+  }
+
+  function cleanNotFoundDemoData() {
+    if (!root.document || !root.document.body) return { removed: 0 };
+    var bodyText = String(root.document.body.textContent || "");
+    var hasDemo =
+      bodyText.indexOf("Tim Apple") !== -1 ||
+      bodyText.indexOf("Phil Schiller") !== -1 ||
+      bodyText.indexOf("Jony Ive") !== -1;
+    if (!hasDemo) return { removed: 0 };
+    var isNotFound =
+      /seite nicht gefunden|page not found|404/i.test(bodyText) ||
+      !isRecordListPath(currentUrl().pathname);
+    if (!isNotFound) return { removed: 0 };
+    var removed = 0;
+    var candidates = queryAll("div, section, main, aside, table, ul");
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el || !el.parentNode || isNativeChromeNode(el)) continue;
+      if (el.id === "root" || el === root.document.body || el === root.document.documentElement) continue;
+      var txt = String(el.textContent || "");
+      if (
+        (txt.indexOf("Tim Apple") !== -1 || txt.indexOf("Phil Schiller") !== -1 || txt.indexOf("Jony Ive") !== -1) &&
+        !/seite nicht gefunden|page not found|zurück|back to|not found/i.test(txt)
+      ) {
+        el.parentNode.removeChild(el);
+        removed += 1;
+      }
+    }
+    return { removed: removed };
+  }
+
+  function enhanceNoteCards() {
+    if (!root.document || !isRecordDetailPath(currentUrl().pathname)) return { enhanced: 0 };
+    var enhanced = 0;
+    var cards = queryAll("[class*='NoteCard'], [class*='note-card'], [data-testid*='note-card'], [class*='ActivityCard']");
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (!card || isNativeChromeNode(card)) continue;
+      if (card.setAttribute) card.setAttribute("data-spv-note-card", "true");
+      enhanced += 1;
+    }
+    return { enhanced: enhanced };
   }
 
   function escapeHtml(value) {
@@ -1334,21 +1670,35 @@
     return tableRecordId;
   }
 
+  function objectSegmentForKind(kind) {
+    if (kind === "deals") return "opportunity";
+    if (kind === "companies") return "company";
+    if (kind === "contacts") return "person";
+    if (kind === "tasks") return "task";
+    return "";
+  }
+
+  function hrefMatchesKind(href, kind) {
+    var seg = objectSegmentForKind(kind);
+    if (!seg) return /\/object\/(opportunity|person|task|company)\//i.test(String(href || ""));
+    return String(href || "").toLowerCase().indexOf("/object/" + seg + "/") !== -1;
+  }
+
   function constructedRecordHref(recordId) {
     if (!recordId) return "";
-    var kind = currentListKind();
-    if (kind === "deals") return "/object/opportunity/" + recordId;
-    if (kind === "contacts") return "/object/person/" + recordId;
-    if (kind === "tasks") return "/object/task/" + recordId;
-    return "";
+    var seg = objectSegmentForKind(currentListKind());
+    if (!seg) return "";
+    return "/object/" + seg + "/" + recordId;
   }
 
   function recordHrefFromNode(node) {
     if (!node) return "";
+    var kind = currentListKind();
     var href = "";
     if (node.tagName === "A" || (node.getAttribute && node.getAttribute("href"))) {
       href = node.href || (node.getAttribute && node.getAttribute("href")) || "";
-      if (/\/object\/(opportunity|person|task|company)\//i.test(href)) return href;
+      if (hrefMatchesKind(href, kind)) return href;
+      if (kind && /\/object\/(opportunity|person|task|company)\//i.test(href)) return "";
     }
     var links = [];
     try {
@@ -1366,7 +1716,7 @@
     }
     for (var l = 0; l < links.length; l++) {
       href = links[l].href || (links[l].getAttribute && links[l].getAttribute("href")) || "";
-      if (/\/object\/(opportunity|person|task|company)\//i.test(href)) return href;
+      if (hrefMatchesKind(href, kind)) return href;
     }
     var recordId = recordIdFromNode(node);
     if (!recordId) {
@@ -1377,7 +1727,15 @@
         recordId = recordIdFromNode(nested);
       } catch (e2) {}
     }
-    return constructedRecordHref(recordId);
+    var constructed = constructedRecordHref(recordId);
+    if (constructed) return constructed;
+    if (!kind) {
+      for (var l2 = 0; l2 < links.length; l2++) {
+        href = links[l2].href || (links[l2].getAttribute && links[l2].getAttribute("href")) || "";
+        if (/\/object\/(opportunity|person|task|company)\//i.test(href)) return href;
+      }
+    }
+    return "";
   }
 
   function looksLikeHeaderRow(node) {
@@ -1422,6 +1780,7 @@
 
   function cellTexts(node) {
     var texts = [];
+    var seenTexts = {};
     var cells = [];
     try {
       if (node.querySelectorAll) {
@@ -1436,7 +1795,11 @@
     for (var i = 0; i < cells.length; i++) {
       if (isNativeChromeNode(cells[i])) continue;
       var text = nodeText(cells[i]);
-      if (text) texts.push(text);
+      if (!text) continue;
+      var norm = text.toLowerCase();
+      if (seenTexts[norm]) continue;
+      seenTexts[norm] = true;
+      texts.push(text);
     }
     if (!texts.length) {
       var whole = nodeText(node);
@@ -1446,11 +1809,11 @@
   }
 
   function looksLikeAmount(text) {
-    return /(?:€|\$|EUR|USD)\s?\d|\d[\d.,\s]*\s?(?:€|\$|EUR)/i.test(text);
+    return /(?:€|\$|EUR|USD)\s?\d|\d[\d.,\s]*[kKmM]?\s?(?:€|\$|EUR)/i.test(text);
   }
 
   function looksLikeStage(text) {
-    return /^(new|screening|meeting|proposal|customer|won|lost|neu|angebot|kunde|verloren|gewonnen|todo|in progress|done|offen|erledigt)$/i.test(
+    return /^(new|incoming|screening|qualification|meeting|proposal|negotiation|customer|won|lost|closed won|closed lost|neu|eingehend|qualifizierung|angebot|verhandlung|kunde|verloren|gewonnen|todo|to do|in progress|done|offen|in arbeit|erledigt)$/i.test(
       String(text || "").trim(),
     );
   }
@@ -1458,6 +1821,7 @@
   function currentListKind() {
     var path = String(currentUrl().pathname || "").toLowerCase();
     if (path.indexOf("/objects/opportunities") === 0 || path.indexOf("/object/opportunity/") === 0) return "deals";
+    if (path.indexOf("/objects/companies") === 0 || path.indexOf("/object/company/") === 0) return "companies";
     if (path.indexOf("/objects/people") === 0 || path.indexOf("/object/person/") === 0) return "contacts";
     if (path.indexOf("/objects/tasks") === 0 || path.indexOf("/object/task/") === 0) return "tasks";
     return "";
@@ -1467,6 +1831,8 @@
     var records = [];
     var seen = {};
     if (!root.document) return records;
+    var kind = currentListKind();
+    var seg = objectSegmentForKind(kind);
     var selectors = [
       "[data-testid^='row-id-']",
       "[data-table-row]",
@@ -1487,13 +1853,16 @@
       var found = queryAll(selectors[s]);
       for (var f = 0; f < found.length; f++) nodes.push(found[f]);
     }
-    var links = queryAll("a[href*='/object/opportunity/'], a[href*='/object/person/'], a[href*='/object/task/']");
+    var linkSelector = seg
+      ? "a[href*='/object/" + seg + "/']"
+      : "a[href*='/object/opportunity/'], a[href*='/object/company/'], a[href*='/object/person/'], a[href*='/object/task/']";
+    var links = queryAll(linkSelector);
     for (var k = 0; k < links.length; k++) {
       var host = links[k];
       var parent = host.parentElement || host.parentNode;
       var hops = 0;
       while (parent && hops < 6) {
-        if (isSourceRecordNode(parent) || recordHrefFromNode(parent)) {
+        if (isSourceRecordNode(parent) && hrefMatchesKind(recordHrefFromNode(parent), kind)) {
           nodes.push(parent);
           break;
         }
@@ -1506,8 +1875,19 @@
       var node = nodes[i];
       if (!isSourceRecordNode(node) && !(node.tagName === "A" && recordHrefFromNode(node))) continue;
       var href = recordHrefFromNode(node);
+      if (kind && href && !hrefMatchesKind(href, kind)) continue;
       var texts = cellTexts(node);
-      var title = texts[0] || nodeText(node);
+      var cleanAvatarText = function (val) {
+        var s = String(val || "").trim().replace(/^-\s*/, "");
+        if (s.length > 2 && /^[A-ZÄÖÜ]$/.test(s.charAt(0)) && s.charAt(0) === s.charAt(1) && /[a-zäöüß]/.test(s.charAt(2))) {
+          return s.slice(1);
+        }
+        return s;
+      };
+      var title = cleanAvatarText(texts[0] || nodeText(node));
+      if (kind === "tasks" && isUntitledPlaceholder(title)) {
+        title = meaningfulTaskTitle(texts.slice(1), records.length);
+      }
       if (!title) continue;
       var key = href || title + "::" + texts.join("|");
       if (seen[key]) continue;
@@ -1516,9 +1896,16 @@
       var stage = "";
       var subtitle = "";
       for (var t = 1; t < texts.length; t++) {
-        if (!amount && looksLikeAmount(texts[t])) amount = texts[t];
-        else if (!stage && looksLikeStage(texts[t])) stage = texts[t];
-        else if (!subtitle && texts[t] !== title) subtitle = texts[t];
+        var cell = texts[t];
+        if (!cell || cell.toLowerCase() === title.toLowerCase()) continue;
+        if (kind === "tasks" && isUntitledPlaceholder(cell)) continue;
+        if (looksLikeAmount(cell)) {
+          if (!amount) amount = cell;
+        } else if (looksLikeStage(cell)) {
+          if (!stage) stage = cell;
+        } else if (!subtitle && cell.toLowerCase() !== amount.toLowerCase()) {
+          subtitle = cleanAvatarText(cell);
+        }
       }
       records.push({
         title: title,
@@ -1527,14 +1914,41 @@
         stage: stage,
         href: href,
         source: node,
-        kind: currentListKind(),
+        kind: kind,
       });
     }
     return records;
   }
 
   function isDocumentRootNode(node) {
-    return !node || node === root.document || node === root.document.body || node === root.document.documentElement;
+    if (!node) return true;
+    if (node === root.document || node === root.document.body || node === root.document.documentElement) return true;
+    if (node.id === "root" || node.tagName === "MAIN") return true;
+    return false;
+  }
+
+  function findListContainerForSource(sourceNode) {
+    if (!sourceNode) return null;
+    var cur = sourceNode.parentElement || sourceNode.parentNode;
+    var best = null;
+    var hops = 0;
+    while (cur && hops < 8 && !isDocumentRootNode(cur)) {
+      var cls = nodeClassName(cur);
+      var role = (cur.getAttribute && cur.getAttribute("role")) || "";
+      if (
+        cur.tagName === "TABLE" ||
+        role === "table" ||
+        role === "grid" ||
+        hasClassToken(cur, "rdg") ||
+        /RecordTable|record-table|RecordBoard|record-board/i.test(cls)
+      ) {
+        best = cur;
+      }
+      if (!best) best = cur;
+      cur = cur.parentElement || cur.parentNode;
+      hops += 1;
+    }
+    return best;
   }
 
   function markMobileSources(records) {
@@ -1545,55 +1959,75 @@
       node.setAttribute("data-spv-mobile-card", "true");
       node.setAttribute("data-spv-mobile-source", "true");
       marked += 1;
-      var parent = node.parentElement || node.parentNode;
-      if (parent && parent.setAttribute && !isNativeChromeNode(parent) && !isDocumentRootNode(parent)) {
-        parent.setAttribute("data-spv-mobile-list", "true");
-        parent.setAttribute("data-spv-mobile-source", "true");
+      var container = findListContainerForSource(node);
+      if (container && container.setAttribute && !isNativeChromeNode(container) && !isDocumentRootNode(container)) {
+        container.setAttribute("data-spv-mobile-list", "true");
+        container.setAttribute("data-spv-mobile-source", "true");
+      } else {
+        var parent = node.parentElement || node.parentNode;
+        if (parent && parent.setAttribute && !isNativeChromeNode(parent) && !isDocumentRootNode(parent)) {
+          parent.setAttribute("data-spv-mobile-list", "true");
+          parent.setAttribute("data-spv-mobile-source", "true");
+        }
       }
     }
     return marked;
   }
 
-  function ensureMobileCardsHost() {
+  function ensureMobileCardsHost(records) {
     if (!root.document) return null;
     var host = root.document.getElementById("spv-native-mobile-cards");
-    if (host) return host;
-    host = root.document.createElement("section");
-    host.id = "spv-native-mobile-cards";
-    host.setAttribute("aria-live", "polite");
-    var mount = root.document.body || root.document.documentElement;
-    mount.appendChild(host);
-    host.addEventListener("click", function (event) {
-      var stageChip =
-        event.target && event.target.closest ? event.target.closest("[data-spv-stage-chip]") : null;
-      if (stageChip) {
-        event.preventDefault();
-        event.stopPropagation();
-        openStagePicker({
-          href: stageChip.getAttribute("data-href") || "",
-          stage: stageChip.getAttribute("data-stage") || nodeText(stageChip),
-          sourceIndex: Number(stageChip.getAttribute("data-source-index") || "-1"),
-        });
-        return;
+    if (!host) {
+      host = root.document.createElement("section");
+      host.id = "spv-native-mobile-cards";
+      host.setAttribute("aria-live", "polite");
+      host.addEventListener("click", function (event) {
+        var stageChip =
+          event.target && event.target.closest ? event.target.closest("[data-spv-stage-chip]") : null;
+        if (stageChip) {
+          event.preventDefault();
+          event.stopPropagation();
+          openStagePicker({
+            href: stageChip.getAttribute("data-href") || "",
+            stage: stageChip.getAttribute("data-stage") || nodeText(stageChip),
+            sourceIndex: Number(stageChip.getAttribute("data-source-index") || "-1"),
+          });
+          return;
+        }
+        var card = event.target && event.target.closest ? event.target.closest("[data-spv-mobile-card]") : null;
+        if (!card) return;
+        var href = card.getAttribute("data-href") || "";
+        if (href && root.location) {
+          event.preventDefault();
+          root.location.href = href;
+        }
+      });
+    }
+    var targetContainer = null;
+    if (records && records.length && records[0].source) {
+      targetContainer = findListContainerForSource(records[0].source);
+    }
+    if (targetContainer && targetContainer.parentNode && targetContainer.parentNode !== host) {
+      if (host.parentNode !== targetContainer.parentNode || host.nextSibling !== targetContainer) {
+        targetContainer.parentNode.insertBefore(host, targetContainer);
       }
-      var card = event.target && event.target.closest ? event.target.closest("[data-spv-mobile-card]") : null;
-      if (!card) return;
-      var href = card.getAttribute("data-href") || "";
-      if (href && root.location) {
-        event.preventDefault();
-        root.location.href = href;
-      }
-    });
+    } else if (!host.parentNode) {
+      var fallbackMount =
+        (root.document.querySelector && (root.document.querySelector("main") || root.document.getElementById("root"))) ||
+        root.document.body ||
+        root.document.documentElement;
+      if (fallbackMount) fallbackMount.appendChild(host);
+    }
     return host;
   }
 
   function renderMobileRecordCards(records) {
-    var host = ensureMobileCardsHost();
+    var host = ensureMobileCardsHost(records);
     if (!host) return { rendered: 0 };
     var show =
       isSignedInWorkspace() &&
       isNarrowMobile() &&
-      /\/objects\/(opportunities|people|tasks)/.test(String(currentUrl().pathname || "").toLowerCase()) &&
+      /\/objects\/(opportunities|companies|people|tasks)/.test(String(currentUrl().pathname || "").toLowerCase()) &&
       records.length > 0;
     host.hidden = !show;
     if (!show) {
@@ -1605,21 +2039,24 @@
     var markup = "";
     for (var i = 0; i < records.length; i++) {
       var record = records[i];
+      var searchBlob = [record.title, record.subtitle, record.amount, record.stage].join(" ").toLowerCase();
       markup +=
         "<button type='button' class='spv-mobile-card' data-spv-mobile-card='true' data-href='" +
         escapeHtml(record.href) +
         "' data-search='" +
-        escapeHtml([record.title, record.subtitle, record.amount, record.stage].join(" ")) +
+        escapeHtml(searchBlob) +
         "'>" +
-        "<p class='spv-mobile-card-title'>" +
+        "<span class='spv-mobile-card-title'>" +
         escapeHtml(record.title) +
-        "</p>" +
+        "</span>" +
         (record.subtitle
-          ? "<p class='spv-mobile-card-subtitle'>" + escapeHtml(record.subtitle) + "</p>"
+          ? "<span class='spv-mobile-card-subtitle'>" + escapeHtml(record.subtitle) + "</span>"
           : "") +
         "<div class='spv-mobile-card-meta'>" +
-        (record.amount ? "<span class='spv-mobile-card-amount'>" + escapeHtml(record.amount) + "</span>" : "") +
-        (record.kind === "deals" && record.stage
+        (record.amount
+          ? "<span class='spv-mobile-card-amount'>" + escapeHtml(record.amount) + "</span>"
+          : "") +
+        (record.stage
           ? "<span class='spv-mobile-stage-chip' data-spv-stage-chip='true' data-stage='" +
             escapeHtml(record.stage) +
             "' data-href='" +
@@ -1869,7 +2306,77 @@
     return "";
   }
 
+  var resolvedContactCache = {};
+
+  function resolveLinkedPersonContact() {
+    var path = String(currentUrl().pathname || "");
+    if (path.indexOf("/object/opportunity/") !== 0) return null;
+    if (resolvedContactCache[path]) return resolvedContactCache[path];
+    var personLink = firstHref("a[href*='/object/person/']");
+    if (!personLink) return null;
+    var match = personLink.match(/\/object\/person\/([^/?#]+)/i);
+    if (!match || !root.fetch) return null;
+    var personId = match[1];
+    resolvedContactCache[path] = { loading: true, email: "", phone: "" };
+    var parsedUrl = currentUrl();
+    var headers = { "Content-Type": "application/json" };
+    var token = readAccessToken();
+    if (token) headers.Authorization = "Bearer " + token;
+    var gqlUrl = (parsedUrl.origin || AUTH_ORIGIN) + "/graphql";
+    Promise.resolve(
+      root.fetch(gqlUrl, {
+        method: "POST",
+        credentials: "include",
+        headers: headers,
+        body: JSON.stringify({
+          query:
+            "query SPVPersonContact($id: UUID!) { person(filter: { id: { eq: $id } }) { emails { primaryEmail } phones { primaryPhoneNumber } } }",
+          variables: { id: personId },
+        }),
+      }),
+    )
+      .then(function (res) {
+        return res && res.json ? res.json() : null;
+      })
+      .then(function (payload) {
+        var person = payload && payload.data && payload.data.person;
+        var email = person && person.emails && person.emails.primaryEmail ? "mailto:" + person.emails.primaryEmail : "";
+        var phone = person && person.phones && person.phones.primaryPhoneNumber ? "tel:" + String(person.phones.primaryPhoneNumber).replace(/[^\d+]/g, "") : "";
+        resolvedContactCache[path] = { loading: false, email: email, phone: phone };
+        if (email || phone) ensureQuickActions();
+      })
+      .catch(function () {
+        resolvedContactCache[path] = { loading: false, email: "", phone: "" };
+      });
+    return resolvedContactCache[path];
+  }
+
+  function clickNoteAddButton() {
+    var btns = queryAll("button, [role='button'], a");
+    for (var i = 0; i < btns.length; i++) {
+      if (isNativeChromeNode(btns[i])) continue;
+      var txt = String(
+        ((btns[i].getAttribute && (btns[i].getAttribute("aria-label") || btns[i].getAttribute("title"))) || "") +
+          " " +
+          (btns[i].innerText || btns[i].textContent || ""),
+      ).toLowerCase();
+      if (/\b(add note|new note|create note|notiz hinzufügen|neue notiz)\b/.test(txt)) {
+        return clickNode(btns[i]);
+      }
+    }
+    var editor = queryAll("textarea, [contenteditable='true']");
+    for (var e = 0; e < editor.length; e++) {
+      if (isNativeChromeNode(editor[e])) continue;
+      if (typeof editor[e].focus === "function") {
+        editor[e].focus();
+        return true;
+      }
+    }
+    return false;
+  }
+
   function openNoteComposer() {
+    if (clickNoteAddButton()) return true;
     var candidates = queryAll("button, a, [role='button'], [role='tab']");
     for (var i = 0; i < candidates.length; i++) {
       if (isNativeChromeNode(candidates[i])) continue;
@@ -1879,7 +2386,15 @@
           (candidates[i].innerText || candidates[i].textContent || ""),
       ).toLowerCase();
       if (/\b(note|notiz|notes|notizen)\b/.test(label)) {
-        return clickNode(candidates[i]);
+        var clicked = clickNode(candidates[i]);
+        if (clicked && typeof root.setTimeout === "function") {
+          root.setTimeout(function () {
+            if (!clickNoteAddButton()) {
+              root.setTimeout(clickNoteAddButton, 300);
+            }
+          }, 150);
+        }
+        return clicked;
       }
     }
     return false;
@@ -1907,6 +2422,13 @@
     var labels = copy();
     var phone = firstPhoneOrEmail("tel");
     var email = firstPhoneOrEmail("mailto");
+    if (!phone || !email) {
+      var linked = resolveLinkedPersonContact();
+      if (linked) {
+        if (!phone && linked.phone) phone = linked.phone;
+        if (!email && linked.email) email = linked.email;
+      }
+    }
     var markup = "";
     if (phone) {
       markup += "<a data-spv-quick='call' href='" + phone + "'>" + labels.call + "</a>";
@@ -1980,11 +2502,11 @@
       try {
         if (rootNode.querySelectorAll) {
           candidates = Array.prototype.slice.call(
-            rootNode.querySelectorAll("button, [role='button'], [class*='Chip'], [class*='chip'], [data-testid*='select']"),
+            rootNode.querySelectorAll("button, [role='button'], [class*='Chip'], [class*='chip'], [data-testid*='select'], span, div"),
           );
         }
       } catch (e) {}
-      if (!candidates.length) candidates = queryAll("button, [role='button'], [class*='Chip'], [class*='chip']");
+      if (!candidates.length) candidates = queryAll("button, [role='button'], [class*='Chip'], [class*='chip'], span, div");
       for (var c = 0; c < candidates.length; c++) {
         if (isNativeChromeNode(candidates[c])) continue;
         var label = (
@@ -2002,14 +2524,31 @@
     return null;
   }
 
+  var STAGE_ALIASES = {
+    new: ["new", "neu", "incoming", "eingehend"],
+    neu: ["new", "neu", "incoming", "eingehend"],
+    incoming: ["incoming", "new", "neu", "eingehend"],
+    screening: ["screening", "qualifizierung", "qualification"],
+    meeting: ["meeting"],
+    proposal: ["proposal", "angebot"],
+    angebot: ["proposal", "angebot"],
+    customer: ["customer", "kunde", "won", "gewonnen"],
+    kunde: ["customer", "kunde", "won", "gewonnen"],
+    lost: ["lost", "verloren"],
+    verloren: ["lost", "verloren"],
+  };
+
   function clickStageOption(stage) {
     var wanted = String(stage || "")
       .trim()
       .toLowerCase();
-    var options = queryAll("[role='option'], [role='menuitem'], [data-testid*='option'], button, li");
+    var aliases = STAGE_ALIASES[wanted] || [wanted];
+    var options = queryAll("[role='option'], [role='menuitem'], [data-testid*='option'], button, li, div, span");
     for (var i = 0; i < options.length; i++) {
       if (isNativeChromeNode(options[i])) continue;
-      if (nodeText(options[i]).toLowerCase() === wanted) {
+      if (options[i].children && options[i].children.length > 2) continue;
+      var txt = nodeText(options[i]).toLowerCase();
+      if (aliases.indexOf(txt) !== -1) {
         return clickNode(options[i]);
       }
     }
@@ -2115,7 +2654,19 @@
         if (isNativeChromeNode(target) && !(target.closest && target.closest("#spv-native-mobile-cards"))) return;
         var chip = target.closest
           ? target.closest("[data-spv-stage-chip], [class*='Chip'], [class*='chip'], button, [role='button']")
-          : target;
+          : null;
+        if (!chip) {
+          var walk = target;
+          var hops = 0;
+          while (walk && hops < 4 && walk !== root.document.body) {
+            if (!isNativeChromeNode(walk) && looksLikeStage(nodeText(walk))) {
+              chip = walk;
+              break;
+            }
+            walk = walk.parentElement;
+            hops += 1;
+          }
+        }
         if (!chip || isNativeChromeNode(chip)) return;
         var text = nodeText(chip);
         var label = (
@@ -2145,7 +2696,11 @@
         root.document.documentElement.lang = lang;
       }
     }
+    cleanNotFoundDemoData();
+    applyEmptyFieldCleanup();
+    applyWorkspaceUiLocalization();
     applyUntitledTaskFallback();
+    enhanceNoteCards();
     applyMobileRecordCards();
     ensureSearchTrigger();
     ensureMobileSearchBar();
@@ -2302,6 +2857,9 @@
     detectAccountKind: detectAccountKind,
     untitledTaskLabel: untitledTaskLabel,
     applyUntitledTaskFallback: applyUntitledTaskFallback,
+    applyEmptyFieldCleanup: applyEmptyFieldCleanup,
+    cleanNotFoundDemoData: cleanNotFoundDemoData,
+    applyWorkspaceUiLocalization: applyWorkspaceUiLocalization,
     applyMobileRecordCards: applyMobileRecordCards,
     collectMobileRecords: collectMobileRecords,
     renderMobileRecordCards: renderMobileRecordCards,

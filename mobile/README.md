@@ -129,7 +129,7 @@ Also required:
 - [ ] Universal Links + App Links files hosted as JSON (see `well-known/`)
 - [ ] Screenshots listed in `store-metadata/`
 - [ ] No external checkout links; Solo IAP only when RevenueCat keys are configured; Team plans stay on the web
-- [ ] Sign in with Apple is required if Google SSO is offered in the iOS app; the wrapper already registers the Apple sign-in entitlement and intercepts `/auth/apple`
+- [ ] Sign in with Apple is enabled by default for v1.5.2 (`SIWA_ENABLED = true` in `www/js/mobile-sso.js`, native iOS `ASAuthorizationController`, Android App Links `/auth/apple/redirect`). Requires Apple Services ID `com.scalepointventures.crm.siwa` and server endpoints `/auth/apple`, `/auth/apple/redirect`, `/auth/apple/mobile` on `app.crm.scalepoint-ventures.com` before store submission.
 
 ## CI
 
