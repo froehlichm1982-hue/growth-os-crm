@@ -86,11 +86,12 @@
 
   function isNarrowViewport() {
     try {
+      if (isNative()) return true;
       var width =
         (root.innerWidth || 0) ||
         (root.document && root.document.documentElement && root.document.documentElement.clientWidth) ||
         0;
-      return width > 0 && width <= 820;
+      return width > 0 && width <= 1400;
     } catch (e) {
       return true;
     }
@@ -119,6 +120,7 @@
           email: "E-Mail",
           note: "Notiz",
           untitledTask: "Offene Aufgabe",
+          notSet: "Nicht gesetzt",
           stage: "Phase",
           changeStage: "Phase ändern",
           soloPlan: "Solo-Plan",
@@ -147,6 +149,7 @@
           email: "Email",
           note: "Note",
           untitledTask: "Open task",
+          notSet: "Not set",
           stage: "Stage",
           changeStage: "Change stage",
           soloPlan: "Solo Plan",
@@ -176,7 +179,8 @@
       "#" + ACCOUNT_PANEL_ID + " .spv-account-signout{width:100%;background:#111E32;color:#fff;border-color:#111E32}" +
       "#" + ACCOUNT_PANEL_ID + " a{color:#0F766E}" +
       "html.growth-os-native.spv-native-bottom-nav body,html.growth-os-native.spv-native-bottom-nav #root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}" +
-      "@media (max-width:820px){html.growth-os-native.spv-mobile-sidebar-dismissed [data-spv-mobile-sidebar='true']:not([id^='spv-']):not([id^='spv-'] *){display:none!important;visibility:hidden!important;pointer-events:none!important}}" +
+      "html.growth-os-native.spv-mobile-sidebar-dismissed [data-spv-mobile-sidebar='true']:not([id^='spv-']):not([id^='spv-'] *){display:none!important;visibility:hidden!important;pointer-events:none!important}" +
+      "@media (min-width:768px){#spv-native-mobile-cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:calc(100vw - 64px);box-sizing:border-box;padding:0 20px calc(120px + env(safe-area-inset-bottom,0px))}}" +
       "html.growth-os-native #spv-native-bottom-nav:not([hidden]){display:flex!important;visibility:visible!important;pointer-events:auto!important}" +
       "#spv-native-search{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(58px + env(safe-area-inset-right,0px));z-index:2147483644;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;height:44px;padding:0 10px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#f5f5f0;color:#111e32;font:700 13px/1 Inter,system-ui,sans-serif}" +
       "#spv-native-search[hidden]{display:none!important}" +
@@ -207,7 +211,7 @@
       "#spv-native-stage-sheet h2{margin:4px 4px 12px;font:700 18px/1.3 Inter,system-ui,sans-serif}" +
       "#spv-native-stage-sheet button{display:flex;align-items:center;width:100%;min-height:44px;margin:0 0 8px;padding:10px 14px;border:1px solid rgba(17,30,50,0.16);border-radius:12px;background:#fff;color:#111e32;font:650 15px/1.2 Inter,system-ui,sans-serif;text-align:left}" +
       "#spv-native-stage-sheet button[aria-pressed='true']{background:#0f766e;border-color:#0f766e;color:#fff}" +
-      "@media (max-width:640px){html.growth-os-native .rdg-row,html.growth-os-native div.table-row,html.growth-os-native [data-table-row],html.growth-os-native [data-testid^='row-id-'],html.growth-os-native .record-board-card,html.growth-os-native [data-spv-mobile-card='true']{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.18);border-radius:14px;background:#fff;color:#111e32}}" +
+      "@media (max-width:1400px){html.growth-os-native .rdg-row,html.growth-os-native div.table-row,html.growth-os-native [data-table-row],html.growth-os-native [data-testid^='row-id-'],html.growth-os-native .record-board-card,html.growth-os-native [data-spv-mobile-card='true']{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(17,30,50,0.18);border-radius:14px;background:#fff;color:#111e32}}" +
       "html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-source='true'],html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-list='true'][data-spv-mobile-source='true'],html.growth-os-native.spv-mobile-cards-active .table-row[data-spv-mobile-source='true'],html.growth-os-native.spv-mobile-cards-active [data-testid^='row-id-'][data-spv-mobile-source='true']{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}" +
       "html.growth-os-native [data-spv-empty-field='true']{color:#64748b!important}" +
       "html.growth-os-native [data-spv-note-card='true']{background:#fff!important;color:#111e32!important;border:1px solid rgba(17,30,50,0.14)!important}" +
@@ -362,7 +366,7 @@
       }
     }
     var drawers = queryAll(
-      "aside, [id*='navigation-drawer'], [class*='NavigationDrawer'], nav[aria-label*='Navigation' i], nav[aria-label*='Seitenleiste' i]",
+      "aside, [id*='navigation-drawer'], [data-testid*='navigation-drawer'], [class*='NavigationDrawer'], [class*='navigation-drawer'], nav[aria-label*='Navigation' i], nav[aria-label*='Seitenleiste' i]",
     );
     for (var d = 0; d < drawers.length; d++) {
       if (isNativeChromeNode(drawers[d])) continue;
@@ -1281,11 +1285,12 @@
 
   function isNarrowMobile() {
     try {
+      if (isNative()) return true;
       var width =
         (root.innerWidth || 0) ||
         (root.document && root.document.documentElement && root.document.documentElement.clientWidth) ||
         0;
-      return width > 0 && width <= 640;
+      return width > 0 && width <= 1400;
     } catch (e) {
       return true;
     }
@@ -1453,6 +1458,20 @@
     "betrag": "amount",
     "created by": "created_by",
     "erstellt von": "created_by",
+    "relations": "relations",
+    "verknüpfungen": "relations",
+    "description": "description",
+    "beschreibung": "description",
+    "tags": "tags",
+    "domain name": "domain",
+    "account owner": "owner",
+    "annual recurring revenue": "arr",
+    "ideal customer profile": "icp",
+    "body": "body",
+    "created at": "created_at",
+    "erstellt am": "created_at",
+    "creation date": "created_at",
+    "erstellungsdatum": "created_at",
   };
 
   var EMPTY_FIELD_LABELS = {
@@ -1491,23 +1510,55 @@
     "betrag": true,
     "created by": true,
     "erstellt von": true,
+    "relations": true,
+    "verknüpfungen": true,
+    "description": true,
+    "beschreibung": true,
+    "tags": true,
+    "domain name": true,
+    "account owner": true,
+    "annual recurring revenue": true,
+    "ideal customer profile": true,
+    "body": true,
+    "created at": true,
+    "erstellt am": true,
+    "creation date": true,
+    "erstellungsdatum": true,
   };
+
+  function emptyFieldLabel() {
+    return copy().notSet || (locale() === "de" ? "Nicht gesetzt" : "Not set");
+  }
 
   function applyEmptyFieldCleanup() {
     if (!root.document || !isRecordDetailPath(currentUrl().pathname)) return { cleaned: 0 };
     var cleaned = 0;
+    var labelText = emptyFieldLabel();
     var nodes = queryAll("span, div, p");
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
       if (!node || isNativeChromeNode(node)) continue;
       if (node.children && node.children.length > 0) continue;
+      var alreadyMarked = node.getAttribute && node.getAttribute("data-spv-empty-field") === "true";
       var raw = String(node.textContent || "").replace(/\s+/g, " ").trim();
+      if (alreadyMarked) {
+        if ((raw === "—" || raw === "Nicht gesetzt" || raw === "Not set") && raw !== labelText) {
+          node.textContent = labelText;
+          cleaned += 1;
+        }
+        continue;
+      }
       var lower = raw.toLowerCase();
       if (!raw || !EMPTY_FIELD_LABELS[lower]) continue;
+      if (node.closest && node.closest("[class*='Timeline'], [data-testid*='timeline']")) continue;
       var row = node.parentElement;
       var hops = 0;
       var matchedLabelSibling = false;
-      while (row && hops < 4 && row !== root.document.body) {
+      while (row && hops < 7 && row !== root.document.body) {
+        var rowTestId = row.getAttribute ? String(row.getAttribute("data-testid") || "") : "";
+        if (rowTestId === "record-fields-widget") break;
+        var rowTextLen = String(row.textContent || "").length;
+        if (hops >= 4 && rowTextLen > 240) break;
         var leaves = [];
         try {
           if (row.querySelectorAll) leaves = Array.prototype.slice.call(row.querySelectorAll("span, div, label, p"));
@@ -1517,7 +1568,10 @@
         for (var l = 0; l < leaves.length; l++) {
           if (leaves[l].children && leaves[l].children.length > 0) continue;
           var leafLower = String(leaves[l].textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
-          if (leafLower === lower || (EMPTY_FIELD_CANONICAL[leafLower] && EMPTY_FIELD_CANONICAL[leafLower] === canon)) {
+          if (
+            leafLower === lower ||
+            (EMPTY_FIELD_CANONICAL[leafLower] && EMPTY_FIELD_CANONICAL[leafLower] === canon)
+          ) {
             occurrences.push(leaves[l]);
           }
         }
@@ -1529,7 +1583,7 @@
         hops += 1;
       }
       if (matchedLabelSibling) {
-        node.textContent = "—";
+        node.textContent = labelText;
         if (node.setAttribute) node.setAttribute("data-spv-empty-field", "true");
         cleaned += 1;
       }

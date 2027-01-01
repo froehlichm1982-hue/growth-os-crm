@@ -35,8 +35,8 @@ const bridgeJs = `${revenueCatBootstrap}\n${nativeCssBootstrap}\n${ssoJs}\n${rev
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const LAUNCHER_LABEL = 'SPV CRM';
-const APP_VERSION_NAME = '1.5.1';
-const IOS_BUILD_NUMBER = String(process.env.IOS_BUILD_NUMBER || '3');
+const APP_VERSION_NAME = '1.5.2';
+const IOS_BUILD_NUMBER = String(process.env.IOS_BUILD_NUMBER || '1');
 const siwaFlagMatch = ssoJs.match(/var SIWA_ENABLED = (true|false);/);
 if (!siwaFlagMatch) throw new Error('www/js/mobile-sso.js is missing the SIWA_ENABLED feature flag');
 const SIWA_ENABLED = siwaFlagMatch[1] === 'true';

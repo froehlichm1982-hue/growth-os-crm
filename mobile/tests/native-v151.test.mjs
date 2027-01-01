@@ -284,10 +284,6 @@ test('v1.5.1 P0-2, P1-4, P1-7 & Point 10: login contrast, DE/EN copy, no Growth 
   sandbox.globalThis = sandbox;
   vm.runInNewContext(ssoSource, sandbox);
   vm.runInNewContext(bridgeSource, sandbox);
-  sandbox.SPVNative.applyLoginChromeLocalization();
-  assert.equal(doc.getElementById('spv-native-apple-signin'), null, 'Apple Sign-In button is off by default');
-  // Preserve coverage of the retained Apple button for v1.5.2.
-  vm.runInNewContext(ssoSource.replace('var SIWA_ENABLED = false;', 'var SIWA_ENABLED = true;'), sandbox);
 
   sandbox.SPVNative.applyLoginChromeLocalization();
   assert.equal(h1.textContent, 'Every deal, a clear view.');
@@ -350,7 +346,7 @@ test('v1.5.1 P0-3: empty field cleanup and 404 Tim Apple DOM removal', () => {
   vm.runInNewContext(workspaceSource, sandbox);
 
   // Startup sync already cleaned the initial Close date placeholder
-  assert.equal(val.textContent, '—');
+  assert.equal(val.textContent, 'Nicht gesetzt');
   const row2 = makeNode('div');
   row2.appendChild(makeNode('span', {}, 'Owner'));
   const val2 = makeNode('span', {}, 'Owner');
@@ -358,7 +354,7 @@ test('v1.5.1 P0-3: empty field cleanup and 404 Tim Apple DOM removal', () => {
   body.appendChild(row2);
   const cleaned = sandbox.SPVNativeWorkspace.applyEmptyFieldCleanup();
   assert.equal(cleaned.cleaned, 1);
-  assert.equal(val2.textContent, '—');
+  assert.equal(val2.textContent, 'Nicht gesetzt');
 
   // 404 Tim Apple removal
   const demoBg = makeNode('div', {}, 'Tim Apple Phil Schiller All Companies 599');
@@ -424,7 +420,7 @@ test('v1.5.1 P1-4: syncSignedInWorkspaceLocale detects GraphQL UNAUTHENTICATED e
   assert.equal(stored.get('locale'), 'de-DE');
 });
 
-test('v1.5.1 Point 9 & 10: store listings describe Solo IAP, SIWA native iOS + Android App Links + version 1.5.1 build 3', () => {
+test('v1.5.1 Point 9 & 10: store listings describe Solo IAP, SIWA native iOS + Android App Links + version 1.5.2 build 1', () => {
   assert.doesNotMatch(enListing, /do not sell subscriptions/i);
   assert.match(enListing, /Solo plan directly as an in-app subscription/i);
   assert.doesNotMatch(deListing, /verkaufen keine Abos/i);
@@ -435,7 +431,7 @@ test('v1.5.1 Point 9 & 10: store listings describe Solo IAP, SIWA native iOS + A
   assert.match(ssoSource, /parseAppleRedirectReturnUrl/);
   assert.match(swiftSource, /import AuthenticationServices/);
   assert.match(swiftSource, /spvAppleSignIn/);
-  assert.doesNotMatch(manifestSource, /android:pathPrefix="\/auth\/apple\/redirect"/);
-  assert.match(pbxSource, /MARKETING_VERSION = 1\.5\.1;/);
-  assert.match(pbxSource, /CURRENT_PROJECT_VERSION = 3;/);
+  assert.match(manifestSource, /android:pathPrefix="\/auth\/apple\/redirect"/);
+  assert.match(pbxSource, /MARKETING_VERSION = 1\.5\.2;/);
+  assert.match(pbxSource, /CURRENT_PROJECT_VERSION = 1;/);
 });

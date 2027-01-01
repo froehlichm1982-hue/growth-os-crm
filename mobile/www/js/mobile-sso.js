@@ -17,7 +17,7 @@
   var CUSTOM_VERIFY_HOST = "verify";
   // Sign in with Apple is retained for v1.5.2. This single flag also controls
   // the generated iOS and Android configuration (run npm run apply-native).
-  var SIWA_ENABLED = false;
+  var SIWA_ENABLED = true;
   var ALLOWED_PROVIDERS = { google: true, apple: SIWA_ENABLED };
   var MIN_CODE_LENGTH = 32;
   var NONCE_BYTES = 32;
@@ -256,6 +256,8 @@
     if (verify) return verify;
     var googleRedirect = parseGoogleRedirectReturnUrl(rawUrl);
     if (googleRedirect) return googleRedirect;
+    var appleRedirect = parseAppleRedirectReturnUrl(rawUrl);
+    if (appleRedirect) return appleRedirect;
     if (!rawUrl || typeof rawUrl !== "string") return null;
     var parsed;
     try {

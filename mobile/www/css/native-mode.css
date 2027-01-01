@@ -421,7 +421,24 @@ html.growth-os-native.spv-native-bottom-nav #root {
   color: #3d4a5c;
 }
 
+@media (min-width: 768px) {
+  html.growth-os-native #spv-native-mobile-cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    max-width: calc(100vw - 64px);
+    box-sizing: border-box;
+    padding: 0 20px calc(120px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (max-width: 640px) {
+  html.growth-os-native #spv-native-mobile-cards {
+    padding: 0 12px calc(120px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 1400px) {
   html.growth-os-native {
     color: #111e32;
   }
