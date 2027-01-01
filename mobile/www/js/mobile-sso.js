@@ -3,6 +3,11 @@
   var AUTH_HOST = "crm.scalepoint-ventures.com";
   var AUTH_HOST_SUFFIX = ".crm.scalepoint-ventures.com";
   var GOOGLE_START_URL = "https://app.crm.scalepoint-ventures.com/auth/google";
+  var APPLE_START_URL = "https://app.crm.scalepoint-ventures.com/auth/apple";
+  var APPLE_MOBILE_EXCHANGE_URL = "https://app.crm.scalepoint-ventures.com/auth/apple/mobile";
+  var APPLE_TEAM_ID = "UQQGV9QGJV";
+  var APPLE_KEY_ID = "9L9TSP6Y3M";
+  var pendingAppleSignIn = {};
   var START_PATH = "/api/auth/start";
   var REDEEM_URL = AUTH_ORIGIN + "/api/sso/mobile-redeem";
   var RETURN_PATH = "/mobile/auth-return";
@@ -223,6 +228,25 @@
     }
   }
 
+  function parseAppleRedirectReturnUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== "string") return null;
+    var parsed;
+    try {
+      parsed = new URL(rawUrl);
+    } catch (e) {
+      return null;
+    }
+    if (parsed.protocol !== "https:") return null;
+    if (!isAllowedAppHost(parsed.hostname)) return null;
+    if (normalizePath(parsed.pathname) !== "/auth/apple/redirect") return null;
+    if (!isSafeRedirectUrl(parsed.href)) return null;
+    return {
+      url: parsed.href,
+      source: "universal-link",
+      kind: "apple-redirect",
+    };
+  }
+
   function parseAuthReturnUrl(rawUrl) {
     var verify = parseVerifyReturnUrl(rawUrl);
     if (verify) return verify;
@@ -345,6 +369,136 @@
       start.searchParams.set("tenant", String(tenant));
     }
     return start.href;
+  }
+
+  function appleSignInConfig() {
+    var cfg = (root.__SPV_APPLE_SIGNIN_CONFIG__ && typeof root.__SPV_APPLE_SIGNIN_CONFIG__ === "object")
+      ? root.__SPV_APPLE_SIGNIN_CONFIG__
+      : {};
+    return {
+      teamId: String(cfg.teamId || APPLE_TEAM_ID),
+      keyId: String(cfg.keyId || APPLE_KEY_ID),
+      servicesId: String(cfg.servicesId || ""),
+      startUrl: String(cfg.startUrl || APPLE_START_URL),
+      exchangeUrl: String(cfg.exchangeUrl || APPLE_MOBILE_EXCHANGE_URL),
+      redirectUri: String(cfg.redirectUri || "https://app.crm.scalepoint-ventures.com/auth/apple/redirect"),
+    };
+  }
+
+  function isExactAppleBrowserUrl(rawUrl) {
+    var value = String(rawUrl || "").trim();
+    return (
+      value.indexOf(APPLE_START_URL) === 0 ||
+      value.indexOf("https://crm.scalepoint-ventures.com/auth/apple") === 0 ||
+      value.indexOf("https://appleid.apple.com/") === 0
+    );
+  }
+
+  function resolveAppleBrowserUrl(rawUrl, tenant, nonce) {
+    var source = String(rawUrl || "").trim();
+    if (isExactAppleBrowserUrl(source)) return source;
+    var cfg = appleSignInConfig();
+    if (cfg.servicesId) {
+      var authorize = new URL("https://appleid.apple.com/auth/authorize");
+      authorize.searchParams.set("response_type", "code id_token");
+      authorize.searchParams.set("response_mode", "form_post");
+      authorize.searchParams.set("client_id", cfg.servicesId);
+      authorize.searchParams.set("redirect_uri", cfg.redirectUri);
+      authorize.searchParams.set("scope", "name email");
+      if (nonce) authorize.searchParams.set("nonce", nonce);
+      if (tenant) authorize.searchParams.set("state", String(tenant));
+      return authorize.href;
+    }
+    var start = new URL(cfg.startUrl || APPLE_START_URL);
+    if (source) {
+      try {
+        copySearchParams(new URL(source, AUTH_ORIGIN), start);
+      } catch (e) {}
+    }
+    if (tenant && !start.searchParams.get("tenant") && !start.searchParams.get("workspace")) {
+      start.searchParams.set("tenant", String(tenant));
+    }
+    return start.href;
+  }
+
+  function hasNativeAppleSignIn() {
+    try {
+      return Boolean(
+        root.webkit &&
+          root.webkit.messageHandlers &&
+          root.webkit.messageHandlers.spvAppleSignIn &&
+          typeof root.webkit.messageHandlers.spvAppleSignIn.postMessage === "function",
+      );
+    } catch (e) {
+      return false;
+    }
+  }
+
+  root.__SPV_APPLE_SIGNIN_RESULT = function (callbackId, payload) {
+    var entry = pendingAppleSignIn[callbackId];
+    if (!entry) return;
+    delete pendingAppleSignIn[callbackId];
+    if (payload && payload.error) {
+      entry.reject(new Error(String(payload.error)));
+      return;
+    }
+    entry.resolve(payload || {});
+  };
+
+  function requestNativeAppleCredential(nonce) {
+    var cfg = appleSignInConfig();
+    return new Promise(function (resolve, reject) {
+      var callbackId = "siwa_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
+      pendingAppleSignIn[callbackId] = { resolve: resolve, reject: reject };
+      try {
+        root.webkit.messageHandlers.spvAppleSignIn.postMessage({
+          callbackId: callbackId,
+          nonce: nonce,
+          teamId: cfg.teamId,
+          keyId: cfg.keyId,
+        });
+      } catch (err) {
+        delete pendingAppleSignIn[callbackId];
+        reject(err);
+      }
+    });
+  }
+
+  function exchangeNativeAppleCredential(credential, nonce, tenant) {
+    var cfg = appleSignInConfig();
+    if (!root.fetch) {
+      return Promise.reject(new Error("Fetch is unavailable for Apple sign-in exchange"));
+    }
+    return root.fetch(cfg.exchangeUrl || APPLE_MOBILE_EXCHANGE_URL, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        identityToken: credential.identityToken || "",
+        authorizationCode: credential.authorizationCode || "",
+        user: credential.user || "",
+        email: credential.email || "",
+        fullName: credential.fullName || "",
+        nonce: nonce,
+        tenant: tenant || "",
+        teamId: cfg.teamId,
+        keyId: cfg.keyId,
+      }),
+    }).then(function (response) {
+      return response.json().catch(function () {
+        return {};
+      }).then(function (payload) {
+        if (!response.ok) {
+          throw new Error("Apple sign-in exchange failed (" + response.status + ")");
+        }
+        var next = resolveSafeRedirect(payload);
+        if (!next) {
+          throw new Error("Blocked redirect after Apple sign-in");
+        }
+        navigateWebView(next);
+        return { ok: true, redirect: next, provider: "apple", native: true };
+      });
+    });
   }
 
   function consumeNonce() {
@@ -575,7 +729,27 @@
     }
     activeNonce = nonce;
     lastSsoStartAt = now;
-    startUrl = buildStartUrl(normalized, nonce, tenant);
+
+    if (normalized === "apple" && hasNativeAppleSignIn() && !opts.forceBrowser) {
+      return requestNativeAppleCredential(nonce)
+        .then(function (credential) {
+          var consumed = consumeNonce() || nonce;
+          return exchangeNativeAppleCredential(credential, consumed, tenant);
+        })
+        .catch(function (err) {
+          consumeNonce();
+          lastSsoStartAt = 0;
+          if (!err || String(err.message || "").toLowerCase().indexOf("cancel") === -1) {
+            reportSsoFailure();
+          }
+          throw err;
+        });
+    }
+
+    startUrl =
+      normalized === "apple"
+        ? resolveAppleBrowserUrl(opts.sourceUrl || "", tenant, nonce)
+        : buildStartUrl(normalized, nonce, tenant);
     return openSystemBrowser(startUrl).catch(function (err) {
       consumeNonce();
       lastSsoStartAt = 0;
@@ -598,6 +772,8 @@
     if (verify) return handleVerifyReturn(verify);
     var googleRedirect = parseGoogleRedirectReturnUrl(rawUrl);
     if (googleRedirect) return handleVerifyReturn(googleRedirect);
+    var appleRedirect = parseAppleRedirectReturnUrl(rawUrl);
+    if (appleRedirect) return handleVerifyReturn(appleRedirect);
 
     var parsed = parseAuthReturnUrl(rawUrl);
     if (!parsed) return Promise.resolve({ handled: false });
@@ -767,6 +943,9 @@
   var api = {
     AUTH_ORIGIN: AUTH_ORIGIN,
     GOOGLE_START_URL: GOOGLE_START_URL,
+    APPLE_START_URL: APPLE_START_URL,
+    APPLE_TEAM_ID: APPLE_TEAM_ID,
+    APPLE_KEY_ID: APPLE_KEY_ID,
     REDEEM_URL: REDEEM_URL,
     generateNonce: generateNonce,
     parseAuthReturnUrl: parseAuthReturnUrl,
@@ -784,6 +963,10 @@
     isExactGoogleBrowserUrl: isExactGoogleBrowserUrl,
     parseVerifyReturnUrl: parseVerifyReturnUrl,
     parseGoogleRedirectReturnUrl: parseGoogleRedirectReturnUrl,
+    parseAppleRedirectReturnUrl: parseAppleRedirectReturnUrl,
+    resolveAppleBrowserUrl: resolveAppleBrowserUrl,
+    appleSignInConfig: appleSignInConfig,
+    hasNativeAppleSignIn: hasNativeAppleSignIn,
     startMobileSso: startMobileSso,
     showSsoError: showSsoError,
     hideSsoError: hideSsoError,

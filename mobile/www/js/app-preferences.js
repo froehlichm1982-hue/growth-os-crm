@@ -52,8 +52,17 @@
     return raw.slice(0, 2);
   }
 
+  function readLocalLocale() {
+    try {
+      if (root.localStorage && root.localStorage.getItem) {
+        return root.localStorage.getItem(LOCALE_KEY) || root.localStorage.getItem("locale") || "";
+      }
+    } catch (e) {}
+    return "";
+  }
+
   function detectLocale() {
-    var stored = normalizeLocale(cachedLocale || readMemory(LOCALE_KEY) || "");
+    var stored = normalizeLocale(cachedLocale || readMemory(LOCALE_KEY) || readLocalLocale() || "");
     if (stored === "de" || stored === "en") return stored;
     try {
       var htmlLang = root.document && root.document.documentElement

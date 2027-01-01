@@ -35,7 +35,8 @@ const bridgeJs = `${revenueCatBootstrap}\n${nativeCssBootstrap}\n${ssoJs}\n${rev
 
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const LAUNCHER_LABEL = 'SPV CRM';
-const APP_VERSION_NAME = '1.5.0';
+const APP_VERSION_NAME = '1.5.1';
+const IOS_BUILD_NUMBER = String(process.env.IOS_BUILD_NUMBER || '2');
 const IOS_DEPLOYMENT_TARGET = '15.0';
 const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
 # Conservative: Capacitor discovers plugins and WebView bridges by class name.
@@ -331,6 +332,9 @@ function ensureAndroidAppLinkFilters(manifest) {
     ['app.crm.scalepoint-ventures.com', '/verify'],
     ['*.crm.scalepoint-ventures.com', '/verify'],
     ['*.crm.scalepoint-ventures.com', '/auth/google/redirect'],
+    ['crm.scalepoint-ventures.com', '/auth/apple/redirect'],
+    ['app.crm.scalepoint-ventures.com', '/auth/apple/redirect'],
+    ['*.crm.scalepoint-ventures.com', '/auth/apple/redirect'],
   ];
   let next = manifest;
   for (const [host, pathPrefix] of required) {
@@ -922,12 +926,15 @@ function patchIos() {
     `import UIKit
 import Capacitor
 import WebKit
+import AuthenticationServices
+import CryptoKit
 
 @objc(GrowthOsBridgeViewController)
-class GrowthOsBridgeViewController: CAPBridgeViewController, WKScriptMessageHandler {
+class GrowthOsBridgeViewController: CAPBridgeViewController, WKScriptMessageHandler, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
     private var ssoNavigationProxy: SsoNavigationProxy?
     private var didInstallUserScript = false
     private var didInstallSessionHandler = false
+    private var pendingAppleCallbackId: String?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -968,10 +975,16 @@ class GrowthOsBridgeViewController: CAPBridgeViewController, WKScriptMessageHand
         }
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "GrowthOsSession")
         webView.configuration.userContentController.add(self, name: "GrowthOsSession")
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: "spvAppleSignIn")
+        webView.configuration.userContentController.add(self, name: "spvAppleSignIn")
         didInstallSessionHandler = true
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "spvAppleSignIn" {
+            handleAppleSignInMessage(message.body)
+            return
+        }
         guard message.name == "GrowthOsSession" else { return }
         var callbackId = ""
         var action = "clearSessionCookies"
@@ -1037,6 +1050,76 @@ class GrowthOsBridgeViewController: CAPBridgeViewController, WKScriptMessageHand
         }
         let script = "window.__SPV_NATIVE_SESSION_CLEARED && window.__SPV_NATIVE_SESSION_CLEARED((\\(quoted))[0])"
         webView.evaluateJavaScript(script, completionHandler: nil)
+    }
+
+    private func handleAppleSignInMessage(_ rawBody: Any) {
+        var callbackId = ""
+        var rawNonce = ""
+        if let body = rawBody as? [String: Any] {
+            if let value = body["callbackId"] { callbackId = String(describing: value) }
+            if let value = body["nonce"] { rawNonce = String(describing: value) }
+        }
+        pendingAppleCallbackId = callbackId
+        let provider = ASAuthorizationAppleIDProvider()
+        let request = provider.createRequest()
+        request.requestedScopes = [.fullName, .email]
+        if !rawNonce.isEmpty, let data = rawNonce.data(using: .utf8) {
+            let digest = SHA256.hash(data: data)
+            request.nonce = digest.map { String(format: "%02x", $0) }.joined()
+        }
+        let controller = ASAuthorizationController(authorizationRequests: [request])
+        controller.delegate = self
+        controller.presentationContextProvider = self
+        controller.performRequests()
+    }
+
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        return self.view.window ?? ASPresentationAnchor()
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        let callbackId = pendingAppleCallbackId ?? ""
+        pendingAppleCallbackId = nil
+        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else {
+            notifyAppleSignIn(callbackId: callbackId, payload: ["error": "invalid-credential"])
+            return
+        }
+        let identityToken = credential.identityToken.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        let authorizationCode = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        let fullName = [credential.fullName?.givenName, credential.fullName?.familyName]
+            .compactMap { $0 }
+            .joined(separator: " ")
+        notifyAppleSignIn(callbackId: callbackId, payload: [
+            "user": credential.user,
+            "email": credential.email ?? "",
+            "fullName": fullName,
+            "identityToken": identityToken,
+            "authorizationCode": authorizationCode,
+        ])
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        let callbackId = pendingAppleCallbackId ?? ""
+        pendingAppleCallbackId = nil
+        let nsError = error as NSError
+        let message = (nsError.code == ASAuthorizationError.canceled.rawValue) ? "cancelled" : error.localizedDescription
+        notifyAppleSignIn(callbackId: callbackId, payload: ["error": message])
+    }
+
+    private func notifyAppleSignIn(callbackId: String, payload: [String: String]) {
+        guard let webView = self.webView else { return }
+        guard
+            let cbData = try? JSONSerialization.data(withJSONObject: [callbackId], options: []),
+            let cbJson = String(data: cbData, encoding: .utf8),
+            let payloadData = try? JSONSerialization.data(withJSONObject: payload, options: []),
+            let payloadJson = String(data: payloadData, encoding: .utf8)
+        else {
+            return
+        }
+        let script = "window.__SPV_APPLE_SIGNIN_RESULT && window.__SPV_APPLE_SIGNIN_RESULT((\(cbJson))[0], (\(payloadJson)))"
+        DispatchQueue.main.async {
+            webView.evaluateJavaScript(script, completionHandler: nil)
+        }
     }
 
     private func installSsoNavigationProxy() {
@@ -1235,6 +1318,7 @@ final class SsoNavigationProxy: NSObject, WKNavigationDelegate {
       `IPHONEOS_DEPLOYMENT_TARGET = ${IOS_DEPLOYMENT_TARGET};`,
     );
     pbx = pbx.replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${APP_VERSION_NAME};`);
+    pbx = pbx.replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${IOS_BUILD_NUMBER};`);
     writeIfChanged(pbxPath, pbx);
   }
 
