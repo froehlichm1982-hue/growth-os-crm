@@ -777,12 +777,12 @@ test('signed-in globe locale switch persists workspace member locale then reload
   assert.equal(login.sandbox.location.reloaded, undefined);
 });
 
-test('v1.5.0 keeps P0 markers and bumps Android, iOS, and package versions', () => {
+test('v1.5.1 keeps P0 markers and bumps Android, iOS, and package versions', () => {
   runApplyNative();
-  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.5.0');
-  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.5\.0"/);
-  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.5\.0<\/string>/);
-  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.5\.0;/);
+  assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, '1.5.1');
+  assert.match(readFileSync(join(root, 'android/app/build.gradle'), 'utf8'), /versionName "1\.5\.1"/);
+  assert.match(readFileSync(join(root, 'ios/App/App/Info.plist'), 'utf8'), /<string>1\.5\.1<\/string>/);
+  assert.match(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8'), /MARKETING_VERSION = 1\.5\.1;/);
   assert.match(workspaceSource, /#spv-native-bottom-nav/);
   assert.match(workspaceSource, /GrowthOsSession/);
   assert.match(workspaceSource, /spv-native-sso-error|Käufe wiederherstellen/);

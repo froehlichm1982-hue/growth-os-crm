@@ -288,6 +288,8 @@ html.growth-os-native.spv-native-bottom-nav #root {
 
 #spv-native-mobile-search-bar input[type="search"] {
   flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
   min-height: 44px;
   height: 44px;
   padding: 0 12px;
@@ -310,11 +312,15 @@ html.growth-os-native.spv-native-bottom-nav #root {
 }
 
 #spv-native-mobile-cards {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 8px 12px 0;
-  padding: 0 0 calc(120px + env(safe-area-inset-bottom, 0px));
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 0;
+  padding: 0 12px calc(120px + env(safe-area-inset-bottom, 0px));
 }
 
 #spv-native-mobile-cards[hidden] {
@@ -407,16 +413,7 @@ html.growth-os-native.spv-native-bottom-nav #root {
   color: #ffffff;
 }
 
-html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-source="true"] {
-  position: fixed !important;
-  left: 0 !important;
-  top: 0 !important;
-  width: 0 !important;
-  height: 0 !important;
-  overflow: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
+/* Source list hiding is applied at the end of native-mode.css so it overrides @media rules. */
 
 #spv-native-solo-card .spv-solo-period {
   display: block;
@@ -481,9 +478,9 @@ html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-source="true"] {
     text-overflow: unset;
   }
 
-  html.growth-os-native a,
-  html.growth-os-native button,
-  html.growth-os-native [role="button"] {
+  html.growth-os-native:not(.spv-login-screen) a:not([data-spv-login-btn]),
+  html.growth-os-native:not(.spv-login-screen) button:not([data-spv-login-btn]),
+  html.growth-os-native:not(.spv-login-screen) [role="button"]:not([data-spv-login-btn]) {
     color: inherit;
   }
 
@@ -547,7 +544,7 @@ html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-source="true"] {
 #spv-native-search {
   position: fixed;
   top: calc(8px + env(safe-area-inset-top, 0px));
-  right: calc(8px + env(safe-area-inset-right, 0px));
+  right: calc(58px + env(safe-area-inset-right, 0px));
   z-index: 2147483644;
   display: inline-flex;
   align-items: center;
@@ -694,4 +691,86 @@ html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-source="true"] {
   background: #f4f7fb;
   color: #111e32;
   font: 700 14px/1.2 Inter, system-ui, sans-serif;
+}
+
+
+/* v1.5.1 P0-1: Hide original source rows/tables cleanly with zero leftover space */
+html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-source="true"],
+html.growth-os-native.spv-mobile-cards-active [data-spv-mobile-list="true"][data-spv-mobile-source="true"],
+html.growth-os-native.spv-mobile-cards-active .table-row[data-spv-mobile-source="true"],
+html.growth-os-native.spv-mobile-cards-active [data-testid^="row-id-"][data-spv-mobile-source="true"] {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* v1.5.1 P0-2: Ensure login CTA button labels have >= 4.5:1 contrast on /welcome */
+html.growth-os-native.spv-login-screen button[data-spv-login-btn="primary"],
+html.growth-os-native.spv-login-screen a[data-spv-login-btn="primary"] {
+  background: #111e32 !important;
+  background-color: #111e32 !important;
+  color: #ffffff !important;
+  border: 1px solid #111e32 !important;
+}
+
+html.growth-os-native.spv-login-screen button[data-spv-login-btn="primary"] *,
+html.growth-os-native.spv-login-screen a[data-spv-login-btn="primary"] * {
+  color: #ffffff !important;
+}
+
+html.growth-os-native.spv-login-screen button[data-spv-login-btn="secondary"],
+html.growth-os-native.spv-login-screen a[data-spv-login-btn="secondary"] {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #111e32 !important;
+  border: 1px solid rgba(17, 30, 50, 0.28) !important;
+}
+
+html.growth-os-native.spv-login-screen button[data-spv-login-btn="secondary"] *,
+html.growth-os-native.spv-login-screen a[data-spv-login-btn="secondary"] * {
+  color: #111e32 !important;
+}
+
+/* v1.5.1 Point 10: Sign in with Apple button (Apple HIG black/white, 21:1 contrast) */
+#spv-native-apple-signin,
+html.growth-os-native.spv-login-screen button[data-spv-login-btn="apple"] {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin: 8px 0 0;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid #000000 !important;
+  background: #000000 !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  font: 600 14px/1.2 Inter, system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+#spv-native-apple-signin *,
+html.growth-os-native.spv-login-screen button[data-spv-login-btn="apple"] * {
+  color: #ffffff !important;
+}
+
+/* v1.5.1 P0-3: Muted empty-field placeholder & readable note cards */
+html.growth-os-native [data-spv-empty-field="true"] {
+  color: #64748b !important;
+}
+
+html.growth-os-native [data-spv-note-card="true"] {
+  background: #ffffff !important;
+  color: #111e32 !important;
+  border: 1px solid rgba(17, 30, 50, 0.14) !important;
+}
+
+html.growth-os-native [data-spv-note-card="true"] * {
+  color: #111e32 !important;
 }
