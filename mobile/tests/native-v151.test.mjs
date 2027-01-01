@@ -282,7 +282,12 @@ test('v1.5.1 P0-2, P1-4, P1-7 & Point 10: login contrast, DE/EN copy, no Growth 
   };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
+  vm.runInNewContext(ssoSource, sandbox);
   vm.runInNewContext(bridgeSource, sandbox);
+  sandbox.SPVNative.applyLoginChromeLocalization();
+  assert.equal(doc.getElementById('spv-native-apple-signin'), null, 'Apple Sign-In button is off by default');
+  // Preserve coverage of the retained Apple button for v1.5.2.
+  vm.runInNewContext(ssoSource.replace('var SIWA_ENABLED = false;', 'var SIWA_ENABLED = true;'), sandbox);
 
   sandbox.SPVNative.applyLoginChromeLocalization();
   assert.equal(h1.textContent, 'Every deal, a clear view.');
@@ -419,7 +424,7 @@ test('v1.5.1 P1-4: syncSignedInWorkspaceLocale detects GraphQL UNAUTHENTICATED e
   assert.equal(stored.get('locale'), 'de-DE');
 });
 
-test('v1.5.1 Point 9 & 10: store listings describe Solo IAP, SIWA native iOS + Android App Links + version 1.5.1 build 2', () => {
+test('v1.5.1 Point 9 & 10: store listings describe Solo IAP, SIWA native iOS + Android App Links + version 1.5.1 build 3', () => {
   assert.doesNotMatch(enListing, /do not sell subscriptions/i);
   assert.match(enListing, /Solo plan directly as an in-app subscription/i);
   assert.doesNotMatch(deListing, /verkaufen keine Abos/i);
@@ -430,7 +435,7 @@ test('v1.5.1 Point 9 & 10: store listings describe Solo IAP, SIWA native iOS + A
   assert.match(ssoSource, /parseAppleRedirectReturnUrl/);
   assert.match(swiftSource, /import AuthenticationServices/);
   assert.match(swiftSource, /spvAppleSignIn/);
-  assert.match(manifestSource, /android:pathPrefix="\/auth\/apple\/redirect"/);
+  assert.doesNotMatch(manifestSource, /android:pathPrefix="\/auth\/apple\/redirect"/);
   assert.match(pbxSource, /MARKETING_VERSION = 1\.5\.1;/);
-  assert.match(pbxSource, /CURRENT_PROJECT_VERSION = 2;/);
+  assert.match(pbxSource, /CURRENT_PROJECT_VERSION = 3;/);
 });

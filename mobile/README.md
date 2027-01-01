@@ -129,7 +129,7 @@ Also required:
 - [ ] Universal Links + App Links files hosted as JSON (see `well-known/`)
 - [ ] Screenshots listed in `store-metadata/`
 - [ ] No external checkout links; Solo IAP only when RevenueCat keys are configured; Team plans stay on the web
-- [ ] Sign in with Apple is required if Google SSO is offered in the iOS app; the wrapper already registers the Apple sign-in entitlement and intercepts `/auth/apple`
+- [ ] Sign in with Apple is required if Google SSO is offered in the iOS app. The implementation is retained for v1.5.2 but disabled in v1.5.1: set `SIWA_ENABLED` to `true` in `www/js/mobile-sso.js` and run `npm run apply-native` once the Apple Services ID and server endpoints are ready. The existing Apple sign-in entitlement remains registered.
 
 ## CI
 

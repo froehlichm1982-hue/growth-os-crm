@@ -36,7 +36,10 @@ const bridgeJs = `${revenueCatBootstrap}\n${nativeCssBootstrap}\n${ssoJs}\n${rev
 const APP_DISPLAY_NAME = 'ScalePoint CRM';
 const LAUNCHER_LABEL = 'SPV CRM';
 const APP_VERSION_NAME = '1.5.1';
-const IOS_BUILD_NUMBER = String(process.env.IOS_BUILD_NUMBER || '2');
+const IOS_BUILD_NUMBER = String(process.env.IOS_BUILD_NUMBER || '3');
+const siwaFlagMatch = ssoJs.match(/var SIWA_ENABLED = (true|false);/);
+if (!siwaFlagMatch) throw new Error('www/js/mobile-sso.js is missing the SIWA_ENABLED feature flag');
+const SIWA_ENABLED = siwaFlagMatch[1] === 'true';
 const IOS_DEPLOYMENT_TARGET = '15.0';
 const PROGUARD_RULES = `# ScalePoint CRM release keep rules.
 # Conservative: Capacitor discovers plugins and WebView bridges by class name.
@@ -332,11 +335,19 @@ function ensureAndroidAppLinkFilters(manifest) {
     ['app.crm.scalepoint-ventures.com', '/verify'],
     ['*.crm.scalepoint-ventures.com', '/verify'],
     ['*.crm.scalepoint-ventures.com', '/auth/google/redirect'],
-    ['crm.scalepoint-ventures.com', '/auth/apple/redirect'],
-    ['app.crm.scalepoint-ventures.com', '/auth/apple/redirect'],
-    ['*.crm.scalepoint-ventures.com', '/auth/apple/redirect'],
+    ...(SIWA_ENABLED ? [
+      ['crm.scalepoint-ventures.com', '/auth/apple/redirect'],
+      ['app.crm.scalepoint-ventures.com', '/auth/apple/redirect'],
+      ['*.crm.scalepoint-ventures.com', '/auth/apple/redirect'],
+    ] : []),
   ];
   let next = manifest;
+  if (!SIWA_ENABLED) {
+    // The Apple redirect endpoint is not available until Sign in with Apple is enabled.
+    next = next.replace(/[ \t]*<intent-filter\b[^>]*>[\s\S]*?<\/intent-filter>\r?\n?/g, (filter) =>
+      filter.includes('android:pathPrefix="/auth/apple/redirect"') ? '' : filter
+    );
+  }
   for (const [host, pathPrefix] of required) {
     const needle = `android:host="${host}" android:pathPrefix="${pathPrefix}"`;
     if (next.includes(needle) && next.includes('android:autoVerify="true"')) {
@@ -462,6 +473,7 @@ import com.getcapacitor.WebViewListener;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+    private static final boolean SIGN_IN_WITH_APPLE_ENABLED = ${SIWA_ENABLED};
     ${javaBridgeInitializer(bridgeJs)}
 
     @Override
@@ -597,6 +609,15 @@ public class MainActivity extends BridgeActivity {
     private boolean interceptSsoUrl(WebView webView, String url) {
         if (!isSsoNavigation(url)) {
             return false;
+        }
+        if (!SIGN_IN_WITH_APPLE_ENABLED && url != null) {
+            Uri ssoUri = Uri.parse(url);
+            String ssoHost = ssoUri.getHost() == null ? "" : ssoUri.getHost().toLowerCase();
+            String ssoPath = ssoUri.getPath() == null ? "" : ssoUri.getPath().replaceAll("/+$", "");
+            if ("appleid.apple.com".equals(ssoHost) ||
+                ("crm.scalepoint-ventures.com".equals(ssoHost) || ssoHost.endsWith(".crm.scalepoint-ventures.com")) && "/auth/apple".equals(ssoPath)) {
+                return true;
+            }
         }
         injectNativeBridge(webView);
         String quoted = JSONObject.quote(url == null ? "" : url);
@@ -934,6 +955,7 @@ class GrowthOsBridgeViewController: CAPBridgeViewController, WKScriptMessageHand
     private var ssoNavigationProxy: SsoNavigationProxy?
     private var didInstallUserScript = false
     private var didInstallSessionHandler = false
+    private let signInWithAppleEnabled = ${SIWA_ENABLED}
     private var pendingAppleCallbackId: String?
 
     override func viewDidLoad() {
@@ -976,7 +998,9 @@ class GrowthOsBridgeViewController: CAPBridgeViewController, WKScriptMessageHand
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "GrowthOsSession")
         webView.configuration.userContentController.add(self, name: "GrowthOsSession")
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "spvAppleSignIn")
-        webView.configuration.userContentController.add(self, name: "spvAppleSignIn")
+        if signInWithAppleEnabled {
+            webView.configuration.userContentController.add(self, name: "spvAppleSignIn")
+        }
         didInstallSessionHandler = true
     }
 
@@ -1053,6 +1077,7 @@ class GrowthOsBridgeViewController: CAPBridgeViewController, WKScriptMessageHand
     }
 
     private func handleAppleSignInMessage(_ rawBody: Any) {
+        guard signInWithAppleEnabled else { return }
         var callbackId = ""
         var rawNonce = ""
         if let body = rawBody as? [String: Any] {
@@ -1144,6 +1169,11 @@ class GrowthOsBridgeViewController: CAPBridgeViewController, WKScriptMessageHand
 
     fileprivate func startSsoFromNative(_ url: URL) {
         guard let webView = self.webView else { return }
+        let ssoHost = (url.host ?? "").lowercased()
+        let ssoPath = url.path.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
+        if !signInWithAppleEnabled && (ssoHost == "appleid.apple.com" || ssoPath == "/auth/apple") {
+            return
+        }
         let payload: [String: String] = ["url": url.absoluteString]
         guard
             let data = try? JSONSerialization.data(withJSONObject: payload, options: []),

@@ -278,6 +278,12 @@
         : /\bgoogle\b/.test(controlHint)
           ? "google"
           : "";
+      if (hintedProvider === "apple" && (onAuthScreen || ssoControl.id === "spv-native-apple-signin") &&
+          !(window.SPVMobileSso && window.SPVMobileSso.SIWA_ENABLED === true)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       if (hintedProvider && (onAuthScreen || /continue with google|mit google|sign in with google/.test(controlHint))) {
         if (window.SPVNative && window.SPVNative.startMobileSso) {
           event.preventDefault();
@@ -760,7 +766,40 @@
     return { updated: updated };
   }
 
+  function hideDisabledAppleSignIn() {
+    if (!isLoginScreen() || !document.querySelectorAll) return;
+    var controls = document.querySelectorAll("button, a, [role='button'], [data-provider='apple']");
+    for (var i = 0; i < controls.length; i++) {
+      var el = controls[i];
+      if (!el || (el.closest && (el.closest("#spv-native-login-footer") || el.closest("#spv-native-login-locale")))) continue;
+      var txt = String((el.innerText || el.textContent || "") + " " + (el.getAttribute("aria-label") || ""));
+      var provider = String(el.getAttribute("data-provider") || "").toLowerCase();
+      var href = String(el.getAttribute("href") || el.getAttribute("data-href") || "");
+      var isApple = el.id === "spv-native-apple-signin" ||
+        el.getAttribute("data-spv-login-btn") === "apple" ||
+        provider === "apple" ||
+        /(?:^|\/)auth\/apple(?:[\/?#]|$)|^https?:\/\/appleid\.apple\.com\//i.test(href) ||
+        (/\bapple\b/i.test(txt) && /fortfahren|continue|sign in|anmelden/i.test(txt));
+      if (!isApple) continue;
+      if (el.id === "spv-native-apple-signin" && el.parentNode && el.parentNode.removeChild) {
+        el.parentNode.removeChild(el);
+      } else {
+        el.hidden = true;
+        if (el.setAttribute && el.getAttribute("data-spv-apple-disabled") !== "true") {
+          el.setAttribute("data-spv-apple-disabled", "true");
+        }
+        if (el.style && typeof el.style.setProperty === "function") {
+          el.style.setProperty("display", "none", "important");
+        }
+      }
+    }
+  }
+
   function ensureAppleSignInButton(lang) {
+    if (!(window.SPVMobileSso && window.SPVMobileSso.SIWA_ENABLED === true)) {
+      hideDisabledAppleSignIn();
+      return null;
+    }
     if (!isLoginScreen() || !document.querySelectorAll) return null;
     var cfg = window.__SPV_APPLE_SIGNIN_CONFIG__ || {};
     if (cfg.enabled === false) return null;

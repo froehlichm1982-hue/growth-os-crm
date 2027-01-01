@@ -15,7 +15,10 @@
   var CUSTOM_SCHEME = "spvcrm:";
   var CUSTOM_HOST = "auth-return";
   var CUSTOM_VERIFY_HOST = "verify";
-  var ALLOWED_PROVIDERS = { google: true, apple: true };
+  // Sign in with Apple is retained for v1.5.2. This single flag also controls
+  // the generated iOS and Android configuration (run npm run apply-native).
+  var SIWA_ENABLED = false;
+  var ALLOWED_PROVIDERS = { google: true, apple: SIWA_ENABLED };
   var MIN_CODE_LENGTH = 32;
   var NONCE_BYTES = 32;
   var SSO_RESTART_GUARD_MS = 1500;
@@ -229,6 +232,7 @@
   }
 
   function parseAppleRedirectReturnUrl(rawUrl) {
+    if (!SIWA_ENABLED) return null;
     if (!rawUrl || typeof rawUrl !== "string") return null;
     var parsed;
     try {
@@ -395,6 +399,7 @@
   }
 
   function resolveAppleBrowserUrl(rawUrl, tenant, nonce) {
+    if (!SIWA_ENABLED) return null;
     var source = String(rawUrl || "").trim();
     if (isExactAppleBrowserUrl(source)) return source;
     var cfg = appleSignInConfig();
@@ -422,6 +427,7 @@
   }
 
   function hasNativeAppleSignIn() {
+    if (!SIWA_ENABLED) return false;
     try {
       return Boolean(
         root.webkit &&
@@ -435,6 +441,7 @@
   }
 
   root.__SPV_APPLE_SIGNIN_RESULT = function (callbackId, payload) {
+    if (!SIWA_ENABLED) return;
     var entry = pendingAppleSignIn[callbackId];
     if (!entry) return;
     delete pendingAppleSignIn[callbackId];
@@ -446,6 +453,7 @@
   };
 
   function requestNativeAppleCredential(nonce) {
+    if (!SIWA_ENABLED) return Promise.reject(new Error("Sign in with Apple is disabled"));
     var cfg = appleSignInConfig();
     return new Promise(function (resolve, reject) {
       var callbackId = "siwa_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
@@ -465,6 +473,7 @@
   }
 
   function exchangeNativeAppleCredential(credential, nonce, tenant) {
+    if (!SIWA_ENABLED) return Promise.reject(new Error("Sign in with Apple is disabled"));
     var cfg = appleSignInConfig();
     if (!root.fetch) {
       return Promise.reject(new Error("Fetch is unavailable for Apple sign-in exchange"));
@@ -655,7 +664,22 @@
     return Promise.resolve();
   }
 
+  function isDisabledAppleUrl(rawUrl) {
+    if (SIWA_ENABLED || !rawUrl) return false;
+    try {
+      var parsed = new URL(String(rawUrl), AUTH_ORIGIN);
+      var host = parsed.hostname.toLowerCase();
+      if (host === "appleid.apple.com") return true;
+      return isAllowedAppHost(host) && (parsed.pathname === "/auth/apple" || parsed.pathname.indexOf("/auth/apple/") === 0);
+    } catch (e) {
+      return false;
+    }
+  }
+
   function openSystemBrowser(url) {
+    if (isDisabledAppleUrl(url)) {
+      return Promise.reject(new Error("Sign in with Apple is disabled"));
+    }
     var Browser = plugin("Browser");
     if (Browser && typeof Browser.open === "function") {
       return Promise.resolve(
@@ -670,6 +694,7 @@
   }
 
   function navigateWebView(target) {
+    if (isDisabledAppleUrl(target)) return false;
     if (!isSafeRedirectUrl(target)) return false;
     root.location.href = target;
     return true;
@@ -693,6 +718,9 @@
   function startMobileSso(provider, options) {
     var opts = options || {};
     var normalized = String(provider || "").toLowerCase();
+    if (normalized === "apple" && !SIWA_ENABLED) {
+      return Promise.reject(new Error("Sign in with Apple is disabled"));
+    }
     if (!ALLOWED_PROVIDERS[normalized]) {
       reportSsoFailure();
       return Promise.reject(new Error("Unsupported SSO provider"));
@@ -768,6 +796,7 @@
   }
 
   function handleAuthReturn(rawUrl) {
+    if (isDisabledAppleUrl(rawUrl)) return Promise.resolve({ handled: false });
     var verify = parseVerifyReturnUrl(rawUrl);
     if (verify) return handleVerifyReturn(verify);
     var googleRedirect = parseGoogleRedirectReturnUrl(rawUrl);
@@ -816,6 +845,8 @@
 
   function interceptSsoNavigation(rawUrl) {
     if (!isNative()) return false;
+    // Consume disabled Apple navigations so they cannot reach Apple sign-in.
+    if (isDisabledAppleUrl(rawUrl)) return true;
     var provider = ssoProviderFromUrl(rawUrl);
     if (!provider) return false;
     startMobileSso(provider, { tenant: tenantFromUrl(rawUrl), sourceUrl: rawUrl }).catch(function () {
@@ -899,6 +930,7 @@
     if (!provider) return;
     event.preventDefault();
     event.stopPropagation();
+    if (provider === "apple" && !SIWA_ENABLED) return;
     startMobileSso(provider, {}).catch(function () {
       reportSsoFailure();
     });
@@ -942,6 +974,7 @@
 
   var api = {
     AUTH_ORIGIN: AUTH_ORIGIN,
+    SIWA_ENABLED: SIWA_ENABLED,
     GOOGLE_START_URL: GOOGLE_START_URL,
     APPLE_START_URL: APPLE_START_URL,
     APPLE_TEAM_ID: APPLE_TEAM_ID,
